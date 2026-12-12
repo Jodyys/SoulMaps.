@@ -97,7 +97,10 @@ const HTML = `<!DOCTYPE html>
       map = L.map('map', {
         center: [lat, lng],
         zoom: zoom,
+        preferCanvas: true,
         zoomControl: false,
+        fadeAnimation: true,
+        zoomAnimation: true,
         dragging: interactive,
         touchZoom: interactive,
         scrollWheelZoom: interactive,
@@ -123,8 +126,8 @@ const HTML = `<!DOCTYPE html>
       if (tileLayer) map.removeLayer(tileLayer);
       var url = sat
         ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-      tileLayer = L.tileLayer(url, { maxZoom: 19, attribution: sat ? 'Esri' : 'OSM · CARTO' }).addTo(map);
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+      tileLayer = L.tileLayer(url, { maxZoom: 19, attribution: 'Esri' }).addTo(map);
     }
 
     window.updateScene = function(payload) {
@@ -178,6 +181,7 @@ const HTML = `<!DOCTYPE html>
 export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(props, ref) {
   const webRef = useRef<RNWebView | null>(null);
   const [ready, setReady] = useState(false);
+  const lastJson = useRef('');
 
   const sceneJson = useMemo(() => JSON.stringify({
     init: {
@@ -194,7 +198,9 @@ export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(p
   }), [props.satellite, props.interactive, props.markers, props.circles, props.draftPlace, props.route]);
 
   useEffect(() => {
-    if (ready) webRef.current?.injectJavaScript(`window.updateScene(${sceneJson}); true;`);
+    if (!ready || sceneJson === lastJson.current) return;
+    lastJson.current = sceneJson;
+    webRef.current?.injectJavaScript(`window.updateScene(${sceneJson}); true;`);
   }, [ready, sceneJson]);
 
   useImperativeHandle(ref, () => ({
