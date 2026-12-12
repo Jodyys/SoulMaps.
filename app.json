@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "SoulMaps",
+    "icon": "./assets/soulmaps-icon.jpg",
+    "splash": {
+      "image": "./assets/soulmaps-icon.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#EFF8F6"
+    },
+    "slug": "kabarin",
+    "scheme": "kabarin",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "android": {"package": "com.kabarin.personal"},
+    "plugins": ["expo-notifications", ["expo-location", {
+      "locationWhenInUsePermission": "SoulMaps memakai lokasimu saat kamu memilih berbagi lokasi.",
+      "isAndroidBackgroundLocationEnabled": true,
+      "isAndroidForegroundServiceEnabled": true
+    }]]
+  }
+}

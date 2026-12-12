@@ -1,0 +1,122 @@
+import { useEffect, useState } from 'react';
+import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
+import { supabase } from './supabase';
+
+const LOCAL_ALERTS_KEY = 'kabarin-local-alerts';
+const PUSH_TOKEN_KEY = 'kabarin-push-token';
+const CHANNEL_ID = 'places';
+const projectId = Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId;
+const pushAvailable = Constants.appOwnership !== 'expo' && !!projectId;
+
+async function prepareChannel() {
+  await Notifications.setNotificationChannelAsync(CHANNEL_ID, { name: 'Kabar tempat', importance: Notifications.AndroidImportance.HIGH, sound: 'default' });
+}
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+});
+
+export async function notifyAboutNewActivity(activity: { memberName: string; placeName: string; kind: 'arrived' | 'left' }) {
+  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1') return;
+  await prepareChannel();
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: `${activity.memberName} · SoulMaps`,
+      body: `${activity.kind === 'left' ? 'Left' : 'Arrived at'} ${activity.placeName}`,
+      sound: 'default', priority: Notifications.AndroidNotificationPriority.HIGH,
+    }, trigger: { channelId: CHANNEL_ID },
+  });
+}
+
+export async function notifyAboutNewPing(ping: { memberName: string; message: string }) {
+  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1') return;
+  await prepareChannel();
+  const isSos = ping.message.startsWith('SOS:');
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: isSos ? `SOS · ${ping.memberName}` : `${ping.memberName} · SoulMaps`,
+      body: ping.message,
+      sound: 'default',
+      priority: isSos ? Notifications.AndroidNotificationPriority.MAX : Notifications.AndroidNotificationPriority.HIGH,
+    }, trigger: { channelId: CHANNEL_ID },
+  });
+}
+
+export async function notifyAboutLowBattery(memberName: string, batteryPct: number) {
+  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1') return;
+  await prepareChannel();
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: `${memberName} · SoulMaps`,
+      body: `Battery is low (${batteryPct}%)`,
+      sound: 'default', priority: Notifications.AndroidNotificationPriority.HIGH,
+    }, trigger: { channelId: CHANNEL_ID },
+  });
+}
+
+export function useNotifications(userId: string | undefined, showError: (message: string) => void) {
+  const [localAlerts, setLocalAlerts] = useState(() => localStorage.getItem(LOCAL_ALERTS_KEY) === '1');
+  const [pushEnabled, setPushEnabled] = useState(() => pushAvailable && !!localStorage.getItem(PUSH_TOKEN_KEY));
+  const [pushBusy, setPushBusy] = useState(false);
+
+  useEffect(() => {
+    if (!userId) return;
+    const token = localStorage.getItem(PUSH_TOKEN_KEY);
+    if (pushAvailable && token) supabase.rpc('register_push_token', { push_token: token }).then(({ error }) => {
+      if (error) showError(`Token notifikasi belum tersambung: ${error.message}`);
+    });
+  }, [userId]);
+
+  async function requestPermission() {
+    await prepareChannel();
+    const current = await Notifications.getPermissionsAsync();
+    const permission = current.granted ? current : await Notifications.requestPermissionsAsync();
+    if (!permission.granted) throw new Error('Izin notifikasi belum diberikan.');
+  }
+
+  async function toggleLocalAlerts(enabled: boolean) {
+    if (!enabled) { localStorage.removeItem(LOCAL_ALERTS_KEY); setLocalAlerts(false); return; }
+    try {
+      await requestPermission();
+      localStorage.setItem(LOCAL_ALERTS_KEY, '1');
+      setLocalAlerts(true);
+    } catch (error) { showError(String(error)); }
+  }
+
+  async function unregisterPush() {
+    const token = localStorage.getItem(PUSH_TOKEN_KEY);
+    if (token) {
+      const { error } = await supabase.rpc('unregister_push_token', { push_token: token });
+      if (error) { showError(`Notifikasi belum bisa dilepas dari akun ini: ${error.message}`); return false; }
+    }
+    localStorage.removeItem(PUSH_TOKEN_KEY);
+    setPushEnabled(false);
+    return true;
+  }
+
+  async function togglePush(enabled: boolean) {
+    setPushBusy(true);
+    try {
+      if (!enabled) { await unregisterPush(); return; }
+      if (!pushAvailable) throw new Error('Notifikasi saat aplikasi tertutup memerlukan APK development build. Expo Go belum mendukung push jarak jauh.');
+      if (!projectId) throw new Error('Project ID Expo belum ada. Jalankan eas init dan buat development build.');
+      await requestPermission();
+      const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+      const { error } = await supabase.rpc('register_push_token', { push_token: token });
+      if (error) throw error;
+      localStorage.setItem(PUSH_TOKEN_KEY, token);
+      setPushEnabled(true);
+    } catch (error) { showError(String(error)); }
+    finally { setPushBusy(false); }
+  }
+
+  async function testLocalNotification() {
+    try {
+      await requestPermission();
+      await Notifications.scheduleNotificationAsync({ content: { title: 'SoulMaps', body: 'Test alert sent. Arrival and departure updates will appear here.', sound: 'default', priority: Notifications.AndroidNotificationPriority.HIGH }, trigger: { channelId: CHANNEL_ID } });
+    } catch (error) { showError(`Tes notifikasi gagal: ${String(error)}`); }
+  }
+
+  return { localAlerts, pushEnabled, pushBusy, pushAvailable, toggleLocalAlerts, togglePush, testLocalNotification, unregisterPush };
+}

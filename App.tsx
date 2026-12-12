@@ -1,0 +1,409 @@
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Image, ImageBackground, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import MapView from 'react-native-maps';
+import * as Battery from 'expo-battery';
+import * as Location from 'expo-location';
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from './lib/supabase';
+import { currentBatteryInfo, LOCATION_TASK, TRACKING_GROUP_KEY } from './lib/tracking';
+import { notifyAboutLowBattery, notifyAboutNewActivity, notifyAboutNewPing, useNotifications } from './lib/useNotifications';
+import { useLocationSharing } from './lib/useLocationSharing';
+import { chooseAndUploadAvatar } from './lib/profile';
+import { cacheAvatar } from './lib/avatarCache';
+import { stationarySince } from './lib/stayDuration';
+import { AuthScreen } from './components/AuthScreen';
+import { useAppDialog } from './components/AppDialog';
+import { GroupControls } from './components/GroupControls';
+import { GroupDetail } from './components/GroupDetail';
+import { styles } from './components/styles';
+import { UiButton } from './components/UiButton';
+import type { Group, Member, Ping, Position, Place, PlaceEvent, RoutePoint } from './components/types';
+
+export default function App() {
+  const showDialog = useAppDialog();
+  const [session, setSession] = useState<Session | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [nickname, setNickname] = useState('');
+  const [groupName, setGroupName] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [selected, setSelected] = useState<Group | null>(null);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [avatars, setAvatars] = useState<Record<string, string>>({});
+  const [positions, setPositions] = useState<Position[]>([]);
+  const [stays, setStays] = useState<Record<string, string>>({});
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [events, setEvents] = useState<PlaceEvent[]>([]);
+  const [pings, setPings] = useState<Ping[]>([]);
+  const [routeUser, setRouteUser] = useState<string | null>(null);
+  const [route, setRoute] = useState<RoutePoint[]>([]);
+  const [placeName, setPlaceName] = useState('');
+  const [placeRadius, setPlaceRadius] = useState(150);
+  const [draftPlace, setDraftPlace] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { localAlerts, pushEnabled, pushBusy, pushAvailable, toggleLocalAlerts, togglePush, testLocalNotification, unregisterPush } = useNotifications(session?.user.id, showError);
+  const { sharing, backgroundSharing, trackingBusy, toggleSharing } = useLocationSharing(
+    selected, session, refresh, () => { if (routeUser === session?.user.id) setRoute([]); }, showError,
+  );
+  const map = useRef<MapView | null>(null);
+  const centeredGroup = useRef<string | null>(null);
+  const activeGroup = useRef<string | null>(null);
+  const lastEventId = useRef<number | null>(null);
+  const lastPingId = useRef<number | null>(null);
+  const lowBatteryAlerted = useRef<Record<string, boolean>>({});
+  const lastAvatarSync = useRef(0);
+  const avatarSyncing = useRef(false);
+  const lastStaySync = useRef(0);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!session) { setGroups([]); setSelected(null); return; }
+    setNickname(current => current.trim() || String(session.user.user_metadata?.name || ''));
+    loadGroups();
+  }, [session?.user.id]);
+
+  useEffect(() => {
+    centeredGroup.current = null;
+    activeGroup.current = selected?.id || null;
+    lastEventId.current = null;
+    lastPingId.current = null;
+    lowBatteryAlerted.current = {};
+    lastAvatarSync.current = 0;
+    avatarSyncing.current = false;
+    lastStaySync.current = 0;
+    setAvatars({});
+    setDraftPlace(null);
+    setRouteUser(null);
+    setRoute([]);
+    if (!selected) { setMembers([]); setPositions([]); setStays({}); setPlaces([]); setEvents([]); setPings([]); return; }
+    refresh(selected.id);
+    const timer = setInterval(() => refresh(selected.id), 15000);
+    const channel = supabase
+      .channel(`group-${selected.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'locations', filter: `group_id=eq.${selected.id}` }, () => refresh(selected.id))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'place_events', filter: `group_id=eq.${selected.id}` }, () => refresh(selected.id))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'pings', filter: `group_id=eq.${selected.id}` }, () => refresh(selected.id))
+      .subscribe();
+    return () => { clearInterval(timer); supabase.removeChannel(channel); };
+  }, [selected?.id]);
+
+  useEffect(() => {
+    if (!selected || !session || !sharing) return;
+    const syncBattery = async () => {
+      const { battery_pct, battery_charging } = await currentBatteryInfo();
+      if (battery_pct === null) return;
+      await supabase.from('locations').update({ battery_pct, battery_charging } as Record<string, unknown>)
+        .eq('group_id', selected.id).eq('user_id', session.user.id);
+    };
+    syncBattery();
+    const levelSub = Battery.addBatteryLevelListener(() => { syncBattery(); });
+    const stateSub = Battery.addBatteryStateListener(() => { syncBattery(); });
+    return () => { levelSub.remove(); stateSub.remove(); };
+  }, [selected?.id, session?.user.id, sharing]);
+
+  useEffect(() => {
+    if (!selected || !routeUser) { setRoute([]); return; }
+    const groupId = selected.id;
+    let active = true;
+    const loadRoute = async () => {
+      const { data, error } = await supabase.from('location_history')
+        .select('latitude,longitude,recorded_at').eq('group_id', groupId).eq('user_id', routeUser)
+        .order('recorded_at', { ascending: false }).limit(5000);
+      if (error) return showError(error.message);
+      if (!active) return;
+      setRoute((data || []).reverse());
+    };
+    loadRoute();
+    const timer = setInterval(loadRoute, 15000);
+    return () => { active = false; clearInterval(timer); };
+  }, [selected?.id, routeUser]);
+
+  async function loadGroups() {
+    const { data, error } = await supabase.from('groups').select('id,name,invite_code,created_by').order('created_at');
+    if (error) return showError(error.message);
+    setGroups(data || []);
+    setSelected(current => (data || []).find(group => group.id === current?.id) || data?.[0] || null);
+  }
+
+  async function refresh(groupId: string) {
+    const [people, pointsRaw, savedPlaces, recentEvents, recentPings] = await Promise.all([
+      supabase.from('members').select('user_id,nickname').eq('group_id', groupId),
+      supabase.from('locations').select('user_id,latitude,longitude,updated_at,battery_pct,battery_charging,speed_kmh').eq('group_id', groupId),
+      supabase.from('places').select('id,name,latitude,longitude,radius_m,created_by').eq('group_id', groupId),
+      supabase.from('place_events').select('id,user_id,place_id,kind,occurred_at').eq('group_id', groupId).order('occurred_at', { ascending: false }).limit(20),
+      supabase.from('pings').select('id,user_id,message,created_at').eq('group_id', groupId).order('created_at', { ascending: false }).limit(10),
+    ]);
+    const points = pointsRaw.error
+      ? await supabase.from('locations').select('user_id,latitude,longitude,updated_at').eq('group_id', groupId)
+      : pointsRaw;
+    if (people.error || points.error || savedPlaces.error || recentEvents.error) return showError(people.error?.message || points.error?.message || savedPlaces.error?.message || recentEvents.error?.message || 'Gagal memuat data grup');
+    if (activeGroup.current !== groupId) return;
+    if (!recentPings.error) {
+      const newestPingId = Math.max(0, ...(recentPings.data || []).map(p => p.id));
+      const newPing = lastPingId.current !== null ? (recentPings.data || []).find(p => p.id > lastPingId.current! && p.user_id !== session?.user.id) : null;
+      if (newPing) notifyAboutNewPing({
+        memberName: (people.data || []).find(member => member.user_id === newPing.user_id)?.nickname || 'Member',
+        message: newPing.message,
+      }).catch(() => {});
+      lastPingId.current = Math.max(lastPingId.current || 0, newestPingId);
+      setPings(recentPings.data || []);
+    }
+    const newestEventId = Math.max(0, ...(recentEvents.data || []).map(event => event.id));
+    const newEvent = lastEventId.current !== null ? (recentEvents.data || []).find(event => event.id > lastEventId.current! && event.user_id !== session?.user.id) : null;
+    if (newEvent) notifyAboutNewActivity({
+      memberName: (people.data || []).find(member => member.user_id === newEvent.user_id)?.nickname || 'Anggota',
+      placeName: (savedPlaces.data || []).find(place => place.id === newEvent.place_id)?.name || 'tempat penting',
+      kind: newEvent.kind === 'left' ? 'left' : 'arrived',
+    }).catch(error => showError(`Notifikasi belum bisa ditampilkan: ${String(error)}`));
+    lastEventId.current = Math.max(lastEventId.current || 0, newestEventId);
+    for (const point of points.data || []) {
+      if (point.user_id === session?.user.id) continue;
+      const pct = (point as Position).battery_pct;
+      const charging = Boolean((point as Position).battery_charging);
+      if (typeof pct === 'number' && pct <= 10 && !charging) {
+        if (!lowBatteryAlerted.current[point.user_id]) {
+          lowBatteryAlerted.current[point.user_id] = true;
+          const name = (people.data || []).find(member => member.user_id === point.user_id)?.nickname || 'Member';
+          notifyAboutLowBattery(name, pct).catch(() => {});
+        }
+      } else if (charging || (typeof pct === 'number' && pct > 15)) {
+        lowBatteryAlerted.current[point.user_id] = false;
+      }
+    }
+    setMembers(people.data || []);
+    setPositions(points.data || []);
+    if (Date.now() - lastStaySync.current > 60000 && points.data?.length) {
+      lastStaySync.current = Date.now();
+      const { data: history, error: historyError } = await supabase.from('location_history')
+        .select('user_id,latitude,longitude,recorded_at').eq('group_id', groupId)
+        .order('recorded_at', { ascending: false }).limit(500);
+      if (!historyError && activeGroup.current === groupId) setStays(stationarySince(points.data, history || []));
+    }
+    setPlaces(savedPlaces.data || []);
+    setEvents(recentEvents.data || []);
+    if (Date.now() - lastAvatarSync.current > 60000 && people.data?.length && !avatarSyncing.current) {
+      avatarSyncing.current = true;
+      try {
+        const { data: profiles, error: profilesError } = await supabase.from('profiles').select('user_id,avatar_path').in('user_id', people.data.map(member => member.user_id));
+        if (!profilesError) {
+          const images = await Promise.all((profiles || []).filter(profile => profile.avatar_path).map(async profile => {
+            const { data } = await supabase.storage.from('avatars').createSignedUrl(profile.avatar_path!, 3600);
+            if (!data?.signedUrl) return null;
+            try { return [profile.user_id, await cacheAvatar(profile.user_id, profile.avatar_path!, data.signedUrl)] as const; }
+            catch { return [profile.user_id, data.signedUrl] as const; }
+          }));
+          if (activeGroup.current === groupId) setAvatars(current => ({ ...current, ...Object.fromEntries(images.filter((entry): entry is readonly [string, string] => !!entry)) }));
+          if (activeGroup.current === groupId) lastAvatarSync.current = Date.now();
+        }
+      } finally { avatarSyncing.current = false; }
+    }
+    if (points.data?.length && centeredGroup.current !== groupId) {
+      map.current?.animateToRegion({ latitude: points.data[0].latitude, longitude: points.data[0].longitude, latitudeDelta: 0.05, longitudeDelta: 0.05 });
+      centeredGroup.current = groupId;
+    }
+  }
+
+  function showError(message: string) { showDialog({ title: 'Something went wrong', message, tone: 'warning' }); }
+
+
+  async function signOut() {
+    if (sharing) await toggleSharing(false);
+    try {
+      if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) await Location.stopLocationUpdatesAsync(LOCATION_TASK);
+    } catch (error) { return showError(`Pelacakan belum berhenti: ${String(error)}`); }
+    localStorage.removeItem(TRACKING_GROUP_KEY);
+    if (!(await unregisterPush())) return;
+    const { error } = await supabase.auth.signOut();
+    if (error) showError(error.message);
+  }
+
+  async function sendPing(message: string) {
+    if (!selected || !session || !message.trim()) return;
+    setBusy(true);
+    const { error } = await supabase.from('pings').insert({ group_id: selected.id, user_id: session.user.id, message: message.trim() });
+    setBusy(false);
+    if (error) return showError(error.code === '42P01' || error.code === 'PGRST205'
+      ? 'Run supabase/couple-features.sql in Supabase SQL Editor to enable quick pings.'
+      : error.message);
+    if (message.startsWith('SOS:')) {
+      showDialog({ title: 'SOS Sent', message: 'Emergency alert has been sent to your circle.', tone: 'danger' });
+    }
+    refresh(selected.id);
+  }
+
+  async function savePlace() {
+    if (!selected || !session || !draftPlace || !placeName.trim()) return showError('Tahan titik di peta dan isi nama tempat.');
+    setBusy(true);
+    const { error } = await supabase.from('places').insert({
+      group_id: selected.id, created_by: session.user.id, name: placeName.trim(),
+      ...draftPlace, radius_m: placeRadius,
+    });
+    setBusy(false);
+    if (error) return showError(error.message);
+    setPlaceName(''); setPlaceRadius(150); setDraftPlace(null);
+    refresh(selected.id);
+  }
+
+  async function rotateCode() {
+    if (!selected) return;
+    setBusy(true);
+    const { data, error } = await supabase.rpc('rotate_invite_code', { gid: selected.id });
+    setBusy(false);
+    if (error) return showError(error.code === 'PGRST202' || error.code === '42883'
+      ? 'Fungsi ganti kode belum tersedia. Jalankan supabase/group-management.sql di SQL Editor, lalu coba lagi.'
+      : `Kode undangan belum berubah: ${error.message}`);
+    setSelected({ ...selected, invite_code: data });
+    setGroups(current => current.map(group => group.id === selected.id ? { ...group, invite_code: data } : group));
+  }
+
+  async function changeAvatar() {
+    if (!session) return;
+    try {
+      setBusy(true);
+      const url = await chooseAndUploadAvatar(session.user.id);
+      if (url) { setAvatars(current => ({ ...current, [session.user.id]: url })); lastAvatarSync.current = 0; }
+    } catch (error) { showError(`Foto profil gagal disimpan: ${String(error)}`); }
+    finally { setBusy(false); }
+  }
+
+  async function renameMember(name: string) {
+    if (!selected) return;
+    if (!name.trim()) return showError('Isi nama profil dulu.');
+    setBusy(true);
+    const { error } = await supabase.rpc('rename_my_member', { gid: selected.id, new_name: name.trim() });
+    setBusy(false);
+    if (error) return showError(error.code === 'PGRST202' || error.code === '42883'
+      ? 'Fitur simpan nama belum dipasang di Supabase. Jalankan supabase/group-management.sql di SQL Editor, lalu coba lagi.'
+      : `Nama belum tersimpan: ${error.message}`);
+    await refresh(selected.id);
+  }
+
+  async function renameGroup(name: string) {
+    if (!selected) return;
+    if (!name.trim()) return showError('Isi nama grup dulu.');
+    setBusy(true);
+    const { error } = await supabase.rpc('rename_group', { gid: selected.id, new_name: name.trim() });
+    setBusy(false);
+    if (error) return showError(error.code === 'PGRST202' || error.code === '42883'
+      ? 'Fitur edit grup belum dipasang di Supabase. Jalankan supabase/group-management.sql di SQL Editor, lalu coba lagi.'
+      : `Nama grup belum tersimpan: ${error.message}`);
+    setSelected(current => current ? { ...current, name: name.trim() } : current);
+    setGroups(current => current.map(group => group.id === selected.id ? { ...group, name: name.trim() } : group));
+  }
+
+  async function deleteGroup() {
+    if (!selected) return;
+    if (sharing || localStorage.getItem(TRACKING_GROUP_KEY) === selected.id) await toggleSharing(false);
+    try {
+      if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) return showError('Berhenti berbagi lokasi dulu sebelum menghapus grup.');
+    } catch (error) { return showError(String(error)); }
+    setBusy(true);
+    const { error } = await supabase.rpc('delete_group', { gid: selected.id });
+    setBusy(false);
+    if (error) return showError(error.code === 'PGRST202' || error.code === '42883'
+      ? 'Fungsi hapus grup belum tersedia. Jalankan supabase/group-management.sql di SQL Editor, lalu coba lagi.'
+      : `Grup belum terhapus: ${error.message}`);
+    setSelected(null);
+    await loadGroups();
+  }
+
+  async function leaveGroup() {
+    if (!selected || !session) return;
+    if (sharing || localStorage.getItem(TRACKING_GROUP_KEY) === selected.id) await toggleSharing(false);
+    try {
+      if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) return showError('Berhenti berbagi lokasi dulu sebelum keluar grup.');
+    } catch (error) { return showError(String(error)); }
+    setBusy(true);
+    const { error } = await supabase.rpc('leave_group', { gid: selected.id });
+    setBusy(false);
+    if (error) return showError(error.message);
+    await loadGroups();
+  }
+
+  async function removePlace(place: Place) {
+    if (!selected) return;
+    const { error } = await supabase.from('places').delete().eq('id', place.id);
+    if (error) showError(error.message);
+    else refresh(selected.id);
+  }
+
+  async function authenticate(signUp: boolean) {
+    if (!email.trim() || !password) return showError('Isi email dan kata sandi.');
+    if (signUp && !nickname.trim()) return showError('Isi nama kamu untuk daftar akun.');
+    setBusy(true);
+    const { error } = signUp
+      ? await supabase.auth.signUp({ email: email.trim(), password, options: { data: { name: nickname.trim() } } })
+      : await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setBusy(false);
+    if (error) showError(error.message);
+    else if (signUp) showDialog({ title: 'Check your email', message: 'If email verification is enabled, open the confirmation link before signing in.', tone: 'success' });
+  }
+
+  async function changeGroup(create: boolean) {
+    if (!nickname.trim() || (create ? !groupName.trim() : !inviteCode.trim())) return showError('Isi nama kamu dan nama grup atau kode undangan.');
+    if (sharing) await toggleSharing(false);
+    setBusy(true);
+    const { data, error } = create
+      ? await supabase.rpc('create_group', { group_name: groupName.trim(), display_name: nickname.trim() })
+      : await supabase.rpc('join_group', { code: inviteCode.trim(), display_name: nickname.trim() });
+    setBusy(false);
+    if (error) return showError(error.message);
+    await loadGroups();
+    const { data: group } = await supabase.from('groups').select('id,name,invite_code,created_by').eq('id', data).single();
+    if (group) setSelected(group);
+    setGroupName(''); setInviteCode('');
+  }
+
+  if (loading) return (
+    <ImageBackground source={require('./assets/auth-map.jpg')} resizeMode="cover" style={{ flex: 1, backgroundColor: '#0B4B4C' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: 'rgba(11, 75, 76, 0.72)', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <View style={{ width: 92, height: 92, borderRadius: 26, backgroundColor: '#EFF8F6', alignItems: 'center', justifyContent: 'center', shadowColor: '#062829', shadowOpacity: 0.35, shadowRadius: 20, elevation: 12, overflow: 'hidden' }}>
+          <Image source={require('./assets/soulmaps-icon.jpg')} style={{ width: 92, height: 92 }} />
+        </View>
+        <Text style={{ color: '#FFFFFF', fontSize: 30, fontWeight: '900', letterSpacing: -0.9, marginTop: 20 }}>SoulMaps</Text>
+        <Text style={{ color: '#C5E7E2', fontSize: 14, fontWeight: '600', marginTop: 6 }}>Stay close, anywhere.</Text>
+        <ActivityIndicator color="#FFFFFF" size="small" style={{ marginTop: 32 }} />
+      </SafeAreaView>
+    </ImageBackground>
+  );
+  if (!session) return <AuthScreen
+    name={nickname} email={email} password={password} busy={busy}
+    onNameChange={setNickname} onEmailChange={setEmail} onPasswordChange={setPassword} onAuthenticate={authenticate}
+  />;
+
+  const uiBusy = busy || pushBusy || trackingBusy;
+  return <SafeAreaView style={styles.page}>
+    {!selected && <><View style={styles.header}><View style={styles.brandRow}><Image source={require('./assets/soulmaps-icon.jpg')} style={{ width: 36, height: 36, borderRadius: 11 }} /><Text style={styles.brandText}>SoulMaps</Text></View><UiButton label="Sign out" secondary compact disabled={uiBusy} onPress={signOut} /></View><GroupControls
+      nickname={nickname} groupName={groupName} inviteCode={inviteCode}
+      groups={groups} busy={uiBusy}
+      onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}
+      onChangeGroup={changeGroup}
+      onSelectGroup={async group => { if (sharing) await toggleSharing(false); setSelected(group); }}
+    /></>}
+    {selected ? <GroupDetail
+      group={selected} groups={groups} userId={session.user.id} members={members} avatars={avatars} positions={positions} stays={stays}
+      places={places} events={events} pings={pings} route={route} routeUser={routeUser}
+      draftPlace={draftPlace} placeName={placeName} placeRadius={placeRadius} sharing={sharing}
+      backgroundSharing={backgroundSharing} localAlerts={localAlerts} pushEnabled={pushEnabled} pushAvailable={pushAvailable}
+      busy={uiBusy} mapRef={map}
+      onRotateCode={rotateCode} onLeaveGroup={leaveGroup} onRenameGroup={renameGroup} onDeleteGroup={deleteGroup}
+      onChangeAvatar={changeAvatar} onRenameMember={renameMember} profileEmail={session.user.email || ''} onTestLocalNotification={testLocalNotification} onSendPing={sendPing}
+      onSharingChange={toggleSharing} onLocalAlertsChange={toggleLocalAlerts} onPushChange={togglePush}
+      onDraftPlaceChange={setDraftPlace} onPlaceNameChange={setPlaceName} onPlaceRadiusChange={setPlaceRadius}
+      onSavePlace={savePlace} onRemovePlace={removePlace}
+      onRouteChange={userId => setRouteUser(current => current === userId ? null : userId)}
+      nickname={nickname} groupName={groupName} inviteCode={inviteCode}
+      onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}
+      onChangeGroup={changeGroup} onSelectGroup={async group => { if (sharing) await toggleSharing(false); setSelected(group); }}
+      onSignOut={signOut}
+    /> : null}
+  </SafeAreaView>;
+}

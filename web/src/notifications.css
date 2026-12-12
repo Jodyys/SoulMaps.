@@ -1,0 +1,4 @@
+@media (max-width: 700px) {
+  .topbar .mode-badge { display: none; }
+  .topbar #notificationButton::before { content: '🔔'; font-size: 16px; }
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#168e91" />
+    <title>Kabarin — Dekat, meski berjauhan</title>
+  </head>
+  <body>
+    <div id="notice" class="notice hidden" role="status"></div>
+    <div id="entryFlow" class="entry-flow">
+      <header class="entry-topbar"><span class="entry-brand"><span class="entry-brand-mark">k.</span> kabarin</span><button id="entryConfigButton" class="entry-config" type="button">Hubungkan Supabase</button></header>
+      <main class="entry-main">
+        <section id="welcomePage" class="entry-page entry-welcome">
+          <div class="entry-copy"><span class="entry-eyebrow">SELALU TERHUBUNG</span><h1>Dekat, walau<br /><em>berjauhan.</em></h1><p>Lihat kabar orang tersayang, di mana pun mereka berada.</p><div class="entry-buttons"><button class="entry-primary" data-entry="signup" type="button">Mulai sekarang <span>↗</span></button><button class="entry-secondary" data-entry="login" type="button">Sudah punya akun? Masuk</button></div><button id="demoButton" class="entry-demo" type="button">Lihat dashboard demo <span>→</span></button></div>
+          <div class="entry-visual"><img src="/mockup/onboarding-people-v2.png" alt="Seorang perempuan dan laki-laki saling terhubung dari lokasi berbeda" /><span class="entry-visual-note">Orang terdekat, selalu dalam jangkauan.</span></div>
+        </section>
+        <section id="signupPage" class="entry-page entry-auth hidden"><div class="entry-auth-art"><img src="/mockup/onboarding-people-v2.png" alt="" /></div><div class="entry-auth-card"><button class="entry-back" data-entry="welcome" type="button">← &nbsp; Kembali</button><span class="entry-eyebrow">LANGKAH PERTAMA</span><h1>Mulai dari<br /><em>sebuah halo.</em></h1><p>Buat akun untuk berbagi kabar dengan orang-orang pilihanmu.</p><form id="signupForm" class="entry-form"><label>Nama kamu<input id="signupName" autocomplete="name" required placeholder="Nama panggilan" /></label><label>Alamat email<input id="signupEmail" type="email" autocomplete="email" required placeholder="nama@email.com" /></label><label>Kata sandi<input id="signupPassword" type="password" autocomplete="new-password" minlength="6" required placeholder="Minimal 6 karakter" /></label><button class="entry-primary" type="submit">Buat akun <span>↗</span></button></form><div class="entry-switch">Sudah punya akun? <button data-entry="login" type="button">Masuk di sini</button></div><div class="entry-privacy">◈ &nbsp; Lokasi hanya dibagikan ke grup yang kamu pilih.</div></div></section>
+        <section id="loginPage" class="entry-page entry-auth hidden"><div class="entry-auth-art login-art"><img src="/mockup/onboarding-people-v2.png" alt="" /></div><div class="entry-auth-card"><button class="entry-back" data-entry="welcome" type="button">← &nbsp; Kembali</button><div class="entry-login-banner"><img src="/mockup/welcome-banner.png" alt="Dua orang terhubung melalui lokasi" /></div><span class="entry-eyebrow">SENANG KAMU KEMBALI</span><h1>Halo lagi,<br /><em>apa kabar?</em></h1><p>Masuk untuk melihat kabar terbaru dari lingkaranmu.</p><form id="loginForm" class="entry-form"><label>Alamat email<input id="loginEmail" type="email" autocomplete="email" required placeholder="nama@email.com" /></label><label>Kata sandi<input id="loginPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Kata sandi kamu" /></label><button class="entry-primary" type="submit">Masuk <span>↗</span></button></form><div class="entry-switch">Belum punya akun? <button data-entry="signup" type="button">Daftar dulu</button></div></div></section>
+      </main>
+    </div>
+    <div id="app" class="hidden">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">k.</span><span>Kabarin</span></div>
+        <span id="modeBadge" class="mode-badge">Mode demo</span>
+        <div class="top-actions"><button id="homeButton" class="text-button hidden" type="button">Halaman awal</button><button id="notificationButton" class="text-button" type="button">Aktifkan notifikasi</button><button id="accountButton" class="text-button" type="button">Akun</button><button id="configButton" class="text-button" type="button">Hubungkan Supabase</button><button id="logoutButton" class="text-button hidden" type="button">Keluar</button></div>
+      </header>
+      <div id="layout" class="layout">
+        <aside class="sidebar">
+          <div class="eyebrow">RUANG UNTUK ORANG TERDEKAT</div>
+          <h1>Semua orangmu,<br /><em>lebih dekat.</em></h1>
+          <p class="intro">Lihat kabar mereka, di satu tempat.</p>
+
+          <div id="groupArea">
+            <div class="section-heading"><h2>Grup</h2><span id="groupCount" class="small-label">1 grup</span></div>
+            <div id="groupTabs" class="group-tabs"></div>
+            <div class="card compact">
+              <div class="section-heading"><strong>Tambah grup</strong><span class="small-label">Khusus anggota</span></div>
+              <input id="nickname" autocomplete="nickname" placeholder="Nama kamu di grup" value="Kamu" />
+              <div class="inline-form"><input id="newGroupName" placeholder="Nama grup baru" /><button id="createGroup" class="small-button" type="button">Buat</button></div>
+              <div class="inline-form"><input id="joinCode" placeholder="Kode undangan" /><button id="joinGroup" class="small-button outline" type="button">Gabung</button></div>
+            </div>
+
+            <div id="peopleSection" class="section-heading members-heading"><h2>Anggota</h2><span id="memberCount" class="small-label">0 orang</span></div>
+            <div id="memberList" class="member-list"></div>
+            <div class="card sharing-card"><div><strong>Berbagi lokasiku</strong><p id="sharingHint">Mode demo tidak memakai lokasi asli.</p></div><button id="shareButton" class="toggle-button" type="button" aria-pressed="false">Coba</button></div>
+          </div>
+        </aside>
+
+        <main class="main-content">
+          <div class="dashboard-greeting circle-only"><div><div id="greetingDate" class="eyebrow">KABAR HARI INI</div><h1 id="greetingTitle">Selamat datang,<br /><em>di Kabarin.</em></h1><p>Semua orangmu ada di sini.</p></div><div class="greeting-symbol" aria-hidden="true">☀</div></div>
+          <nav class="dashboard-tabs" aria-label="Bagian dashboard"><button class="active" data-feature="circles" type="button">Circles</button><button data-feature="driving" type="button">Driving</button><button data-feature="safety" type="button">Safety</button><button data-feature="features" type="button">Fitur</button></nav>
+          <div class="map-header circle-only"><div><div class="eyebrow">LAGI DI MANA?</div><h2 id="mapTitle">Keluarga</h2></div><div class="map-actions"><span id="updatedLabel" class="updated-label">Data contoh</span><button id="centerButton" class="secondary small" type="button">⌖ &nbsp; Pusatkan</button></div></div>
+          <div id="mapSection" class="map-wrap circle-only"><div id="map" aria-label="Peta lokasi anggota dan tempat penting"></div><div class="map-overlay"><span class="live-dot"></span><span>Lokasi lingkaranmu</span></div><div class="map-tip">Klik peta untuk menandai tempat penting</div></div>
+          <div id="placeDraft" class="place-draft circle-only hidden"><span id="draftCoords"></span><input id="placeName" placeholder="Nama tempat, misalnya Rumah" maxlength="60" /><button id="savePlace" class="primary small" type="button">Simpan tempat</button><button id="cancelPlace" class="text-button" type="button">Batal</button></div>
+          <div class="content-grid circle-only">
+            <section class="panel"><div class="section-heading"><div><div class="eyebrow">TEMPAT PENTING</div><h2>Tempat yang dijaga</h2></div><span id="placeCount" class="small-label">0 tempat</span></div><div id="placeList" class="place-list"></div></section>
+            <section id="activitySection" class="panel"><div class="section-heading"><div><div class="eyebrow">AKTIVITAS TERBARU</div><h2>Yang baru terjadi</h2></div><span class="small-label">20 terbaru</span></div><div id="eventList" class="event-list"></div></section>
+          </div>
+          <p class="footer-note circle-only">Lokasi ditampilkan sesuai pilihan setiap anggota. Di web, pembaruan lokasi berjalan selama tab ini terbuka.</p>
+          <section id="featureView" class="feature-view hidden" aria-live="polite"></section>
+        </main>
+      </div>
+      <nav class="mobile-bottom-nav" aria-label="Navigasi dashboard"><button class="active" data-feature="circles" type="button"><span>⌖</span>Circles</button><button data-feature="driving" type="button"><span>▣</span>Driving</button><button data-feature="safety" type="button"><span>◇</span>Safety</button><button data-feature="features" type="button"><span>✦</span>Fitur</button></nav>
+    </div>
+
+    <dialog id="configDialog" class="config-dialog"><form id="configForm" method="dialog" class="stack"><div class="eyebrow">PENGATURAN</div><h2>Hubungkan Supabase</h2><p>Isi URL project dan publishable key. Tanpa koneksi, Kabarin menampilkan data contoh.</p><label>Project URL<input id="supabaseUrl" type="url" placeholder="https://xxx.supabase.co" /></label><label>Publishable key<input id="supabaseKey" type="text" placeholder="sb_publishable_..." /></label><div class="button-row"><button id="saveConfig" class="primary" type="button">Hubungkan</button><button id="resetConfig" class="secondary" type="button">Mode demo</button><button class="text-button" value="cancel">Tutup</button></div></form></dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

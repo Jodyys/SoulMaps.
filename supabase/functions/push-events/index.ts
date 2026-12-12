@@ -1,0 +1,59 @@
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { pushMessage } from './message.mjs';
+
+const url = Deno.env.get('SUPABASE_URL');
+const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+const webhookSecret = Deno.env.get('WEBHOOK_SECRET');
+const expoAccessToken = Deno.env.get('EXPO_ACCESS_TOKEN');
+
+Deno.serve(async request => {
+  if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
+  if (!webhookSecret || request.headers.get('x-webhook-secret') !== webhookSecret) return new Response('Unauthorized', { status: 401 });
+  if (!url || !serviceKey || !expoAccessToken) return new Response('Missing server configuration', { status: 500 });
+
+  const payload = await request.json().catch(() => null);
+  if (payload?.type !== 'INSERT' || payload?.schema !== 'public' || payload?.table !== 'place_events' || !Number.isSafeInteger(payload?.record?.id)) {
+    return new Response('Invalid event', { status: 400 });
+  }
+
+  const db = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const { data: event, error: eventError } = await db.from('place_events')
+    .select('id,group_id,user_id,place_id,kind').eq('id', payload.record.id).single();
+  if (eventError || !event) return new Response('Event not found', { status: 404 });
+
+  const { data: members, error: memberError } = await db.from('members').select('user_id,nickname').eq('group_id', event.group_id);
+  if (memberError) return new Response('Group members unavailable', { status: 500 });
+  const { data: place, error: placeError } = await db.from('places').select('name').eq('id', event.place_id).eq('group_id', event.group_id).single();
+  if (placeError || !place) return new Response('Place unavailable', { status: 500 });
+  const details = {
+    memberName: members?.find(member => member.user_id === event.user_id)?.nickname || 'Anggota',
+    placeName: place.name,
+    kind: event.kind,
+  };
+  const receivers = (members || []).filter(member => member.user_id !== event.user_id).map(member => member.user_id);
+  if (!receivers.length) return Response.json({ sent: 0 });
+
+  const { data: devices, error: tokenError } = await db.from('push_tokens').select('token').in('user_id', receivers);
+  if (tokenError) return new Response('Push tokens unavailable', { status: 500 });
+  if (!devices?.length) return Response.json({ sent: 0 });
+
+  let sent = 0;
+  for (let offset = 0; offset < devices.length; offset += 100) {
+    const batch = devices.slice(offset, offset + 100);
+    const response = await fetch('https://exp.host/--/api/v2/push/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${expoAccessToken}` },
+      body: JSON.stringify(batch.map(device => pushMessage(device.token, details))),
+    });
+    if (!response.ok) return new Response('Expo push service failed', { status: 502 });
+    const result = await response.json();
+    const tickets = Array.isArray(result.data) ? result.data : [];
+    for (let index = 0; index < tickets.length; index++) {
+      if (tickets[index]?.status === 'ok') sent++;
+      if (tickets[index]?.details?.error === 'DeviceNotRegistered') {
+        await db.from('push_tokens').delete().eq('token', batch[index].token);
+      }
+    }
+  }
+  return Response.json({ sent });
+});

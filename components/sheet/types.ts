@@ -1,0 +1,18 @@
+import type { Group, Member, Ping, Place, PlaceEvent, Position, RoutePoint } from '../types';
+
+export type SheetTab = 'people' | 'routes' | 'places' | 'account';
+
+export type SheetProps = {
+  tab: SheetTab; group: Group; userId: string; members: Member[]; avatars: Record<string, string>;
+  positions: Position[]; stays: Record<string, string>; places: Place[]; events: PlaceEvent[]; pings: Ping[];
+  route: RoutePoint[]; routeUser: string | null; sharing: boolean; backgroundSharing: boolean;
+  localAlerts: boolean; pushEnabled: boolean; pushAvailable: boolean; busy: boolean;
+  draftPlace: { latitude: number; longitude: number } | null; placeName: string; placeRadius: number;
+  onPlaceNameChange: (value: string) => void; onPlaceRadiusChange: (value: number) => void; onSavePlace: () => void; onRemovePlace: (place: Place) => void;
+  onRouteChange: (userId: string) => void; onSharingChange: (value: boolean) => void;
+  onLocalAlertsChange: (value: boolean) => void; onPushChange: (value: boolean) => void;
+  onRotateCode: () => void; onLeaveGroup: () => void; onSignOut: () => void;
+  profileEmail: string; onChangeAvatar: () => void; onRenameMember: (name: string) => void;
+  onRenameGroup: (name: string) => void; onDeleteGroup: () => void; onTestLocalNotification: () => void;
+  onManageGroups: (mode: 'create' | 'join') => void; onSendPing: (message: string) => void;
+};
