@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, palette, u } from './ui';
 import { AppIcon } from '../AppIcon';
+import { LeafletMap } from '../LeafletMap';
 import { useLanguage } from '../../lib/i18n';
 import { formatClock, groupRouteByDay, regionForPoints } from '../../lib/routeTimeline';
 import { coordKey, reverseAddress } from '../../lib/geocode';
@@ -104,20 +104,11 @@ export function RoutesPanel(props: SheetProps) {
 
           return <View key={trip.id} style={[u.card, { padding: 0, borderRadius: 22, overflow: 'hidden' }]}>
             {trip.points.length > 1 && <View pointerEvents="none" style={{ height: 170, backgroundColor: '#E8F2F0', overflow: 'hidden' }}>
-              <MapView
-                style={{ flex: 1 }}
-                liteMode
-                scrollEnabled={false}
-                zoomEnabled={false}
-                rotateEnabled={false}
-                pitchEnabled={false}
-                toolbarEnabled={false}
+              <LeafletMap
+                interactive={false}
                 initialRegion={regionForPoints(trip.points)}
-              >
-                <Polyline coordinates={trip.points} strokeColor={palette.teal} strokeWidth={4} />
-                <Marker coordinate={trip.points[0]} pinColor={palette.teal} />
-                <Marker coordinate={trip.points[trip.points.length - 1]} pinColor={palette.coral} />
-              </MapView>
+                route={trip.points}
+              />
             </View>}
 
             <View style={{ padding: 18, gap: 14 }}>

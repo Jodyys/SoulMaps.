@@ -5,7 +5,7 @@
     "splash": {
       "image": "./assets/soulmaps-icon.jpg",
       "resizeMode": "contain",
-      "backgroundColor": "#EFF8F6"
+      "backgroundColor": "#0B4B4C"
     },
     "slug": "kabarin",
     "scheme": "kabarin",

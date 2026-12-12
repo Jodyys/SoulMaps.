@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Animated, Image, PanResponder, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import MapView, { Circle, Marker } from 'react-native-maps';
 import type { Group, Member, Ping, Place, PlaceEvent, Position, RoutePoint } from './types';
 import { PremiumSheet, type SheetTab } from './sheet/PremiumSheet';
 import { GroupPicker } from './GroupPicker';
@@ -8,7 +7,7 @@ import { GroupFormScreen } from './GroupFormScreen';
 import { colors, styles } from './styles';
 import { AppIcon, type IconName } from './AppIcon';
 import { stayLabel } from '../lib/stayDuration';
-import { MapMemberMarker } from './MapMemberMarker';
+import { LeafletMap, type LeafletMapRef } from './LeafletMap';
 import { useAppDialog } from './AppDialog';
 import { useLanguage } from '../lib/i18n';
 
@@ -16,7 +15,7 @@ type Props = {
   group: Group; groups: Group[]; userId: string; members: Member[]; avatars: Record<string, string>;
   positions: Position[]; stays: Record<string, string>; places: Place[]; events: PlaceEvent[]; pings: Ping[]; route: RoutePoint[]; routeUser: string | null;
   draftPlace: { latitude: number; longitude: number } | null; placeName: string; placeRadius: number; sharing: boolean;
-  backgroundSharing: boolean; localAlerts: boolean; pushEnabled: boolean; pushAvailable: boolean; busy: boolean; mapRef: RefObject<MapView | null>;
+  backgroundSharing: boolean; localAlerts: boolean; pushEnabled: boolean; pushAvailable: boolean; busy: boolean; mapRef: RefObject<LeafletMapRef | null>;
   onRotateCode: () => void; onLeaveGroup: () => void; onSharingChange: (value: boolean) => void;
   onLocalAlertsChange: (value: boolean) => void; onPushChange: (value: boolean) => void;
   onDraftPlaceChange: (value: { latitude: number; longitude: number }) => void;
@@ -80,21 +79,35 @@ export function GroupDetail(props: Props) {
   const choosePlace = (point: { latitude: number; longitude: number }) => { props.onDraftPlaceChange(point); openTab('places'); };
   const ownPosition = props.positions.find(point => point.user_id === props.userId);
 
+  const markers = useMemo(() => props.positions.map((point, index) => {
+    const member = props.members.find(person => person.user_id === point.user_id);
+    const fresh = Date.now() - Date.parse(point.updated_at) < 5 * 60_000;
+    const speed = point.speed_kmh ?? 0;
+    const label = fresh
+      ? (speed >= 15 ? `${t('Driving', 'Berkendara')} · ${speed} km/h` : speed >= 3 ? `${t('Moving', 'Bergerak')} · ${speed} km/h` : stayLabel(props.stays[point.user_id]))
+      : null;
+    return {
+      id: point.user_id,
+      latitude: point.latitude,
+      longitude: point.longitude,
+      nickname: member?.nickname || '?',
+      photo: props.avatars[point.user_id],
+      label,
+      accent: index % 2 ? colors.coral : colors.teal,
+    };
+  }), [props.positions, props.members, props.avatars, props.stays, t]);
+
   return <View style={styles.flex}>
-    <MapView ref={props.mapRef} mapType={satellite ? 'hybrid' : 'standard'} style={StyleSheet.absoluteFill} onLongPress={event => choosePlace(event.nativeEvent.coordinate)} initialRegion={{ latitude: ownPosition?.latitude || props.positions[0]?.latitude || -6.2, longitude: ownPosition?.longitude || props.positions[0]?.longitude || 106.8, latitudeDelta: 0.08, longitudeDelta: 0.08 }}>
-      {props.positions.map((point, index) => {
-        const member = props.members.find(person => person.user_id === point.user_id);
-        const photo = props.avatars[point.user_id];
-        const fresh = Date.now() - Date.parse(point.updated_at) < 5 * 60_000;
-        const speed = point.speed_kmh ?? 0;
-        const label = fresh
-          ? (speed >= 15 ? `${t('Driving', 'Berkendara')} · ${speed} km/h` : speed >= 3 ? `${t('Moving', 'Bergerak')} · ${speed} km/h` : stayLabel(props.stays[point.user_id]))
-          : null;
-        return <MapMemberMarker key={point.user_id} point={point} member={member} photo={photo} label={label} index={index} />;
-      })}
-      {props.places.map(place => <Circle key={`circle-${place.id}`} center={{ latitude: place.latitude, longitude: place.longitude }} radius={place.radius_m} strokeColor={colors.teal} fillColor="rgba(15,157,156,0.12)" />)}
-      {props.draftPlace && <Marker coordinate={props.draftPlace} title="Tempat baru" pinColor={colors.coral} />}
-    </MapView>
+    <LeafletMap
+      ref={props.mapRef}
+      satellite={satellite}
+      style={StyleSheet.absoluteFill}
+      onLongPress={choosePlace}
+      initialRegion={{ latitude: ownPosition?.latitude || props.positions[0]?.latitude || -6.2, longitude: ownPosition?.longitude || props.positions[0]?.longitude || 106.8, latitudeDelta: 0.08, longitudeDelta: 0.08 }}
+      markers={markers}
+      circles={props.places}
+      draftPlace={props.draftPlace}
+    />
 
     <View style={{ position: 'absolute', top: 14, left: 16 }}><FloatingButton icon="settings-outline" label="Settings" onPress={() => openTab('account')} /></View>
     <Pressable accessibilityRole="button" onPress={() => setGroupMenu(true)} style={({ pressed }) => [{ position: 'absolute', top: 14, left: 72, right: 72, height: 46, backgroundColor: colors.white, borderRadius: 15, borderWidth: 1, borderColor: 'rgba(14,75,78,0.08)', paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 9, elevation: 6, shadowColor: '#0E3A3C', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }, pressed && { opacity: 0.85 }]}>

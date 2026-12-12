@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, ImageBackground, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import MapView from 'react-native-maps';
+import type { LeafletMapRef } from './components/LeafletMap';
 import * as Battery from 'expo-battery';
 import * as Location from 'expo-location';
 import type { Session } from '@supabase/supabase-js';
@@ -48,7 +48,7 @@ export default function App() {
   const { sharing, backgroundSharing, trackingBusy, toggleSharing } = useLocationSharing(
     selected, session, refresh, () => { if (routeUser === session?.user.id) setRoute([]); }, showError,
   );
-  const map = useRef<MapView | null>(null);
+  const map = useRef<LeafletMapRef | null>(null);
   const centeredGroup = useRef<string | null>(null);
   const activeGroup = useRef<string | null>(null);
   const lastEventId = useRef<number | null>(null);

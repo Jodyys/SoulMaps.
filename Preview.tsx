@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Alert, Button, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import MapView from 'react-native-maps';
+import type { LeafletMapRef } from './components/LeafletMap';
 import { AuthScreen } from './components/AuthScreen';
 import { GroupControls } from './components/GroupControls';
 import { GroupDetail } from './components/GroupDetail';
@@ -30,7 +30,7 @@ export default function Preview() {
   const [draftPlace, setDraftPlace] = useState<{ latitude: number; longitude: number } | null>(null);
   const [sharing, setSharing] = useState(true);
   const [routeUser, setRouteUser] = useState<string | null>(null);
-  const map = useRef<MapView | null>(null);
+  const map = useRef<LeafletMapRef | null>(null);
 
   if (screen === 'login') return <>
     <AuthScreen name={nickname} email="" password="" busy={false} onNameChange={setNickname} onEmailChange={() => {}} onPasswordChange={() => {}} onAuthenticate={() => Alert.alert('Mode preview', 'Login membutuhkan Supabase.')} />

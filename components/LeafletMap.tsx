@@ -1,0 +1,237 @@
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentType } from 'react';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { WebView as RNWebView } from 'react-native-webview';
+
+const WebView = RNWebView as unknown as ComponentType<any>;
+
+export type MapRegion = { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number };
+
+export type LeafletMarkerItem = {
+  id: string;
+  latitude: number;
+  longitude: number;
+  nickname: string;
+  photo?: string;
+  label: string | null;
+  accent: string;
+};
+
+export type LeafletCircleItem = {
+  id: string;
+  latitude: number;
+  longitude: number;
+  radius_m: number;
+};
+
+export type LeafletMapRef = {
+  animateToRegion: (region: MapRegion, durationMs?: number) => void;
+};
+
+type Props = {
+  style?: StyleProp<ViewStyle>;
+  initialRegion: MapRegion;
+  satellite?: boolean;
+  interactive?: boolean;
+  markers?: LeafletMarkerItem[];
+  circles?: LeafletCircleItem[];
+  draftPlace?: { latitude: number; longitude: number } | null;
+  route?: { latitude: number; longitude: number }[];
+  onLongPress?: (coordinate: { latitude: number; longitude: number }) => void;
+};
+
+function deltaToZoom(delta: number) {
+  return Math.max(3, Math.min(18, Math.round(Math.log2(360 / Math.max(delta, 0.002)))));
+}
+
+const HTML = `<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #EBF2F0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .leaflet-control-attribution { font-size: 9px !important; opacity: 0.65; }
+    .pin-wrap { position: relative; width: 64px; height: 68px; }
+    .pin-circle {
+      width: 54px; height: 54px; border-radius: 27px; border: 3.5px solid #FFFFFF;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 14px rgba(14,58,60,0.25); position: relative; z-index: 2;
+    }
+    .pin-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pin-initial { color: #FFFFFF; font-weight: 900; font-size: 19px; }
+    .pin-tip {
+      width: 12px; height: 12px; background: #FFFFFF; transform: rotate(45deg);
+      position: absolute; left: 21px; top: 47px; z-index: 1;
+      box-shadow: 0 3px 6px rgba(14,58,60,0.18);
+    }
+    .pin-pill {
+      position: absolute; left: 46px; top: -4px; z-index: 3;
+      background: #FFFFFF; border: 1px solid rgba(14,75,78,0.1);
+      border-radius: 12px; padding: 5px 9px; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px;
+      box-shadow: 0 4px 12px rgba(14,58,60,0.18);
+      color: #13383C; font-size: 11px; font-weight: 800;
+    }
+    .pin-dot { width: 7px; height: 7px; border-radius: 4px; background: #0F9D9C; flex-shrink: 0; }
+    .draft-pin {
+      width: 20px; height: 20px; border-radius: 10px; background: #E88E73;
+      border: 3px solid #FFFFFF; box-shadow: 0 4px 10px rgba(14,58,60,0.28);
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script>
+    var map, tileLayer, layerGroup;
+    var currentSat = null;
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, function(c) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+      });
+    }
+
+    function initMap(lat, lng, zoom, interactive) {
+      if (map) return;
+      map = L.map('map', {
+        center: [lat, lng],
+        zoom: zoom,
+        zoomControl: false,
+        dragging: interactive,
+        touchZoom: interactive,
+        scrollWheelZoom: interactive,
+        doubleClickZoom: interactive,
+        boxZoom: interactive,
+        keyboard: interactive,
+      });
+      layerGroup = L.layerGroup().addTo(map);
+      if (interactive) {
+        map.on('contextmenu', function(e) {
+          if (window.ReactNativeWebView) {
+            window.ReactNativeWebView.postMessage(JSON.stringify({
+              type: 'longPress', latitude: e.latlng.lat, longitude: e.latlng.lng
+            }));
+          }
+        });
+      }
+    }
+
+    function setTiles(sat) {
+      if (currentSat === sat && tileLayer) return;
+      currentSat = sat;
+      if (tileLayer) map.removeLayer(tileLayer);
+      var url = sat
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+      tileLayer = L.tileLayer(url, { maxZoom: 19, attribution: sat ? 'Esri' : 'OSM · CARTO' }).addTo(map);
+    }
+
+    window.updateScene = function(payload) {
+      initMap(payload.init.lat, payload.init.lng, payload.init.zoom, payload.interactive);
+      setTiles(payload.satellite);
+      layerGroup.clearLayers();
+
+      (payload.circles || []).forEach(function(c) {
+        L.circle([c.latitude, c.longitude], {
+          radius: c.radius_m,
+          color: '#0F9D9C',
+          weight: 2,
+          fillColor: '#0F9D9C',
+          fillOpacity: 0.14
+        }).addTo(layerGroup);
+      });
+
+      if (payload.route && payload.route.length > 1) {
+        var latlngs = payload.route.map(function(p) { return [p.latitude, p.longitude]; });
+        L.polyline(latlngs, { color: '#0F9D9C', weight: 4, opacity: 0.9 }).addTo(layerGroup);
+        L.circleMarker(latlngs[0], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#0F9D9C', fillOpacity: 1 }).addTo(layerGroup);
+        L.circleMarker(latlngs[latlngs.length - 1], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#E88E73', fillOpacity: 1 }).addTo(layerGroup);
+        map.fitBounds(latlngs, { padding: [24, 24], animate: false });
+      }
+
+      if (payload.draftPlace) {
+        L.marker([payload.draftPlace.latitude, payload.draftPlace.longitude], {
+          icon: L.divIcon({ className: '', html: '<div class="draft-pin"></div>', iconSize: [20, 20], iconAnchor: [10, 10] })
+        }).addTo(layerGroup);
+      }
+
+      (payload.markers || []).forEach(function(m) {
+        var avatar = m.photo
+          ? '<img src="' + esc(m.photo) + '" />'
+          : '<span class="pin-initial">' + esc((m.nickname || '?').slice(0, 1).toUpperCase()) + '</span>';
+        var pill = m.label ? '<div class="pin-pill"><span class="pin-dot"></span><span>' + esc(m.label) + '</span></div>' : '';
+        var html = '<div class="pin-wrap">' + pill + '<div class="pin-tip"></div><div class="pin-circle" style="background:' + esc(m.accent) + '">' + avatar + '</div></div>';
+        L.marker([m.latitude, m.longitude], {
+          icon: L.divIcon({ className: '', html: html, iconSize: [64, 68], iconAnchor: [27, 60] })
+        }).addTo(layerGroup);
+      });
+    };
+
+    window.flyToRegion = function(lat, lng, zoom) {
+      if (map) map.flyTo([lat, lng], zoom, { duration: 0.5 });
+    };
+  </script>
+</body>
+</html>`;
+
+export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(props, ref) {
+  const webRef = useRef<RNWebView | null>(null);
+  const [ready, setReady] = useState(false);
+
+  const sceneJson = useMemo(() => JSON.stringify({
+    init: {
+      lat: props.initialRegion.latitude,
+      lng: props.initialRegion.longitude,
+      zoom: deltaToZoom(props.initialRegion.latitudeDelta),
+    },
+    interactive: props.interactive !== false,
+    satellite: Boolean(props.satellite),
+    markers: props.markers || [],
+    circles: props.circles || [],
+    draftPlace: props.draftPlace || null,
+    route: props.route || [],
+  }), [props.satellite, props.interactive, props.markers, props.circles, props.draftPlace, props.route]);
+
+  useEffect(() => {
+    if (ready) webRef.current?.injectJavaScript(`window.updateScene(${sceneJson}); true;`);
+  }, [ready, sceneJson]);
+
+  useImperativeHandle(ref, () => ({
+    animateToRegion(region: MapRegion) {
+      if (!ready) return;
+      webRef.current?.injectJavaScript(`window.flyToRegion(${region.latitude}, ${region.longitude}, ${deltaToZoom(region.latitudeDelta)}); true;`);
+    },
+  }), [ready]);
+
+  return (
+    <View style={[styles.wrap, props.style]} pointerEvents={props.interactive === false ? 'none' : 'auto'}>
+      <WebView
+        ref={webRef}
+        originWhitelist={['*']}
+        source={{ html: HTML }}
+        onLoadEnd={() => setReady(true)}
+        onMessage={(event: { nativeEvent: { data: string } }) => {
+          try {
+            const msg = JSON.parse(event.nativeEvent.data);
+            if (msg?.type === 'longPress' && props.onLongPress) {
+              props.onLongPress({ latitude: msg.latitude, longitude: msg.longitude });
+            }
+          } catch {}
+        }}
+        scrollEnabled={false}
+        bounces={false}
+        javaScriptEnabled
+        domStorageEnabled
+        allowFileAccess
+        allowUniversalAccessFromFileURLs
+        style={styles.web}
+      />
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  wrap: { flex: 1, overflow: 'hidden', backgroundColor: '#EBF2F0' },
+  web: { flex: 1, backgroundColor: 'transparent' },
+});
