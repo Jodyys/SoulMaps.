@@ -5,8 +5,10 @@ import { colors } from './styles';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
-const atlas = require('../assets/soulmaps-icons.png');
-const actionsAtlas = require('../assets/soulmaps-icons-actions.png');
+const atlas = require('../assets/soulmaps-icons-clean.png');
+const actionsAtlas = require('../assets/soulmaps-icons-actions-clean.png');
+const sosIcon = require('../assets/icon-sos-clean.png');
+const inviteIcon = require('../assets/icon-invite-clean.png');
 const customIcons: Partial<Record<IconName, [number, number]>> = {
   people: [0, 0], 'people-outline': [0, 0],
   navigate: [1, 0],
@@ -43,8 +45,13 @@ const actionIcons: Partial<Record<IconName, [number, number]>> = {
 };
 
 export function AppIcon({ name, size = 23, color = colors.deep }: { name: IconName; size?: number; color?: string }) {
-  if (name === 'warning') return <Ionicons name="warning-outline" size={size} color={color} />;
-  if (name === 'person-add-outline') return <Ionicons name="person-add-outline" size={size} color={color} />;
+  if (name === 'warning' || name === 'person-add-outline') {
+    const sos = name === 'warning';
+    const scale = sos ? 0.853 : 1.13;
+    return <View style={{ width: size, height: size, overflow: 'hidden' }}>
+      <Image source={sos ? sosIcon : inviteIcon} resizeMode="stretch" style={{ position: 'absolute', width: size * scale, height: size * scale, left: size * (sos ? 0.117 : -0.035), top: size * (sos ? 0.075 : -0.14), tintColor: color }} />
+    </View>;
+  }
   const cell = customIcons[name] || actionIcons[name];
   const cellSize = size * 0.86;
   if (cell) return <View style={{ width: size, height: size, overflow: 'hidden' }}>
