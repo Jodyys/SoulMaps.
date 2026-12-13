@@ -1,14 +1,24 @@
 import type { ComponentProps } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Image, View } from 'react-native';
+import { Image } from 'react-native';
 import { colors } from './styles';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
-const atlas = require('../assets/soulmaps-icons-clean.png');
-const actionsAtlas = require('../assets/soulmaps-icons-actions-clean.png');
-const sosIcon = require('../assets/icon-sos-clean.png');
-const inviteIcon = require('../assets/icon-invite-clean.png');
+const primaryTiles = [
+  [require('../assets/icon-tiles/primary-0-0.png'), require('../assets/icon-tiles/primary-0-1.png'), require('../assets/icon-tiles/primary-0-2.png'), require('../assets/icon-tiles/primary-0-3.png')],
+  [require('../assets/icon-tiles/primary-1-0.png'), require('../assets/icon-tiles/primary-1-1.png'), require('../assets/icon-tiles/primary-1-2.png'), require('../assets/icon-tiles/primary-1-3.png')],
+  [require('../assets/icon-tiles/primary-2-0.png'), require('../assets/icon-tiles/primary-2-1.png'), require('../assets/icon-tiles/primary-2-2.png'), require('../assets/icon-tiles/primary-2-3.png')],
+  [require('../assets/icon-tiles/primary-3-0.png'), require('../assets/icon-tiles/primary-3-1.png'), require('../assets/icon-tiles/primary-3-2.png'), require('../assets/icon-tiles/primary-3-3.png')],
+];
+const actionTiles = [
+  [require('../assets/icon-tiles/actions-0-0.png'), require('../assets/icon-tiles/actions-0-1.png'), require('../assets/icon-tiles/actions-0-2.png'), require('../assets/icon-tiles/actions-0-3.png')],
+  [require('../assets/icon-tiles/actions-1-0.png'), require('../assets/icon-tiles/actions-1-1.png'), require('../assets/icon-tiles/actions-1-2.png'), require('../assets/icon-tiles/actions-1-3.png')],
+  [require('../assets/icon-tiles/actions-2-0.png'), require('../assets/icon-tiles/actions-2-1.png'), require('../assets/icon-tiles/actions-2-2.png'), require('../assets/icon-tiles/actions-2-3.png')],
+  [require('../assets/icon-tiles/actions-3-0.png'), require('../assets/icon-tiles/actions-3-1.png'), require('../assets/icon-tiles/actions-3-2.png'), require('../assets/icon-tiles/actions-3-3.png')],
+];
+const sosIcon = require('../assets/icon-tiles/icon-sos.png');
+const inviteIcon = require('../assets/icon-tiles/icon-invite.png');
 const customIcons: Partial<Record<IconName, [number, number]>> = {
   people: [0, 0], 'people-outline': [0, 0],
   navigate: [1, 0],
@@ -45,17 +55,10 @@ const actionIcons: Partial<Record<IconName, [number, number]>> = {
 };
 
 export function AppIcon({ name, size = 23, color = colors.deep }: { name: IconName; size?: number; color?: string }) {
-  if (name === 'warning' || name === 'person-add-outline') {
-    const sos = name === 'warning';
-    const scale = sos ? 0.853 : 1.13;
-    return <View style={{ width: size, height: size, overflow: 'hidden' }}>
-      <Image source={sos ? sosIcon : inviteIcon} resizeMode="stretch" style={{ position: 'absolute', width: size * scale, height: size * scale, left: size * (sos ? 0.117 : -0.035), top: size * (sos ? 0.075 : -0.14), tintColor: color }} />
-    </View>;
-  }
-  const cell = customIcons[name] || actionIcons[name];
-  const cellSize = size * 0.86;
-  if (cell) return <View style={{ width: size, height: size, overflow: 'hidden' }}>
-    <Image source={customIcons[name] ? atlas : actionsAtlas} resizeMode="stretch" style={{ width: cellSize * 4, height: cellSize * 4, position: 'absolute', left: (size - cellSize) / 2 - cell[0] * cellSize, top: (size - cellSize) / 2 - cell[1] * cellSize, tintColor: color }} />
-  </View>;
+  if (name === 'warning' || name === 'person-add-outline') return <Image source={name === 'warning' ? sosIcon : inviteIcon} resizeMode="contain" style={{ width: size, height: size, tintColor: color }} />;
+  const primaryCell = customIcons[name];
+  if (primaryCell) return <Image source={primaryTiles[primaryCell[1]][primaryCell[0]]} resizeMode="contain" style={{ width: size, height: size, tintColor: color }} />;
+  const actionCell = actionIcons[name];
+  if (actionCell) return <Image source={actionTiles[actionCell[1]][actionCell[0]]} resizeMode="contain" style={{ width: size, height: size, tintColor: color }} />;
   return <Ionicons name={name} size={size} color={color} />;
 }
