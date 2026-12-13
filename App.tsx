@@ -28,7 +28,7 @@ export default function App() {
   const showDialog = useAppDialog();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [showOnboarding, setShowOnboarding] = useState(() => localStorage.getItem('soulmaps:onboarding:v1') !== 'seen');
+  const [showOnboarding, setShowOnboarding] = useState(() => localStorage.getItem('soulmaps:onboarding:v2') !== 'seen');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
@@ -450,7 +450,7 @@ export default function App() {
       <ActivityIndicator color="#B7DFD9" size="small" style={{ marginTop: 28 }} />
     </SafeAreaView>
   );
-  if (!session && showOnboarding) return <OnboardingScreen onDone={() => { localStorage.setItem('soulmaps:onboarding:v1', 'seen'); setShowOnboarding(false); }} />;
+  if (!session && showOnboarding) return <OnboardingScreen onDone={() => { localStorage.setItem('soulmaps:onboarding:v2', 'seen'); setShowOnboarding(false); }} />;
   if (!session) return <AuthScreen
     name={nickname} email={email} password={password} busy={busy}
     onNameChange={setNickname} onEmailChange={setEmail} onPasswordChange={setPassword} onAuthenticate={authenticate}

@@ -49,14 +49,13 @@ export function OnboardingScreen({ onDone }: Props) {
       onMomentumScrollEnd={event => setActive(Math.round(event.nativeEvent.contentOffset.x / width))}
       style={s.pager} contentContainerStyle={s.pagerContent}>
       {slides.map((slide, index) => <View key={index} style={[s.slide, { width }]}>
+        <Image source={slide.image} resizeMode="cover" style={s.art} />
         <View style={[s.copy, compact && s.copyCompact]}>
-          <Text style={[s.title, compact && s.titleCompact]}>{slide.title}</Text>
-          <Text style={s.description}>{slide.description}</Text>
+          <Text style={[s.title, index > 0 && s.titleSerif, compact && s.titleCompact]}>{slide.title}</Text>
+          <Text style={[s.description, index > 0 && s.descriptionSerif]}>{slide.description}</Text>
         </View>
-        <View style={s.artWrap}>
-          <Image source={slide.image} resizeMode="cover" style={s.art} />
-          {'badge' in slide && <View style={s.badge}><View style={s.badgeDot} /><Text style={s.badgeText}>{slide.badge}</Text></View>}
-        </View>
+        {'badge' in slide && <View style={s.badge}><View style={s.badgeDot} /><Text style={s.badgeText}>{slide.badge}</Text></View>}
+        {index === 2 && <View style={s.circleCard}><Text style={s.circleCardTitle}>Lingkaran kita</Text><View style={s.circleAvatars}><Text style={s.circleAvatar}>♡</Text><Text style={s.circleCardDetail}>Hanya orang yang kamu pilih</Text></View></View>}
       </View>)}
     </ScrollView>
 
@@ -78,17 +77,23 @@ const s = StyleSheet.create({
   skip: { color: '#54726B', fontSize: 14, fontWeight: '700' },
   pager: { flex: 1 },
   pagerContent: { alignItems: 'stretch' },
-  slide: { flex: 1, paddingTop: 24 },
-  copy: { paddingHorizontal: 28, paddingBottom: 20 },
+  slide: { flex: 1, overflow: 'hidden' },
+  copy: { paddingHorizontal: 28, paddingTop: 24 },
   copyCompact: { paddingBottom: 12 },
   title: { color: '#063F3D', fontSize: 39, lineHeight: 42, fontWeight: '900', letterSpacing: -1.9 },
+  titleSerif: { fontFamily: 'serif', letterSpacing: -1.2 },
   titleCompact: { fontSize: 33, lineHeight: 36 },
   description: { color: '#315C57', fontSize: 15, lineHeight: 21, marginTop: 13, maxWidth: 330 },
-  artWrap: { flex: 1, marginHorizontal: 17, marginBottom: 6, borderRadius: 26, overflow: 'hidden', backgroundColor: '#EBE7D8' },
-  art: { width: '100%', height: '100%' },
-  badge: { position: 'absolute', top: 17, right: 13, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 13, paddingVertical: 10, borderRadius: 16, backgroundColor: '#FFFEFA', shadowColor: '#173C37', shadowOpacity: 0.14, shadowRadius: 12, elevation: 4 },
+  descriptionSerif: { fontFamily: 'serif', fontSize: 16, lineHeight: 22 },
+  art: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, width: '100%', height: '100%' },
+  badge: { position: 'absolute', top: '36%', right: 24, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 13, paddingVertical: 10, borderRadius: 16, backgroundColor: '#FFFEFA', shadowColor: '#173C37', shadowOpacity: 0.14, shadowRadius: 12, elevation: 4 },
   badgeDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#149C91' },
   badgeText: { color: '#093F3D', fontSize: 13, fontWeight: '800' },
+  circleCard: { position: 'absolute', bottom: 30, left: 24, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, backgroundColor: '#FFFEF8', borderWidth: 1, borderColor: '#C5D3B7', shadowColor: '#173C37', shadowOpacity: 0.1, shadowRadius: 8, elevation: 3 },
+  circleCardTitle: { color: '#063F3D', fontFamily: 'serif', fontWeight: '700', fontSize: 16 },
+  circleAvatars: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 4 },
+  circleAvatar: { color: '#0E756D', fontSize: 19, fontWeight: '700' },
+  circleCardDetail: { color: '#486F68', fontSize: 11, fontWeight: '600' },
   footer: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 14 },
   dots: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, height: 18, marginBottom: 14 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#B5CDC7' },
