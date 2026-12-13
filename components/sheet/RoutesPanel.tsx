@@ -7,6 +7,7 @@ import { LeafletMap } from '../LeafletMap';
 import { useLanguage } from '../../lib/i18n';
 import { formatClock, groupRouteByDay, regionForPoints } from '../../lib/routeTimeline';
 import { coordKey, reverseAddress } from '../../lib/geocode';
+import { DrivingReport } from './DrivingReport';
 
 function formatDuration(minutes: number, lang: 'en' | 'id') {
   if (minutes >= 60) {
@@ -72,6 +73,7 @@ export function RoutesPanel(props: SheetProps) {
   const totalMinutes = activeDay ? activeDay.trips.reduce((sum, trip) => sum + trip.durationMin, 0) : 0;
 
   return <View style={{ gap: 14 }}>
+    <DrivingReport {...props} />
     <SectionTitle title={t('Route history', 'Riwayat rute')} aside={t('Last 30 days', '30 hari')} />
     {props.members.length > 0 && <View style={{ gap: 8 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>

@@ -10,9 +10,10 @@ export function PlacesPanel(props: SheetProps) {
   const { t } = useLanguage();
 
   return <View style={{ gap: 16 }}>
-    <View>
-      <SectionTitle title={t('Saved places', 'Tempat tersimpan')} aside={`${props.places.length}`} />
-      <Text style={[u.detail, { marginTop: -4 }]}>{t('Long-press anywhere on the map to pin a place.', 'Tahan titik mana saja di peta untuk menyimpan tempat.')}</Text>
+    <View style={{ paddingHorizontal: 3, gap: 3 }}>
+      <Text style={{ color: palette.teal, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 }}>{t('IMPORTANT PLACES', 'TEMPAT PENTING')}</Text>
+      <Text style={{ color: palette.ink, fontSize: 23, fontWeight: '900', letterSpacing: -0.7 }}>{t('Saved places', 'Tempat tersimpan')}</Text>
+      <Text style={{ color: palette.muted, fontSize: 12 }}>{props.places.length} {t('places', 'tempat')} · {t('Arrival and departure alerts', 'Kabar saat anggota tiba atau pergi')}</Text>
     </View>
 
     {props.draftPlace && <View style={[u.card, { gap: 12 }]}>
@@ -61,40 +62,28 @@ export function PlacesPanel(props: SheetProps) {
     </View>}
 
     {props.places.length ? <Card flush>
-      {props.places.map((place, index) => <View
+      {props.places.map((place, index) => <Pressable
         key={place.id}
+        accessibilityRole="button"
+        onPress={() => showDialog({ title: place.name, message: `${t('Alert radius', 'Radius notifikasi')} ${place.radius_m} m`, tone: place.created_by === props.userId ? 'danger' : 'info', ...(place.created_by === props.userId ? { confirmLabel: t('Delete place', 'Hapus tempat'), onConfirm: () => props.onRemovePlace(place) } : {}) })}
         style={{
           flexDirection: 'row', alignItems: 'center', gap: 12,
           paddingHorizontal: 15, paddingVertical: 13,
           borderTopWidth: index ? 1 : 0, borderTopColor: palette.line,
         }}
       >
-        <IconTile name="location" size={38} />
+        <IconTile name={/rumah|home/i.test(place.name) ? 'home-outline' : /kampus|school|sekolah/i.test(place.name) ? 'school-outline' : 'location-outline'} size={42} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text numberOfLines={1} style={u.rowTitle}>{place.name}</Text>
-          <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>{place.radius_m}m {t('alert zone', 'zona notifikasi')}</Text>
+          <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>{t('Radius', 'Radius')} {place.radius_m} m</Text>
         </View>
-        {place.created_by === props.userId && <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('Delete place', 'Hapus tempat')}
-          onPress={() => showDialog({
-            title: t('Delete place?', 'Hapus tempat?'),
-            message: t(`${place.name} will be removed from this group.`, `${place.name} akan dihapus dari grup.`),
-            tone: 'danger',
-            confirmLabel: t('Delete', 'Hapus'),
-            onConfirm: () => props.onRemovePlace(place),
-          })}
-          style={({ pressed }) => [{
-            width: 36, height: 36, borderRadius: 11, backgroundColor: palette.coralSoft,
-            alignItems: 'center', justifyContent: 'center',
-          }, pressed && { opacity: 0.7 }]}
-        >
-          <AppIcon name="trash-outline" size={16} color={palette.coral} />
-        </Pressable>}
-      </View>)}
+        <AppIcon name="chevron-forward" size={17} color={palette.muted} />
+      </Pressable>)}
     </Card> : <Card>
       <EmptyState icon="location-outline" title={t('No saved places', 'Belum ada tempat')} detail={t('Long-press the map to add home, work, or favorite spots.', 'Tahan peta untuk menambah rumah, kantor, atau tempat favorit.')} />
     </Card>}
+
+    <Pressable accessibilityRole="button" onPress={() => showDialog({ title: t('Add a place', 'Tambah tempat'), message: t('Long-press a point on the map, name it, then save.', 'Tahan titik di peta, beri nama, lalu simpan.'), tone: 'info' })} style={({ pressed }) => [{ minHeight: 47, borderRadius: 13, backgroundColor: palette.white, borderWidth: 1.5, borderColor: palette.teal, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }, pressed && { opacity: 0.75 }]}><AppIcon name="add" size={19} color={palette.deep} /><Text style={{ color: palette.deep, fontSize: 13, fontWeight: '900' }}>{t('Add place', 'Tambah tempat')}</Text></Pressable>
 
     {props.events.length > 0 && <View>
       <SectionTitle title={t('Place history', 'Riwayat tempat')} aside={`${props.events.length}`} />

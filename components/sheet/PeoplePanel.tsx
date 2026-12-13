@@ -27,7 +27,7 @@ export function PeoplePanel(props: SheetProps) {
   const latestPing = props.pings[0];
   const pingMember = props.members.find(member => member.user_id === latestPing?.user_id);
   const activeJourneys = props.members.filter(member => member.user_id !== props.userId && props.journeys[member.user_id] && props.positions.some(point => point.user_id === member.user_id && Date.now() - Date.parse(point.updated_at) < 3 * 60_000 && (point.speed_kmh == null || point.speed_kmh >= 5)));
-  const memberRows = [...props.members].sort((a, b) => Number(a.user_id === props.userId) - Number(b.user_id === props.userId));
+  const memberRows = [...props.members].sort((a, b) => Number(b.user_id === props.userId) - Number(a.user_id === props.userId));
 
   const partner = props.members.find(member => member.user_id === selectedPartner)
     || props.members.find(member => member.user_id !== props.userId);
@@ -45,27 +45,13 @@ export function PeoplePanel(props: SheetProps) {
   };
 
   return <View style={{ gap: 18 }}>
-    <View style={{ backgroundColor: palette.white, borderRadius: 20, borderWidth: 1, borderColor: palette.line, padding: 17, gap: 15 }}>
+    <View style={{ paddingHorizontal: 3, paddingTop: 2, gap: 8 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: props.members.length > 1 ? 9 : 0 }}>
-          {memberRows.slice(0, 3).map((member, index) => <View key={member.user_id} style={{ marginLeft: index ? -9 : 0, borderRadius: 24, borderWidth: 2, borderColor: palette.white }}><Avatar member={member} uri={props.avatars[member.user_id]} size={43} /></View>)}
-        </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 19, fontWeight: '800', letterSpacing: -0.5 }}>{props.group.name}</Text>
+          <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 25, fontWeight: '900', letterSpacing: -0.8 }}>{props.group.name}</Text>
           <Text style={{ color: palette.muted, fontSize: 12, marginTop: 3 }}>{props.members.length} {t('members', 'anggota')} · {current} {t('live now', 'aktif sekarang')}</Text>
         </View>
       </View>
-      <Pressable
-        accessibilityRole="switch"
-        accessibilityState={{ checked: props.sharing }}
-        disabled={props.busy}
-        onPress={() => props.onSharingChange(!props.sharing)}
-        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 43, paddingHorizontal: 12, borderRadius: 12, backgroundColor: props.sharing ? palette.mint : palette.soft, opacity: props.busy ? 0.5 : pressed ? 0.8 : 1 }]}
-      >
-        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: props.sharing ? palette.teal : palette.muted }} />
-        <Text style={{ flex: 1, color: palette.ink, fontSize: 12.5, fontWeight: '700' }}>{props.sharing ? (props.backgroundSharing ? t('Location sharing is active', 'Lokasimu dibagikan otomatis') : t('Sharing while open', 'Berbagi saat aplikasi terbuka')) : t('Location sharing paused', 'Berbagi lokasi dijeda')}</Text>
-        <AppIcon name="chevron-forward" size={15} color={palette.muted} />
-      </Pressable>
     </View>
 
     {activeJourneys.map(member => {
@@ -79,8 +65,7 @@ export function PeoplePanel(props: SheetProps) {
     })}
 
     <View>
-      <SectionTitle title={t('People', 'Anggota')} aside={`${props.members.length} ${t('people', 'orang')}`} />
-      <View style={{ gap: 9 }}>
+      <View style={{ backgroundColor: palette.white, borderRadius: 19, borderWidth: 1, borderColor: palette.line, overflow: 'hidden' }}>
       {memberRows.map(member => {
         const isMe = member.user_id === props.userId;
         const expanded = !isMe && selectedPartner === member.user_id;
@@ -108,14 +93,14 @@ export function PeoplePanel(props: SheetProps) {
             ? `${t('At', 'Di')} ${atPlace.name}${stay ? ` · ${stay}` : ''}`
             : stay || (point ? `${t('Updated', 'Terakhir')} ${formatWhen(point.updated_at)}` : t('Location paused', 'Lokasi dijeda'));
 
-        return <View key={member.user_id} style={{ borderWidth: 1, borderColor: expanded ? '#B7D8D2' : palette.line, borderRadius: 17, backgroundColor: palette.white, overflow: 'hidden' }}>
+        return <View key={member.user_id} style={{ borderTopWidth: memberRows[0]?.user_id === member.user_id ? 0 : 1, borderTopColor: palette.line, backgroundColor: expanded ? '#F9FCFB' : palette.white, overflow: 'hidden' }}>
           <Pressable
             accessibilityRole="button"
             onPress={() => isMe ? props.onRouteChange(member.user_id) : setSelectedPartner(cur => cur === member.user_id ? null : member.user_id)}
-            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 13, paddingVertical: 12 }, pressed && { backgroundColor: palette.soft }]}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingVertical: 13 }, pressed && { backgroundColor: palette.soft }]}
           >
             <View>
-              <Avatar member={member} uri={props.avatars[member.user_id]} size={isMe ? 42 : 54} ring={fresh ? palette.teal : undefined} />
+              <Avatar member={member} uri={props.avatars[member.user_id]} size={48} ring={fresh ? palette.teal : undefined} />
               <View style={{
                 position: 'absolute', right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6,
                 backgroundColor: fresh ? '#18A887' : '#B6C6C3',
@@ -170,6 +155,7 @@ export function PeoplePanel(props: SheetProps) {
         </View>;
       })}
       </View>
+      <Pressable accessibilityRole="button" onPress={() => showDialog({ title: t('Invite to circle', 'Undang anggota'), message: t(`Share code ${props.group.invite_code} with someone you trust.`, `Bagikan kode ${props.group.invite_code} kepada orang yang kamu percaya.`), tone: 'info' })} style={({ pressed }) => [{ marginTop: 12, minHeight: 45, borderRadius: 13, borderWidth: 1.5, borderColor: palette.teal, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: palette.white }, pressed && { opacity: 0.75 }]}><AppIcon name="person-add-outline" size={18} color={palette.deep} /><Text style={{ color: palette.deep, fontSize: 13, fontWeight: '800' }}>{t('Invite a member', 'Undang anggota')}</Text></Pressable>
     </View>
 
     {partner && <View>

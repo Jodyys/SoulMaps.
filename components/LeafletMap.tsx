@@ -20,6 +20,7 @@ export type LeafletMarkerItem = {
 
 export type LeafletCircleItem = {
   id: string;
+  name?: string;
   latitude: number;
   longitude: number;
   radius_m: number;
@@ -36,6 +37,7 @@ type Props = {
   interactive?: boolean;
   markers?: LeafletMarkerItem[];
   circles?: LeafletCircleItem[];
+  showPlaceLabels?: boolean;
   draftPlace?: { latitude: number; longitude: number } | null;
   route?: { latitude: number; longitude: number }[];
   onLongPress?: (coordinate: { latitude: number; longitude: number }) => void;
@@ -80,21 +82,19 @@ const HTML = `<!DOCTYPE html>
     }
     .pin-dot { width: 7px; height: 7px; border-radius: 4px; background: #0F9D9C; flex-shrink: 0; }
     .pin-battery {
-      position: absolute; left: -3px; top: 43px; z-index: 4;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      height: 21px; min-width: 45px; padding: 0 7px;
-      border-radius: 11px; background: #FFFFFF; color: #173331;
-      border: 1px solid rgba(14,75,78,0.12);
-      box-shadow: 0 3px 8px rgba(14,58,60,0.2);
-      white-space: nowrap; font-size: 10px; font-weight: 800; line-height: 1;
+      position: absolute; left: -5px; top: 37px; z-index: 4;
+      display: flex; align-items: center; justify-content: center;
+      width: 23px; height: 27px; box-sizing: border-box;
+      border-radius: 9px; background: #FFFFFF;
+      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(14,58,60,0.3);
     }
-    .pin-battery.low { color: #C44A3F; }
-    .pin-battery-icon { width: 11px; height: 8px; border: 1.5px solid #0B9D84; border-radius: 2px; position: relative; flex-shrink: 0; }
-    .pin-battery.low .pin-battery-icon { border-color: #D65D50; }
-    .pin-battery-icon:before { content: ''; position: absolute; left: 1px; top: 1px; bottom: 1px; width: var(--battery-fill); max-width: calc(100% - 2px); background: #0B9D84; border-radius: 1px; }
-    .pin-battery.low .pin-battery-icon:before { background: #D65D50; }
-    .pin-battery-icon:after { content: ''; position: absolute; right: -3px; top: 1px; width: 1.5px; height: 3px; background: #0B9D84; border-radius: 1px; }
-    .pin-battery.low .pin-battery-icon:after { background: #D65D50; }
+    .pin-battery-icon { width: 12px; height: 16px; border: 1.5px solid #17383A; border-radius: 3px; position: relative; box-sizing: border-box; background: #FFFFFF; }
+    .pin-battery-icon:before { content: ''; position: absolute; left: 1px; right: 1px; bottom: 1px; height: var(--battery-fill); max-height: calc(100% - 2px); background: #36DDB0; border-radius: 1px; }
+    .pin-battery.low .pin-battery-icon:before { background: #E56B59; }
+    .pin-battery-icon:after { content: ''; position: absolute; left: 3px; top: -4px; width: 4px; height: 2px; background: #17383A; border-radius: 1px 1px 0 0; }
+    .place-label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 14px; background: #FFFFFF; color: #123D40; font-size: 12px; font-weight: 800; white-space: nowrap; border: 1px solid rgba(18,61,64,.1); box-shadow: 0 4px 12px rgba(14,58,60,.17); }
+    .place-label-dot { width: 10px; height: 10px; border-radius: 10px 10px 10px 2px; transform: rotate(-45deg); background: #087F7D; flex-shrink: 0; }
     .draft-pin {
       width: 20px; height: 20px; border-radius: 10px; background: #E88E73;
       border: 3px solid #FFFFFF; box-shadow: 0 4px 10px rgba(14,58,60,0.28);
@@ -183,6 +183,12 @@ const HTML = `<!DOCTYPE html>
           fillColor: '#0F9D9C',
           fillOpacity: 0.14
         }).addTo(layerGroup);
+        if (payload.showPlaceLabels && c.name) {
+          L.marker([c.latitude, c.longitude], {
+            icon: L.divIcon({ className: '', html: '<div class="place-label"><span class="place-label-dot"></span>' + esc(c.name) + '</div>', iconSize: [1, 1], iconAnchor: [10, 20] }),
+            interactive: false,
+          }).addTo(layerGroup);
+        }
       });
 
       if (payload.route && payload.route.length > 1) {
@@ -230,7 +236,7 @@ const HTML = `<!DOCTYPE html>
       var pill = m.label ? '<div class="pin-pill"><span class="pin-dot"></span><span>' + esc(m.label) + '</span></div>' : '';
       var batteryPct = typeof m.batteryPct === 'number' && isFinite(m.batteryPct) ? Math.max(0, Math.min(100, Math.round(m.batteryPct))) : null;
       var battery = batteryPct !== null
-        ? '<div class="pin-battery' + (batteryPct <= 20 && !m.batteryCharging ? ' low' : '') + '" style="--battery-fill:' + batteryPct + '%"><span class="pin-battery-icon"></span><span>' + batteryPct + '%</span></div>'
+        ? '<div class="pin-battery' + (batteryPct <= 20 && !m.batteryCharging ? ' low' : '') + '" style="--battery-fill:' + batteryPct + '%" title="Baterai ' + batteryPct + '%" aria-label="Baterai ' + batteryPct + '%"><span class="pin-battery-icon"></span></div>'
         : '';
       var html = '<div class="pin-wrap">' + pill + battery + '<div class="pin-tip"></div><div class="pin-circle" style="background:' + esc(m.accent) + '">' + avatar + '</div></div>';
       return L.divIcon({ className: '', html: html, iconSize: [64, 70], iconAnchor: [27, 60] });
@@ -258,9 +264,10 @@ export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(p
     satellite: Boolean(props.satellite),
     markers: props.markers || [],
     circles: props.circles || [],
+    showPlaceLabels: Boolean(props.showPlaceLabels),
     draftPlace: props.draftPlace || null,
     route: props.route || [],
-  }), [props.satellite, props.interactive, props.markers, props.circles, props.draftPlace, props.route]);
+  }), [props.satellite, props.interactive, props.markers, props.circles, props.showPlaceLabels, props.draftPlace, props.route]);
 
   useEffect(() => {
     if (!ready || sceneJson === lastJson.current) return;
