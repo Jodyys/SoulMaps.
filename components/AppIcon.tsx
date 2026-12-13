@@ -7,14 +7,15 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
 
 const atlas = require('../assets/soulmaps-icons.png');
 const actionsAtlas = require('../assets/soulmaps-icons-actions.png');
+const sosIcon = require('../assets/icon-sos.png');
+const inviteIcon = require('../assets/icon-invite.png');
 const customIcons: Partial<Record<IconName, [number, number]>> = {
   people: [0, 0], 'people-outline': [0, 0],
   navigate: [1, 0],
   location: [2, 0], 'location-outline': [2, 0], pin: [2, 0],
   settings: [3, 0], 'settings-outline': [3, 0],
-  warning: [0, 1], locate: [1, 1],
+  locate: [1, 1],
   'layers-outline': [2, 1], 'map-outline': [2, 1],
-  'person-add-outline': [3, 1],
   'navigate-outline': [0, 2],
   'battery-half-outline': [1, 2], 'battery-dead-outline': [1, 2], 'battery-charging-outline': [1, 2],
   'notifications-outline': [2, 2],
@@ -44,9 +45,18 @@ const actionIcons: Partial<Record<IconName, [number, number]>> = {
 };
 
 export function AppIcon({ name, size = 23, color = colors.deep }: { name: IconName; size?: number; color?: string }) {
+  // Generated single icons have different transparent margins; align their visible bounds.
+  if (name === 'warning' || name === 'person-add-outline') {
+    const sos = name === 'warning';
+    const scale = sos ? 0.853 : 1.13;
+    return <View style={{ width: size, height: size, overflow: 'hidden' }}>
+      <Image source={sos ? sosIcon : inviteIcon} resizeMode="stretch" style={{ position: 'absolute', width: size * scale, height: size * scale, left: size * (sos ? 0.117 : -0.035), top: size * (sos ? 0.075 : -0.14), tintColor: color }} />
+    </View>;
+  }
   const cell = customIcons[name] || actionIcons[name];
+  const cellSize = size * 0.86;
   if (cell) return <View style={{ width: size, height: size, overflow: 'hidden' }}>
-    <Image source={customIcons[name] ? atlas : actionsAtlas} resizeMode="stretch" style={{ width: size * 4, height: size * 4, position: 'absolute', left: -cell[0] * size, top: -cell[1] * size, tintColor: color }} />
+    <Image source={customIcons[name] ? atlas : actionsAtlas} resizeMode="stretch" style={{ width: cellSize * 4, height: cellSize * 4, position: 'absolute', left: (size - cellSize) / 2 - cell[0] * cellSize, top: (size - cellSize) / 2 - cell[1] * cellSize, tintColor: color }} />
   </View>;
   return <Ionicons name={name} size={size} color={color} />;
 }
