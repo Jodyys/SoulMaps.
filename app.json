@@ -26,6 +26,7 @@
     "orientation": "portrait",
     "android": {
       "package": "com.kabarin.personal",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/soulmaps-icon.png",
         "backgroundColor": "#0B4B4C"
