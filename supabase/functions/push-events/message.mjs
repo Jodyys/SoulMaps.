@@ -17,3 +17,13 @@ export function sosPushMessage(token, { memberName, latitude, longitude }) {
     data: { type: 'sos', ...(hasLocation ? { latitude, longitude } : {}) },
   };
 }
+
+export function pingPushMessage(token, { memberName, message }) {
+  return {
+    to: token,
+    title: `${memberName} · SoulMaps`,
+    body: message,
+    sound: 'default', channelId: 'places', priority: 'high',
+    data: { type: 'ping' },
+  };
+}

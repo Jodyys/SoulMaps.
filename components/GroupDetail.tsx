@@ -45,7 +45,7 @@ function FloatingButton({ icon, label, onPress, color, bg, borderColor }: { icon
     accessibilityLabel={label}
     onPress={onPress}
     style={({ pressed }) => [{
-      width: 44, height: 44, borderRadius: 15,
+      width: 46, height: 46, borderRadius: 17,
       backgroundColor: bg || '#FFFFFF',
       borderWidth: 1, borderColor: borderColor || colors.line,
       alignItems: 'center', justifyContent: 'center',
@@ -64,6 +64,31 @@ export function GroupDetail(props: Props) {
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
   const [sosOpen, setSosOpen] = useState(false);
+  const [reaction, setReaction] = useState<{ icon: IconName; color: string; message: string; senderId?: string } | null>(null);
+  const reactionScale = useRef(new Animated.Value(0.55)).current;
+  const reactionOpacity = useRef(new Animated.Value(0)).current;
+  const lastSeenPing = useRef<number | null>(null);
+  const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showReaction = (message: string, senderId?: string) => {
+    const isLove = message.includes('Sayang') || message.includes('Love');
+    const isSafe = message.includes('Hati-hati') || message.includes('Safe');
+    setReaction({ icon: isLove ? 'heart' : isSafe ? 'shield-checkmark' : message.includes('sana') ? 'car' : 'chatbubble-ellipses', color: isLove ? colors.coral : colors.teal, message, senderId });
+    if (reactionTimer.current) clearTimeout(reactionTimer.current);
+    reactionScale.setValue(0.55);
+    reactionOpacity.setValue(0);
+    Animated.parallel([
+      Animated.spring(reactionScale, { toValue: 1, damping: 11, stiffness: 170, useNativeDriver: true }),
+      Animated.timing(reactionOpacity, { toValue: 1, duration: 210, useNativeDriver: true }),
+    ]).start();
+    reactionTimer.current = setTimeout(() => Animated.timing(reactionOpacity, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => setReaction(null)), 1900);
+  };
+  useEffect(() => {
+    const latest = props.pings[0];
+    if (!latest) return;
+    if (lastSeenPing.current !== null && latest.id > lastSeenPing.current && latest.user_id !== props.userId && !latest.message.startsWith('SOS:')) showReaction(latest.message, latest.user_id);
+    lastSeenPing.current = latest.id;
+  }, [props.pings, props.userId]);
+  useEffect(() => () => { if (reactionTimer.current) clearTimeout(reactionTimer.current); }, []);
   useEffect(() => { setGroupMenu(false); setGroupFormMode(null); }, [props.group.id]);
 
   const collapsedHeight = Math.min(height * 0.37, 318);
@@ -157,8 +182,8 @@ export function GroupDetail(props: Props) {
       accessibilityRole="button"
       onPress={() => setGroupMenu(true)}
       style={({ pressed }) => [{
-        position: 'absolute', top: 14, left: 70, right: 70, height: 44,
-        backgroundColor: '#FFFFFF', borderRadius: 15,
+        position: 'absolute', top: 14, left: 74, right: 74, height: 46,
+        backgroundColor: '#FFFFFF', borderRadius: 17,
         borderWidth: 1, borderColor: colors.line,
         paddingLeft: 8, paddingRight: 13,
         flexDirection: 'row', alignItems: 'center', gap: 9,
@@ -225,17 +250,25 @@ export function GroupDetail(props: Props) {
 
     <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: colors.canvas, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderTopWidth: 1, borderColor: colors.line, shadowColor: '#0A292B', shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, elevation: 12, overflow: 'hidden' }}>
       <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}><View style={{ width: 38, height: 4, borderRadius: 4, backgroundColor: '#C4D3D0' }} /></View>
-      <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={expanded ? 28 : maxTranslate + 24} onManageGroups={openGroupForm} onRouteChange={userId => { props.onRouteChange(userId); if (tab !== 'routes') openTab('routes'); }} /></View>
+      <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={expanded ? 28 : maxTranslate + 24} onManageGroups={openGroupForm} onSendPing={message => { props.onSendPing(message); if (!message.startsWith('SOS:')) showReaction(message); }} onRouteChange={userId => { props.onRouteChange(userId); if (tab !== 'routes') openTab('routes'); }} /></View>
     </Animated.View>
 
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 10, paddingTop: 5, paddingBottom: 7, elevation: 16 }}>
+    {reaction && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: '25%', alignSelf: 'center', alignItems: 'center', opacity: reactionOpacity, transform: [{ scale: reactionScale }] }}>
+      <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', elevation: 12, shadowColor: '#062D30', shadowOpacity: 0.2, shadowRadius: 18 }}><AppIcon name={reaction.icon} size={55} color={reaction.color} /></View>
+    </Animated.View>}
+    {reaction?.senderId && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 68, left: 18, right: 18, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 17, backgroundColor: colors.white, elevation: 12, shadowColor: '#062D30', shadowOpacity: 0.15, shadowRadius: 12, opacity: reactionOpacity }}>
+      {props.avatars[reaction.senderId] ? <Image source={{ uri: props.avatars[reaction.senderId] }} style={{ width: 38, height: 38, borderRadius: 19 }} /> : <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="person" size={19} color={colors.deep} /></View>}
+      <View style={{ flex: 1 }}><Text style={{ color: colors.ink, fontSize: 13, fontWeight: '800' }}>{props.members.find(member => member.user_id === reaction.senderId)?.nickname || 'Anggota'}</Text><Text numberOfLines={1} style={{ color: colors.muted, fontSize: 12 }}>{reaction.message}</Text></View>
+    </Animated.View>}
+
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 14, paddingTop: 5, paddingBottom: 7, elevation: 10 }}>
       {tabs.map(item => {
         const active = tab === item.key;
         return <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 }, pressed && { opacity: 0.7 }]}>
-          <View style={{ width: 51, height: 31, borderRadius: 11, backgroundColor: active ? colors.mint : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 48, height: 31, borderRadius: 11, backgroundColor: active ? colors.mint : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
             <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.deep : '#7C9390'} size={20} />
           </View>
-          <Text style={{ color: active ? colors.deep : '#7C9390', fontSize: 10.5, fontWeight: active ? '900' : '700', letterSpacing: -0.1 }}>{item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Settings', 'Pengaturan')}</Text>
+          <Text style={{ color: active ? colors.deep : '#7C9390', fontSize: 10.5, fontWeight: active ? '800' : '600', letterSpacing: -0.1 }}>{item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Settings', 'Pengaturan')}</Text>
         </Pressable>;
       })}
     </View>

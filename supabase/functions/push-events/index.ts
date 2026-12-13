@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { pushMessage, sosPushMessage } from './message.mjs';
+import { pingPushMessage, pushMessage, sosPushMessage } from './message.mjs';
 
 const url = Deno.env.get('SUPABASE_URL');
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -22,8 +22,6 @@ Deno.serve(async request => {
     .select(isPing ? 'id,group_id,user_id,message,latitude,longitude' : 'id,group_id,user_id,place_id,kind').eq('id', payload.record.id).single();
   if (eventError || !event) return new Response('Event not found', { status: 404 });
 
-  if (isPing && !event.message?.startsWith('SOS:')) return Response.json({ sent: 0 });
-
   const { data: members, error: memberError } = await db.from('members').select('user_id,nickname').eq('group_id', event.group_id);
   if (memberError) return new Response('Group members unavailable', { status: 500 });
   let placeName = '';
@@ -38,6 +36,7 @@ Deno.serve(async request => {
     kind: event.kind,
     latitude: event.latitude,
     longitude: event.longitude,
+    message: event.message,
   };
   const receivers = (members || []).filter(member => member.user_id !== event.user_id).map(member => member.user_id);
   if (!receivers.length) return Response.json({ sent: 0 });
@@ -52,7 +51,7 @@ Deno.serve(async request => {
     const response = await fetch('https://exp.host/--/api/v2/push/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${expoAccessToken}` },
-      body: JSON.stringify(batch.map(device => isPing ? sosPushMessage(device.token, details) : pushMessage(device.token, details))),
+      body: JSON.stringify(batch.map(device => isPing ? event.message.startsWith('SOS:') ? sosPushMessage(device.token, details) : pingPushMessage(device.token, details) : pushMessage(device.token, details))),
     });
     if (!response.ok) return new Response('Expo push service failed', { status: 502 });
     const result = await response.json();

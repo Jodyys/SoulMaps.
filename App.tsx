@@ -442,7 +442,7 @@ export default function App() {
 
   if (loading) return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#0B4B4C', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <Image source={require('./assets/soulmaps-splash.png')} fadeDuration={0} style={{ width: 120, height: 120, borderRadius: 60 }} />
+      <Image source={require('./assets/soulmaps-splash.png')} fadeDuration={0} resizeMode="contain" style={{ width: 188, height: 150 }} />
       <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', letterSpacing: -0.8, marginTop: 18 }}>SoulMaps</Text>
       <Text style={{ color: '#B7DFD9', fontSize: 13, fontWeight: '600', marginTop: 4 }}>Stay close, anywhere.</Text>
       <ActivityIndicator color="#B7DFD9" size="small" style={{ marginTop: 28 }} />

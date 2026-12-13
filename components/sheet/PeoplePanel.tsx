@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, Text, TextInput, View } from 'react-native';
 import type { SheetProps } from './types';
 import { Avatar, Card, IconTile, SectionTitle, formatWhen, palette, u } from './ui';
 import { AppIcon } from '../AppIcon';
@@ -28,12 +28,20 @@ export function PeoplePanel(props: SheetProps) {
   const pingMember = props.members.find(member => member.user_id === latestPing?.user_id);
   const activeJourneys = props.members.filter(member => member.user_id !== props.userId && props.journeys[member.user_id] && props.positions.some(point => point.user_id === member.user_id && Date.now() - Date.parse(point.updated_at) < 3 * 60_000 && (point.speed_kmh == null || point.speed_kmh >= 5)));
 
+  const partner = props.members.find(member => member.user_id === selectedPartner)
+    || props.members.find(member => member.user_id !== props.userId);
   const quickPings = [
-    { icon: 'heart' as const, color: palette.coral, label: 'Love you!' },
-    { icon: 'shield-checkmark-outline' as const, color: palette.teal, label: 'Be Safe' },
-    { icon: 'car-outline' as const, color: palette.deep, label: 'On The Way!' },
-    { icon: 'call-outline' as const, color: palette.teal, label: 'Call Me' },
+    { icon: 'heart' as const, color: palette.coral, label: t('Love you', 'Sayang kamu'), message: '❤️ Sayang kamu!' },
+    { icon: 'shield-checkmark-outline' as const, color: palette.teal, label: t('Be safe', 'Hati-hati'), message: '🛡️ Hati-hati ya!' },
+    { icon: 'car-outline' as const, color: palette.deep, label: t('On my way', 'Lagi ke sana'), message: '🚗 Aku lagi ke sana!' },
+    { icon: 'call-outline' as const, color: palette.teal, label: t('Call me', 'Telepon aku'), message: '📞 Telepon aku ya!' },
   ];
+  const openWhatsApp = () => {
+    if (!partner) return;
+    const phone = props.phones[partner.user_id];
+    if (!phone) return showDialog({ title: 'Nomor WhatsApp belum ada', message: `Minta ${partner.nickname} mengisi nomor di Pengaturan profil.`, tone: 'info' });
+    Linking.openURL(whatsAppUrl(phone)).catch(() => showDialog({ title: 'WhatsApp tidak terbuka', message: 'Periksa aplikasi WhatsApp atau browser di ponselmu.', tone: 'warning' }));
+  };
 
   return <View style={{ gap: 12 }}>
     <View style={{ marginBottom: -3 }}><SectionTitle eyebrow={t('YOUR CIRCLE', 'LINGKARANMU')} title={props.group.name} aside={`${props.members.length} ${t('members', 'anggota')}`} /></View>
@@ -169,18 +177,24 @@ export function PeoplePanel(props: SheetProps) {
       })}
     </View>
 
-    <View>
-      <SectionTitle title={t('Quick check-in', 'Kabar cepat')} />
+    {partner && <View>
+      <SectionTitle eyebrow={t('STAY CLOSE', 'TETAP DEKAT')} title={t('Send a little note', 'Kirim kabar')} />
       <Card>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
-          {quickPings.map(item => <Pressable key={item.label} accessibilityRole="button" disabled={props.busy} onPress={() => props.onSendPing(item.label)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: palette.soft, borderRadius: 11, paddingHorizontal: 11, paddingVertical: 9 }, (pressed || props.busy) && { opacity: 0.65 }]}><AppIcon name={item.icon} size={14} color={item.color} /><Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800' }}>{item.label}</Text></Pressable>)}
-        </ScrollView>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
-          <TextInput style={{ flex: 1, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: palette.lineStrong, backgroundColor: palette.white, paddingHorizontal: 13, color: palette.ink, fontSize: 13 }} placeholder={t('Send a quick note...', 'Kirim kabar singkat...')} placeholderTextColor={palette.muted} maxLength={100} value={customPing} onChangeText={setCustomPing} returnKeyType="send" onSubmitEditing={() => { if (customPing.trim()) { props.onSendPing(customPing.trim()); setCustomPing(''); } }} />
-          <Pressable accessibilityRole="button" accessibilityLabel={t('Send note', 'Kirim kabar')} disabled={props.busy || !customPing.trim()} onPress={() => { props.onSendPing(customPing.trim()); setCustomPing(''); }} style={({ pressed }) => [{ width: 44, height: 44, borderRadius: 12, backgroundColor: palette.deep, alignItems: 'center', justifyContent: 'center', opacity: props.busy || !customPing.trim() ? 0.4 : pressed ? 0.78 : 1 }]}><AppIcon name="send" size={16} color={palette.white} /></Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: palette.line }}>
+          <Avatar member={partner} uri={props.avatars[partner.user_id]} size={38} />
+          <View style={{ flex: 1 }}><Text style={{ color: palette.muted, fontSize: 11 }}>{t('To your circle', 'Untuk lingkaranmu')}</Text><Text style={{ color: palette.ink, fontSize: 14, fontWeight: '800' }}>{partner.nickname}</Text></View>
+          <Text style={{ color: palette.muted, fontSize: 11 }}>{t('Tap a member to switch', 'Pilih anggota lain')}</Text>
         </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+          {quickPings.map(item => <Pressable key={item.label} accessibilityRole="button" disabled={props.busy} onPress={() => props.onSendPing(item.message)} style={({ pressed }) => [{ width: '48%', minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: palette.soft, borderRadius: 13, borderWidth: 1, borderColor: palette.line, opacity: pressed || props.busy ? 0.65 : 1 }]}><AppIcon name={item.icon} size={17} color={item.color} /><Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800' }}>{item.label}</Text></Pressable>)}
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+          <TextInput style={{ flex: 1, minHeight: 46, borderRadius: 13, borderWidth: 1, borderColor: palette.lineStrong, backgroundColor: palette.white, paddingHorizontal: 13, color: palette.ink, fontSize: 13 }} placeholder={t('Write a short message', 'Tulis pesan singkat')} placeholderTextColor={palette.muted} maxLength={100} value={customPing} onChangeText={setCustomPing} returnKeyType="send" onSubmitEditing={() => { if (customPing.trim()) { props.onSendPing(customPing.trim()); setCustomPing(''); } }} />
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Send note', 'Kirim kabar')} disabled={props.busy || !customPing.trim()} onPress={() => { props.onSendPing(customPing.trim()); setCustomPing(''); }} style={({ pressed }) => [{ width: 46, height: 46, borderRadius: 13, backgroundColor: palette.deep, alignItems: 'center', justifyContent: 'center', opacity: props.busy || !customPing.trim() ? 0.4 : pressed ? 0.78 : 1 }]}><AppIcon name="send" size={17} color={palette.white} /></Pressable>
+        </View>
+        <Pressable accessibilityRole="button" onPress={openWhatsApp} style={({ pressed }) => [{ minHeight: 46, borderRadius: 13, marginTop: 10, backgroundColor: palette.mint, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.75 : 1 }]}><AppIcon name="logo-whatsapp" size={19} color={palette.deep} /><Text style={{ color: palette.deep, fontSize: 13, fontWeight: '800' }}>{t('Open WhatsApp chat', `Chat ${partner.nickname} di WhatsApp`)}</Text></Pressable>
       </Card>
-    </View>
+    </View>}
 
     {(latestPing || recent) && <View>
       <SectionTitle title={t('Recent', 'Terbaru')} />

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { pushMessage, sosPushMessage } from './message.mjs';
+import { pingPushMessage, pushMessage, sosPushMessage } from './message.mjs';
 
 test('place alert contains member and place', () => {
   assert.equal(pushMessage('token', { memberName: 'Rani', placeName: 'Rumah', kind: 'arrived' }).body, 'Tiba di Rumah');
@@ -15,4 +15,11 @@ test('SOS alert states when location is unavailable', () => {
   const alert = sosPushMessage('token', { memberName: 'Rani', latitude: null, longitude: null });
   assert.match(alert.body, /Lokasi belum tersedia/);
   assert.deepEqual(alert.data, { type: 'sos' });
+});
+
+test('quick note alert includes sender and message', () => {
+  const alert = pingPushMessage('ExponentPushToken[test]', { memberName: 'Rani', message: '❤️ Sayang kamu!' });
+  assert.match(alert.title, /Rani/);
+  assert.equal(alert.body, '❤️ Sayang kamu!');
+  assert.equal(alert.data.type, 'ping');
 });
