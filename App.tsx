@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Image, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Linking, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { LeafletMapRef } from './components/LeafletMap';
 import * as Battery from 'expo-battery';
@@ -70,6 +70,29 @@ export default function App() {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    const handleAuthLink = async (url: string | null | undefined) => {
+      if (!alive || !url?.startsWith('kabarin://auth/callback')) return;
+      const query = new URLSearchParams(url.split('?')[1]?.split('#')[0] || '');
+      const fragment = new URLSearchParams(url.split('#')[1] || '');
+      const errorMessage = fragment.get('error_description') || query.get('error_description');
+      if (errorMessage) return showError(errorMessage);
+      const accessToken = fragment.get('access_token');
+      const refreshToken = fragment.get('refresh_token');
+      if (accessToken && refreshToken) {
+        const { error } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+        if (error) showError(`Konfirmasi email gagal: ${error.message}`);
+      } else if (query.get('code')) {
+        const { error } = await supabase.auth.exchangeCodeForSession(query.get('code')!);
+        if (error) showError(`Konfirmasi email gagal: ${error.message}`);
+      }
+    };
+    Linking.getInitialURL().then(handleAuthLink).catch(() => {});
+    const linkSub = Linking.addEventListener('url', event => { handleAuthLink(event.url); });
+    return () => { alive = false; linkSub.remove(); };
   }, []);
 
   useEffect(() => {
@@ -420,11 +443,11 @@ export default function App() {
     if (signUp && !nickname.trim()) return showError('Isi nama kamu untuk daftar akun.');
     setBusy(true);
     const { error } = signUp
-      ? await supabase.auth.signUp({ email: email.trim(), password, options: { data: { name: nickname.trim() } } })
+      ? await supabase.auth.signUp({ email: email.trim(), password, options: { data: { name: nickname.trim() }, emailRedirectTo: 'kabarin://auth/callback' } })
       : await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (error) showError(error.message);
-    else if (signUp) showDialog({ title: 'Check your email', message: 'If email verification is enabled, open the confirmation link before signing in.', tone: 'success' });
+    else if (signUp) showDialog({ title: 'Cek email kamu', message: 'Buka tautan konfirmasi di email untuk mengaktifkan akun.', tone: 'success' });
   }
 
   async function changeGroup(create: boolean) {
