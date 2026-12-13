@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { pushMessage } from './message.mjs';
+import { pushMessage, sosPushMessage } from './message.mjs';
 
 const url = Deno.env.get('SUPABASE_URL');
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -12,23 +12,32 @@ Deno.serve(async request => {
   if (!url || !serviceKey || !expoAccessToken) return new Response('Missing server configuration', { status: 500 });
 
   const payload = await request.json().catch(() => null);
-  if (payload?.type !== 'INSERT' || payload?.schema !== 'public' || payload?.table !== 'place_events' || !Number.isSafeInteger(payload?.record?.id)) {
+  if (payload?.type !== 'INSERT' || payload?.schema !== 'public' || !['place_events', 'pings'].includes(payload?.table) || !Number.isSafeInteger(payload?.record?.id)) {
     return new Response('Invalid event', { status: 400 });
   }
 
   const db = createClient(url, serviceKey, { auth: { persistSession: false } });
-  const { data: event, error: eventError } = await db.from('place_events')
-    .select('id,group_id,user_id,place_id,kind').eq('id', payload.record.id).single();
+  const isPing = payload.table === 'pings';
+  const { data: event, error: eventError } = await db.from(isPing ? 'pings' : 'place_events')
+    .select(isPing ? 'id,group_id,user_id,message,latitude,longitude' : 'id,group_id,user_id,place_id,kind').eq('id', payload.record.id).single();
   if (eventError || !event) return new Response('Event not found', { status: 404 });
+
+  if (isPing && !event.message?.startsWith('SOS:')) return Response.json({ sent: 0 });
 
   const { data: members, error: memberError } = await db.from('members').select('user_id,nickname').eq('group_id', event.group_id);
   if (memberError) return new Response('Group members unavailable', { status: 500 });
-  const { data: place, error: placeError } = await db.from('places').select('name').eq('id', event.place_id).eq('group_id', event.group_id).single();
-  if (placeError || !place) return new Response('Place unavailable', { status: 500 });
+  let placeName = '';
+  if (!isPing) {
+    const { data: place, error: placeError } = await db.from('places').select('name').eq('id', event.place_id).eq('group_id', event.group_id).single();
+    if (placeError || !place) return new Response('Place unavailable', { status: 500 });
+    placeName = place.name;
+  }
   const details = {
     memberName: members?.find(member => member.user_id === event.user_id)?.nickname || 'Anggota',
-    placeName: place.name,
+    placeName,
     kind: event.kind,
+    latitude: event.latitude,
+    longitude: event.longitude,
   };
   const receivers = (members || []).filter(member => member.user_id !== event.user_id).map(member => member.user_id);
   if (!receivers.length) return Response.json({ sent: 0 });
@@ -43,7 +52,7 @@ Deno.serve(async request => {
     const response = await fetch('https://exp.host/--/api/v2/push/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${expoAccessToken}` },
-      body: JSON.stringify(batch.map(device => pushMessage(device.token, details))),
+      body: JSON.stringify(batch.map(device => isPing ? sosPushMessage(device.token, details) : pushMessage(device.token, details))),
     });
     if (!response.ok) return new Response('Expo push service failed', { status: 502 });
     const result = await response.json();

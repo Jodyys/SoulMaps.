@@ -11,9 +11,9 @@ type Props = {
   onAuthenticate: (signUp: boolean) => void;
 };
 
-const teal = '#0E9B94';
-const deep = '#0B4B4C';
-const ink = '#0D2426';
+const teal = '#128F89';
+const deep = '#124F50';
+const ink = '#173536';
 
 function Benefit({ icon, title, detail }: { icon: IconName; title: string; detail: string }) {
   return <View style={s.benefit}>
@@ -82,16 +82,16 @@ const s = StyleSheet.create({
   brandMark: { width: 38, height: 38, borderRadius: 19, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.35)' },
   brandText: { color: '#FFFFFF', fontWeight: '900', fontSize: 21, letterSpacing: -0.6 },
   heroTitle: { color: '#FFFFFF', fontWeight: '900', fontSize: 31, lineHeight: 35, letterSpacing: -1, marginTop: 26, maxWidth: '70%' },
-  panel: { flexGrow: 1, backgroundColor: '#FFFFFF', borderTopLeftRadius: 30, borderTopRightRadius: 30, marginTop: -24, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 20 },
+  panel: { flexGrow: 1, backgroundColor: '#FFFFFF', borderTopLeftRadius: 25, borderTopRightRadius: 25, marginTop: -22, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 20 },
   panelCompact: { paddingTop: 18, paddingBottom: 12 },
   eyebrow: { color: teal, fontSize: 10.5, fontWeight: '900', letterSpacing: 1.6 },
   title: { color: ink, fontSize: 26, lineHeight: 31, fontWeight: '900', letterSpacing: -0.9, marginTop: 6 },
   subtitle: { color: '#667E7B', fontSize: 13, lineHeight: 19, marginTop: 5 },
   fields: { marginTop: 22, gap: 15 },
   label: { color: ink, fontWeight: '800', fontSize: 12, marginBottom: 6 },
-  field: { height: 52, borderRadius: 15, borderWidth: 1, borderColor: 'rgba(13,36,38,0.12)', backgroundColor: '#F7FAF9', flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 14 },
+  field: { height: 52, borderRadius: 13, borderWidth: 1, borderColor: '#D7E3DF', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 14 },
   input: { flex: 1, color: ink, fontSize: 14, paddingVertical: 8 },
-  submit: { height: 54, borderRadius: 16, backgroundColor: deep, marginTop: 22, alignItems: 'center', justifyContent: 'center', shadowColor: '#0A292B', shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
+  submit: { height: 52, borderRadius: 13, backgroundColor: deep, marginTop: 22, alignItems: 'center', justifyContent: 'center' },
   submitText: { color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14, marginBottom: 16 },
   switchText: { color: '#6E8884', fontSize: 13 },

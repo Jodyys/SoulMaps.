@@ -18,9 +18,11 @@ export function AccountPanel(props: SheetProps) {
   const { lang, setLang, t } = useLanguage();
   const me = props.members.find(member => member.user_id === props.userId);
   const [name, setName] = useState(me?.nickname || '');
+  const [phone, setPhone] = useState(props.phones[props.userId] || '');
   const [groupName, setGroupName] = useState(props.group.name);
   const [copied, setCopied] = useState(false);
   useEffect(() => setName(me?.nickname || ''), [me?.nickname, props.group.id]);
+  useEffect(() => setPhone(props.phones[props.userId] || ''), [props.phones[props.userId], props.userId]);
   useEffect(() => setGroupName(props.group.name), [props.group.id, props.group.name]);
   const owner = props.group.created_by === props.userId;
 
@@ -65,6 +67,13 @@ export function AccountPanel(props: SheetProps) {
           <Text style={{ color: palette.white, fontSize: 13, fontWeight: '800' }}>{t('Save', 'Simpan')}</Text>
         </Pressable>
       </View>
+
+      <Text style={[u.detail, { marginTop: 16, marginBottom: 7, fontWeight: '700' }]}>{t('Phone & WhatsApp number', 'Nomor telepon & WhatsApp')}</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <TextInput style={[field, { flex: 1 }]} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder="08... atau +62..." placeholderTextColor={palette.muted} maxLength={20} />
+        <Pressable accessibilityRole="button" disabled={props.busy || phone.trim() === (props.phones[props.userId] || '')} onPress={() => props.onSaveContactPhone(phone)} style={({ pressed }) => [{ minHeight: 46, paddingHorizontal: 16, borderRadius: 13, backgroundColor: palette.deep, alignItems: 'center', justifyContent: 'center', opacity: props.busy || phone.trim() === (props.phones[props.userId] || '') ? 0.4 : pressed ? 0.78 : 1 }]}><Text style={{ color: palette.white, fontSize: 13, fontWeight: '800' }}>{t('Save', 'Simpan')}</Text></Pressable>
+      </View>
+      <Text style={[u.detail, { marginTop: 7 }]}>{t('Visible only to members of your circles. Clear the field to remove it.', 'Hanya terlihat oleh anggota grupmu. Kosongkan untuk menghapus.')}</Text>
     </Card>
 
     <View>

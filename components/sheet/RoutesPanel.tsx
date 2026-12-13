@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { SheetProps } from './types';
-import { Avatar, Card, EmptyState, formatWhen, palette } from './ui';
+import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
 import { AppIcon } from '../AppIcon';
 import { LeafletMap } from '../LeafletMap';
 import { useLanguage } from '../../lib/i18n';
@@ -72,6 +72,7 @@ export function RoutesPanel(props: SheetProps) {
   const totalMinutes = activeDay ? activeDay.trips.reduce((sum, trip) => sum + trip.durationMin, 0) : 0;
 
   return <View style={{ gap: 14 }}>
+    <SectionTitle eyebrow={t('JOURNEY', 'PERJALANAN')} title={t('Route history', 'Riwayat rute')} aside={t('Last 30 days', '30 hari')} />
     {props.members.length > 0 && <View style={{ gap: 8 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {props.members.map(member => {

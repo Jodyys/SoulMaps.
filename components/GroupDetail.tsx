@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Animated, Image, PanResponder, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import type { Group, Member, Ping, Place, PlaceEvent, Position, RoutePoint } from './types';
+import type { Group, Journey, Member, Ping, Place, PlaceEvent, Position, RoutePoint } from './types';
 import { PremiumSheet, type SheetTab } from './sheet/PremiumSheet';
 import { GroupPicker } from './GroupPicker';
 import { GroupFormScreen } from './GroupFormScreen';
@@ -10,10 +10,11 @@ import { stayLabel } from '../lib/stayDuration';
 import { LeafletMap, type LeafletMapRef } from './LeafletMap';
 import { useAppDialog } from './AppDialog';
 import { useLanguage } from '../lib/i18n';
+import { SosCountdown } from './SosCountdown';
 
 type Props = {
-  group: Group; groups: Group[]; userId: string; members: Member[]; avatars: Record<string, string>;
-  positions: Position[]; stays: Record<string, string>; places: Place[]; events: PlaceEvent[]; pings: Ping[]; route: RoutePoint[]; routeUser: string | null;
+  group: Group; groups: Group[]; userId: string; members: Member[]; avatars: Record<string, string>; phones: Record<string, string>;
+  positions: Position[]; stays: Record<string, string>; journeys: Record<string, Journey>; places: Place[]; events: PlaceEvent[]; pings: Ping[]; route: RoutePoint[]; routeUser: string | null;
   draftPlace: { latitude: number; longitude: number } | null; placeName: string; placeRadius: number; sharing: boolean;
   backgroundSharing: boolean; localAlerts: boolean; pushEnabled: boolean; pushAvailable: boolean; busy: boolean; mapRef: RefObject<LeafletMapRef | null>;
   onRotateCode: () => void; onLeaveGroup: () => void; onSharingChange: (value: boolean) => void;
@@ -25,7 +26,7 @@ type Props = {
   onNicknameChange: (value: string) => void; onGroupNameChange: (value: string) => void;
   onInviteCodeChange: (value: string) => void; onChangeGroup: (create: boolean) => void;
   onSelectGroup: (group: Group) => void;
-  profileEmail: string; onChangeAvatar: () => void; onRenameMember: (name: string) => void;
+  profileEmail: string; onChangeAvatar: () => void; onRenameMember: (name: string) => void; onSaveContactPhone: (value: string) => void;
   onRenameGroup: (name: string) => void; onDeleteGroup: () => void; onTestLocalNotification: () => void; onSendPing: (message: string) => void;
 };
 
@@ -44,11 +45,11 @@ function FloatingButton({ icon, label, onPress, color, bg, borderColor }: { icon
     accessibilityLabel={label}
     onPress={onPress}
     style={({ pressed }) => [{
-      width: 44, height: 44, borderRadius: 22,
-      backgroundColor: bg || 'rgba(255,255,255,0.96)',
-      borderWidth: 1, borderColor: borderColor || 'rgba(13,36,38,0.08)',
+      width: 44, height: 44, borderRadius: 15,
+      backgroundColor: bg || '#FFFFFF',
+      borderWidth: 1, borderColor: borderColor || colors.line,
       alignItems: 'center', justifyContent: 'center',
-      elevation: 6, shadowColor: '#0A292B', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
+      elevation: 4, shadowColor: '#0A292B', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 3 },
     }, pressed && { opacity: 0.8, transform: [{ scale: 0.96 }] }]}
   ><AppIcon name={icon} size={20} color={color || colors.deep} /></Pressable>;
 }
@@ -62,10 +63,11 @@ export function GroupDetail(props: Props) {
   const [satellite, setSatellite] = useState(false);
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
+  const [sosOpen, setSosOpen] = useState(false);
   useEffect(() => { setGroupMenu(false); setGroupFormMode(null); }, [props.group.id]);
 
-  const collapsedHeight = Math.min(height * 0.43, 360);
-  const expandedHeight = Math.min(height * 0.83, 720);
+  const collapsedHeight = Math.min(height * 0.37, 318);
+  const expandedHeight = Math.min(height * 0.87, 760);
   const maxTranslate = Math.max(0, expandedHeight - collapsedHeight);
 
   // 0 = expanded, maxTranslate = collapsed (runs 100% on native UI thread via translateY)
@@ -121,7 +123,7 @@ export function GroupDetail(props: Props) {
   const markers = useMemo(() => props.positions.map((point, index) => {
     const member = props.members.find(person => person.user_id === point.user_id);
     const fresh = Date.now() - Date.parse(point.updated_at) < 5 * 60_000;
-    const speed = point.speed_kmh ?? 0;
+    const speed = point.speed_kmh ?? props.journeys[point.user_id]?.speedKmh ?? 0;
     const label = fresh
       ? (speed >= 15 ? `${t('Driving', 'Berkendara')} · ${speed} km/h` : speed >= 3 ? `${t('Moving', 'Bergerak')} · ${speed} km/h` : stayLabel(props.stays[point.user_id]))
       : null;
@@ -134,7 +136,7 @@ export function GroupDetail(props: Props) {
       label,
       accent: index % 2 ? colors.coral : colors.teal,
     };
-  }), [props.positions, props.members, props.avatars, props.stays, t]);
+  }), [props.positions, props.members, props.avatars, props.stays, props.journeys, t]);
 
   return <View style={styles.flex}>
     <LeafletMap
@@ -156,11 +158,11 @@ export function GroupDetail(props: Props) {
       onPress={() => setGroupMenu(true)}
       style={({ pressed }) => [{
         position: 'absolute', top: 14, left: 70, right: 70, height: 44,
-        backgroundColor: 'rgba(255,255,255,0.96)', borderRadius: 22,
-        borderWidth: 1, borderColor: 'rgba(13,36,38,0.08)',
+        backgroundColor: '#FFFFFF', borderRadius: 15,
+        borderWidth: 1, borderColor: colors.line,
         paddingLeft: 8, paddingRight: 13,
         flexDirection: 'row', alignItems: 'center', gap: 9,
-        elevation: 6, shadowColor: '#0A292B', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
+        elevation: 4, shadowColor: '#0A292B', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 3 },
       }, pressed && { opacity: 0.86 }]}
     >
       {props.members.length > 0 && <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -185,18 +187,12 @@ export function GroupDetail(props: Props) {
         color={colors.coral}
         bg={colors.coralSoft}
         borderColor="rgba(223,90,71,0.24)"
-        onPress={() => showDialog({
-          title: t('Send SOS alert?', 'Kirim peringatan SOS?'),
-          message: t('This will immediately send a high-priority emergency alert to your circle.', 'Ini akan langsung mengirim notifikasi darurat prioritas tinggi ke pasanganmu.'),
-          tone: 'danger',
-          confirmLabel: t('Send SOS', 'Kirim SOS'),
-          onConfirm: () => props.onSendPing(t('SOS: Need help right now!', 'SOS: Butuh bantuan sekarang!')),
-        })}
+        onPress={() => setSosOpen(true)}
       />
       <View style={{
-        width: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.96)',
-        borderWidth: 1, borderColor: 'rgba(13,36,38,0.08)', overflow: 'hidden',
-        elevation: 6, shadowColor: '#0A292B', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
+        width: 44, borderRadius: 15, backgroundColor: '#FFFFFF',
+        borderWidth: 1, borderColor: colors.line, overflow: 'hidden',
+        elevation: 4, shadowColor: '#0A292B', shadowOpacity: 0.1, shadowRadius: 8, shadowOffset: { width: 0, height: 3 },
       }}>
         <Pressable
           accessibilityRole="button"
@@ -227,16 +223,16 @@ export function GroupDetail(props: Props) {
       </View>
     </Animated.View>}
 
-    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: colors.canvas, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: 'rgba(13,36,38,0.06)', shadowColor: '#0A292B', shadowOpacity: 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: -6 }, elevation: 16, overflow: 'hidden' }}>
-      <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}><View style={{ width: 38, height: 4, borderRadius: 4, backgroundColor: '#C5D3D1' }} /></View>
+    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: colors.canvas, borderTopLeftRadius: 26, borderTopRightRadius: 26, borderTopWidth: 1, borderColor: colors.line, shadowColor: '#0A292B', shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, elevation: 12, overflow: 'hidden' }}>
+      <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}><View style={{ width: 38, height: 4, borderRadius: 4, backgroundColor: '#C4D3D0' }} /></View>
       <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={expanded ? 28 : maxTranslate + 24} onManageGroups={openGroupForm} onRouteChange={userId => { props.onRouteChange(userId); if (tab !== 'routes') openTab('routes'); }} /></View>
     </Animated.View>
 
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 10, paddingTop: 6, paddingBottom: 6, elevation: 20 }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 10, paddingTop: 5, paddingBottom: 7, elevation: 16 }}>
       {tabs.map(item => {
         const active = tab === item.key;
         return <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 }, pressed && { opacity: 0.7 }]}>
-          <View style={{ width: 54, height: 30, borderRadius: 15, backgroundColor: active ? colors.mint : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 51, height: 31, borderRadius: 11, backgroundColor: active ? colors.mint : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
             <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.deep : '#7C9390'} size={20} />
           </View>
           <Text style={{ color: active ? colors.deep : '#7C9390', fontSize: 10.5, fontWeight: active ? '900' : '700', letterSpacing: -0.1 }}>{item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Settings', 'Pengaturan')}</Text>
@@ -245,6 +241,7 @@ export function GroupDetail(props: Props) {
     </View>
 
     <GroupPicker visible={groupMenu} groups={props.groups} selectedId={props.group.id} busy={props.busy} members={props.members} avatars={props.avatars} onClose={() => setGroupMenu(false)} onSelect={group => { props.onSelectGroup(group); setGroupMenu(false); }} onCreate={() => openGroupForm('create')} onJoin={() => openGroupForm('join')} />
+    <SosCountdown visible={sosOpen} onCancel={() => setSosOpen(false)} onSend={() => { setSosOpen(false); props.onSendPing('SOS: Butuh bantuan sekarang!'); }} />
     <GroupFormScreen mode={groupFormMode} nickname={props.nickname} groupName={props.groupName} inviteCode={props.inviteCode} busy={props.busy} onClose={() => setGroupFormMode(null)} onNicknameChange={props.onNicknameChange} onGroupNameChange={props.onGroupNameChange} onInviteCodeChange={props.onInviteCodeChange} onSubmit={props.onChangeGroup} />
   </View>;
 }

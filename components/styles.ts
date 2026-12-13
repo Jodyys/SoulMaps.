@@ -1,14 +1,14 @@
 import { StyleSheet } from 'react-native';
 
 export const colors = {
-  ink: '#0D2426',
-  teal: '#0E9B94',
-  deep: '#0B4B4C',
-  mint: '#E6F5F2',
-  muted: '#667E7B',
-  line: 'rgba(13, 36, 38, 0.08)',
-  lineStrong: 'rgba(13, 36, 38, 0.14)',
-  canvas: '#F6F9F8',
+  ink: '#173536',
+  teal: '#128F89',
+  deep: '#124F50',
+  mint: '#E9F5F2',
+  muted: '#718684',
+  line: '#E8EEEC',
+  lineStrong: '#D7E3DF',
+  canvas: '#F7F9F8',
   white: '#FFFFFF',
   coral: '#DF5A47',
   coralSoft: '#FFF1EE',
@@ -48,8 +48,8 @@ export const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   flex: { flex: 1 },
   card: {
-    backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 22, padding: 16,
-    shadowColor: '#0A292B', shadowOpacity: 0.04, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2,
+    backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 20, padding: 16,
+    shadowColor: '#0A292B', shadowOpacity: 0.025, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1,
   },
   content: { paddingBottom: 35, gap: 18 },
   map: { height: 320, borderRadius: 20, overflow: 'hidden' },

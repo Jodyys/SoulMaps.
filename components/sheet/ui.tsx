@@ -4,17 +4,17 @@ import type { Member } from '../types';
 import { AppIcon, type IconName } from '../AppIcon';
 
 export const palette = {
-  ink: '#0D2426',
-  muted: '#667E7B',
-  teal: '#0E9B94',
-  deep: '#0B4B4C',
-  line: 'rgba(13, 36, 38, 0.08)',
-  lineStrong: 'rgba(13, 36, 38, 0.14)',
-  soft: '#F3F7F6',
+  ink: '#173536',
+  muted: '#718684',
+  teal: '#128F89',
+  deep: '#124F50',
+  line: '#E8EEEC',
+  lineStrong: '#D7E3DF',
+  soft: '#F5F8F7',
   white: '#FFFFFF',
-  coral: '#DF5A47',
+  coral: '#D75C4E',
   coralSoft: '#FFF1EE',
-  mint: '#E6F5F2',
+  mint: '#E9F5F2',
 };
 
 export function SectionTitle({ eyebrow, title, aside }: { eyebrow?: string; title: string; aside?: string }) {
@@ -104,23 +104,23 @@ export function formatWhen(value: string) {
 }
 
 export const u = StyleSheet.create({
-  sectionHead: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginBottom: 10 },
-  eyebrow: { color: palette.teal, fontSize: 10, fontWeight: '900', letterSpacing: 1.5, marginBottom: 3 },
-  title: { color: palette.ink, fontSize: 19, fontWeight: '900', letterSpacing: -0.5 },
-  aside: { color: palette.muted, fontSize: 12, fontWeight: '700', paddingBottom: 2, fontVariant: ['tabular-nums'] },
+  sectionHead: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginBottom: 12 },
+  eyebrow: { color: palette.teal, fontSize: 10, fontWeight: '900', letterSpacing: 1.4, marginBottom: 4 },
+  title: { color: palette.ink, fontSize: 20, fontWeight: '900', letterSpacing: -0.55 },
+  aside: { color: palette.muted, fontSize: 11, fontWeight: '700', paddingBottom: 3, fontVariant: ['tabular-nums'] },
   card: {
     backgroundColor: palette.white, borderRadius: 20, borderWidth: 1, borderColor: palette.line,
-    padding: 16, shadowColor: '#0A292B', shadowOpacity: 0.04, shadowRadius: 12,
-    shadowOffset: { width: 0, height: 3 }, elevation: 2,
+    padding: 16, shadowColor: '#0A292B', shadowOpacity: 0.025, shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 }, elevation: 1,
   },
   softCard: { backgroundColor: palette.soft, shadowOpacity: 0, elevation: 0 },
   tealCard: { backgroundColor: palette.deep, borderColor: palette.deep },
   iconTile: { width: 40, height: 40, borderRadius: 13, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { color: palette.ink, fontSize: 14.5, fontWeight: '800', letterSpacing: -0.2 },
-  detail: { color: palette.muted, fontSize: 12, lineHeight: 17, marginTop: 2 },
+  rowTitle: { color: palette.ink, fontSize: 14, fontWeight: '800', letterSpacing: -0.15 },
+  detail: { color: palette.muted, fontSize: 12, lineHeight: 18, marginTop: 3 },
   settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   action: {
-    minHeight: 48, borderRadius: 15, paddingHorizontal: 16, backgroundColor: palette.deep,
+    minHeight: 48, borderRadius: 13, paddingHorizontal: 16, backgroundColor: palette.deep,
     flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center',
   },
   secondaryAction: { backgroundColor: palette.mint },

@@ -49,7 +49,15 @@ Jika Supabase meminta verifikasi email, konfirmasi email masing-masing sebelum m
 1. Jalankan `npx expo install --fix`, lalu `npx eas-cli init` untuk membuat Expo project ID. Siapkan kredensial FCM V1 Android di Expo/EAS dan buat development build Android. Push jarak jauh tidak bekerja di Expo Go.
 2. Buat **Expo access token**, aktifkan **Enhanced Security for Push Notifications**, lalu simpan token itu sebagai secret `EXPO_ACCESS_TOKEN` pada Supabase Edge Functions.
 3. Buat secret acak yang panjang, simpan sebagai `WEBHOOK_SECRET` di Supabase Edge Functions. Deploy `supabase/functions/push-events` dengan `supabase functions deploy push-events`; `supabase/config.toml` menonaktifkan JWT bawaan hanya untuk fungsi ini, yang memeriksa header rahasia sendiri.
-4. Di Supabase Database Webhooks, buat webhook pada tabel `public.place_events` untuk kejadian **INSERT**. Pilih Edge Function `push-events`, metode POST, dan tambahkan header `x-webhook-secret` dengan nilai yang sama seperti `WEBHOOK_SECRET`.
+4. Jalankan ulang `supabase/couple-features.sql` agar SOS bisa menyimpan koordinat. Di Supabase Database Webhooks, buat webhook **INSERT** untuk tabel `public.place_events` dan `public.pings`. Keduanya memanggil Edge Function `push-events` dengan metode POST dan header `x-webhook-secret` yang sama seperti `WEBHOOK_SECRET`. Deploy ulang fungsi setelah mengubah kodenya.
 5. Buka development build Kabarin di HP dan aktifkan sakelar **Notifikasi tempat saat aplikasi tertutup**. Gunakan dua akun/perangkat untuk menguji kejadian tiba atau pergi.
 
 Jangan menaruh `EXPO_ACCESS_TOKEN`, `WEBHOOK_SECRET`, atau service role key dalam `.env` aplikasi. Fungsi push memakai secret Supabase di server. Pengiriman push bergantung pada layanan Expo/FCM dan belum memeriksa receipt pengantaran akhir.
+
+SOS di aplikasi memiliki hitung mundur 10 detik yang bisa dibatalkan. Setelah terkirim, anggota grup dapat melihat pesan dan lokasi saat GPS tersedia. Push SOS saat aplikasi tertutup memerlukan webhook `public.pings` di atas dan push aktif pada perangkat penerima. SoulMaps tidak mengirim SMS atau menghubungi layanan darurat.
+
+Status perjalanan muncul otomatis ketika lokasi terbaru menunjukkan kecepatan minimal 5 km/jam. Anggota grup melihat waktu mulai dan jarak yang tercatat dari riwayat lokasi; tidak perlu menekan tombol bagikan perjalanan. Pembaruan memerlukan berbagi lokasi aktif, izin latar belakang untuk saat aplikasi ditutup, serta koneksi internet. SoulMaps tidak menebak tujuan atau ETA dari GPS saja.
+
+## Arah, telepon, dan WhatsApp anggota
+
+Jalankan `supabase/contact-phone.sql` di Supabase SQL Editor. Setiap anggota kemudian mengisi nomor telepon/WhatsApp miliknya di Pengaturan profil. Nomor hanya bisa dibaca oleh anggota yang berbagi grup sesuai kebijakan RLS `profiles`. Di kartu anggota, **Arah** membuka Google Maps menuju lokasi terakhir yang dibagikan, **Telepon** membuka dialer, dan **WhatsApp** membuka chat. Jika nomor atau lokasi belum ada, aplikasi menampilkan penjelasan. Nomor Indonesia `08...` otomatis disimpan dalam format `+62...`.

@@ -16,6 +16,10 @@
 
   create index if not exists pings_group_created_idx on public.pings (group_id, created_at desc);
 
+  alter table public.pings
+    add column if not exists latitude double precision,
+    add column if not exists longitude double precision;
+
   alter table public.pings enable row level security;
 
   grant select, insert on public.pings to authenticated;

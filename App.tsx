@@ -13,13 +13,15 @@ import { useLocationSharing } from './lib/useLocationSharing';
 import { chooseAndUploadAvatar } from './lib/profile';
 import { cacheAvatar } from './lib/avatarCache';
 import { stationarySince } from './lib/stayDuration';
+import { detectJourneys } from './lib/autoJourney';
+import { normalizeContactPhone } from './lib/contactPhone';
 import { AuthScreen } from './components/AuthScreen';
 import { useAppDialog } from './components/AppDialog';
 import { GroupControls } from './components/GroupControls';
 import { GroupDetail } from './components/GroupDetail';
 import { styles } from './components/styles';
 import { UiButton } from './components/UiButton';
-import type { Group, Member, Ping, Position, Place, PlaceEvent, RoutePoint } from './components/types';
+import type { Group, Journey, Member, Ping, Position, Place, PlaceEvent, RoutePoint } from './components/types';
 
 export default function App() {
   const showDialog = useAppDialog();
@@ -34,8 +36,10 @@ export default function App() {
   const [selected, setSelected] = useState<Group | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [avatars, setAvatars] = useState<Record<string, string>>({});
+  const [phones, setPhones] = useState<Record<string, string>>({});
   const [positions, setPositions] = useState<Position[]>([]);
   const [stays, setStays] = useState<Record<string, string>>({});
+  const [journeys, setJourneys] = useState<Record<string, Journey>>({});
   const [places, setPlaces] = useState<Place[]>([]);
   const [events, setEvents] = useState<PlaceEvent[]>([]);
   const [pings, setPings] = useState<Ping[]>([]);
@@ -102,10 +106,12 @@ export default function App() {
     avatarSyncing.current = false;
     lastStaySync.current = 0;
     setAvatars({});
+    setPhones({});
+    setJourneys({});
     setDraftPlace(null);
     setRouteUser(null);
     setRoute([]);
-    if (!selected) { setMembers([]); setPositions([]); setStays({}); setPlaces([]); setEvents([]); setPings([]); return; }
+    if (!selected) { setMembers([]); setPositions([]); setStays({}); setJourneys({}); setPlaces([]); setEvents([]); setPings([]); return; }
     refresh(selected.id);
     const timer = setInterval(() => refresh(selected.id), 15000);
     const channel = supabase
@@ -159,16 +165,19 @@ export default function App() {
     if (refreshing.current) return;
     refreshing.current = true;
     try {
-    const [people, pointsRaw, savedPlaces, recentEvents, recentPings] = await Promise.all([
+    const [people, pointsRaw, savedPlaces, recentEvents, recentPingsRaw] = await Promise.all([
       supabase.from('members').select('user_id,nickname').eq('group_id', groupId),
       supabase.from('locations').select('user_id,latitude,longitude,updated_at,battery_pct,battery_charging,speed_kmh').eq('group_id', groupId),
       supabase.from('places').select('id,name,latitude,longitude,radius_m,created_by').eq('group_id', groupId),
       supabase.from('place_events').select('id,user_id,place_id,kind,occurred_at').eq('group_id', groupId).order('occurred_at', { ascending: false }).limit(20),
-      supabase.from('pings').select('id,user_id,message,created_at').eq('group_id', groupId).order('created_at', { ascending: false }).limit(10),
+      supabase.from('pings').select('id,user_id,message,created_at,latitude,longitude').eq('group_id', groupId).order('created_at', { ascending: false }).limit(10),
     ]);
     const points = pointsRaw.error
       ? await supabase.from('locations').select('user_id,latitude,longitude,updated_at').eq('group_id', groupId)
       : pointsRaw;
+    const recentPings = recentPingsRaw.error
+      ? await supabase.from('pings').select('id,user_id,message,created_at').eq('group_id', groupId).order('created_at', { ascending: false }).limit(10)
+      : recentPingsRaw;
     if (people.error || points.error || savedPlaces.error || recentEvents.error) return showError(people.error?.message || points.error?.message || savedPlaces.error?.message || recentEvents.error?.message || 'Gagal memuat data grup');
     if (activeGroup.current !== groupId) return;
     if (!recentPings.error) {
@@ -205,20 +214,28 @@ export default function App() {
     }
     setMembers(people.data || []);
     setPositions(points.data || []);
-    if (Date.now() - lastStaySync.current > 60000 && points.data?.length) {
+    if (Date.now() - lastStaySync.current > 30000 && points.data?.length) {
       lastStaySync.current = Date.now();
       const { data: history, error: historyError } = await supabase.from('location_history')
         .select('user_id,latitude,longitude,recorded_at').eq('group_id', groupId)
         .order('recorded_at', { ascending: false }).limit(500);
-      if (!historyError && activeGroup.current === groupId) setStays(stationarySince(points.data, history || []));
+      if (!historyError && activeGroup.current === groupId) {
+        setStays(stationarySince(points.data, history || []));
+        setJourneys(detectJourneys(points.data, history || []));
+      }
     }
     setPlaces(savedPlaces.data || []);
     setEvents(recentEvents.data || []);
     if (Date.now() - lastAvatarSync.current > 60000 && people.data?.length && !avatarSyncing.current) {
       avatarSyncing.current = true;
       try {
-        const { data: profiles, error: profilesError } = await supabase.from('profiles').select('user_id,avatar_path').in('user_id', people.data.map(member => member.user_id));
+        const profileIds = people.data.map(member => member.user_id);
+        const profileQuery = await supabase.from('profiles').select('user_id,avatar_path,phone_e164').in('user_id', profileIds);
+        const { data: profiles, error: profilesError } = profileQuery.error
+          ? await supabase.from('profiles').select('user_id,avatar_path').in('user_id', profileIds)
+          : profileQuery;
         if (!profilesError) {
+          if (activeGroup.current === groupId) setPhones(Object.fromEntries((profiles || []).map(profile => [profile.user_id, (profile as { phone_e164?: string | null }).phone_e164]).filter((entry): entry is [string, string] => Boolean(entry[1]))));
           const images = await Promise.all((profiles || []).filter(profile => profile.avatar_path).map(async profile => {
             const { data } = await supabase.storage.from('avatars').createSignedUrl(profile.avatar_path!, 3600);
             if (!data?.signedUrl) return null;
@@ -254,13 +271,34 @@ export default function App() {
   async function sendPing(message: string) {
     if (!selected || !session || !message.trim()) return;
     setBusy(true);
-    const { error } = await supabase.from('pings').insert({ group_id: selected.id, user_id: session.user.id, message: message.trim() });
+    const isSos = message.startsWith('SOS:');
+    let coordinates: { latitude: number; longitude: number } | null = null;
+    if (isSos) {
+      try {
+        const existingPermission = await Location.getForegroundPermissionsAsync();
+        const permission = existingPermission.granted ? existingPermission : await Location.requestForegroundPermissionsAsync();
+        if (permission.granted) {
+          const latest = await Promise.race([
+            Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+            new Promise<null>(resolve => setTimeout(() => resolve(null), 5000)),
+          ]);
+          if (latest) coordinates = { latitude: latest.coords.latitude, longitude: latest.coords.longitude };
+        }
+      } catch {}
+      if (!coordinates) {
+        const cached = positions.find(point => point.user_id === session.user.id);
+        if (cached && Date.now() - Date.parse(cached.updated_at) < 10 * 60_000) coordinates = { latitude: cached.latitude, longitude: cached.longitude };
+      }
+    }
+    const { error } = await supabase.from('pings').insert({ group_id: selected.id, user_id: session.user.id, message: message.trim(), ...(isSos ? { latitude: coordinates?.latitude ?? null, longitude: coordinates?.longitude ?? null } : {}) });
     setBusy(false);
-    if (error) return showError(error.code === '42P01' || error.code === 'PGRST205'
-      ? 'Run supabase/couple-features.sql in Supabase SQL Editor to enable quick pings.'
-      : error.message);
-    if (message.startsWith('SOS:')) {
-      showDialog({ title: 'SOS Sent', message: 'Emergency alert has been sent to your circle.', tone: 'danger' });
+    if (error) return showError(isSos && (error.code === '42703' || error.code === 'PGRST204')
+      ? 'Jalankan ulang supabase/couple-features.sql di Supabase SQL Editor agar SOS dapat menyimpan lokasi.'
+      : error.code === '42P01' || error.code === 'PGRST205'
+        ? 'Jalankan supabase/couple-features.sql di Supabase SQL Editor untuk mengaktifkan pesan cepat.'
+        : error.message);
+    if (isSos) {
+      showDialog({ title: 'SOS berhasil dicatat', message: coordinates ? 'Anggota lain dapat melihat SOS dan lokasimu di grup. Pengiriman push bergantung pada pengaturan perangkat dan server.' : 'Anggota lain dapat melihat SOS di grup. Lokasi saat ini belum tersedia; cek izin GPS. Pengiriman push bergantung pada pengaturan perangkat dan server.', tone: 'success' });
     }
     refresh(selected.id);
   }
@@ -310,6 +348,20 @@ export default function App() {
       ? 'Fitur simpan nama belum dipasang di Supabase. Jalankan supabase/group-management.sql di SQL Editor, lalu coba lagi.'
       : `Nama belum tersimpan: ${error.message}`);
     await refresh(selected.id);
+  }
+
+  async function saveContactPhone(value: string) {
+    if (!session) return;
+    const normalized = value.trim() ? normalizeContactPhone(value) : null;
+    if (value.trim() && !normalized) return showError('Nomor belum valid. Pakai format 08..., 62..., atau +62...');
+    setBusy(true);
+    const { error } = await supabase.from('profiles').upsert({ user_id: session.user.id, phone_e164: normalized, updated_at: new Date().toISOString() });
+    setBusy(false);
+    if (error) return showError(error.code === '42703' || error.code === 'PGRST204'
+      ? 'Kolom nomor belum ada. Jalankan supabase/contact-phone.sql di Supabase SQL Editor.'
+      : `Nomor belum tersimpan: ${error.message}`);
+    setPhones(current => { const next = { ...current }; if (normalized) next[session.user.id] = normalized; else delete next[session.user.id]; return next; });
+    lastAvatarSync.current = 0;
   }
 
   async function renameGroup(name: string) {
@@ -411,13 +463,13 @@ export default function App() {
       onSelectGroup={async group => { if (sharing) await toggleSharing(false); setSelected(group); }}
     /></>}
     {selected ? <GroupDetail
-      group={selected} groups={groups} userId={session.user.id} members={members} avatars={avatars} positions={positions} stays={stays}
+      group={selected} groups={groups} userId={session.user.id} members={members} avatars={avatars} phones={phones} positions={positions} stays={stays} journeys={journeys}
       places={places} events={events} pings={pings} route={route} routeUser={routeUser}
       draftPlace={draftPlace} placeName={placeName} placeRadius={placeRadius} sharing={sharing}
       backgroundSharing={backgroundSharing} localAlerts={localAlerts} pushEnabled={pushEnabled} pushAvailable={pushAvailable}
       busy={uiBusy} mapRef={map}
       onRotateCode={rotateCode} onLeaveGroup={leaveGroup} onRenameGroup={renameGroup} onDeleteGroup={deleteGroup}
-      onChangeAvatar={changeAvatar} onRenameMember={renameMember} profileEmail={session.user.email || ''} onTestLocalNotification={testLocalNotification} onSendPing={sendPing}
+      onChangeAvatar={changeAvatar} onRenameMember={renameMember} onSaveContactPhone={saveContactPhone} profileEmail={session.user.email || ''} onTestLocalNotification={testLocalNotification} onSendPing={sendPing}
       onSharingChange={toggleSharing} onLocalAlertsChange={toggleLocalAlerts} onPushChange={togglePush}
       onDraftPlaceChange={setDraftPlace} onPlaceNameChange={setPlaceName} onPlaceRadiusChange={setPlaceRadius}
       onSavePlace={savePlace} onRemovePlace={removePlace}

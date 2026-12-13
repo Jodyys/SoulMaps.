@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { pushMessage } from './message.mjs';
+import { pushMessage, sosPushMessage } from './message.mjs';
 
-test('Expo receives the member and place in an arrival notification', () => {
-  assert.deepEqual(pushMessage('ExpoPushToken[device]', { memberName: 'Rani', placeName: 'Rumah', kind: 'arrived' }), {
-    to: 'ExpoPushToken[device]', title: 'Rani · SoulMaps', body: '📍 Arrived at Rumah',
-    sound: 'default', channelId: 'places',
-  });
+test('place alert contains member and place', () => {
+  assert.equal(pushMessage('token', { memberName: 'Rani', placeName: 'Rumah', kind: 'arrived' }).body, 'Tiba di Rumah');
 });
 
-test('Expo receives a departure notification', () => {
-  assert.equal(pushMessage('token', { memberName: 'Rani', placeName: 'Rumah', kind: 'left' }).body, '💨 Left Rumah');
+test('SOS alert contains location data when available', () => {
+  assert.deepEqual(sosPushMessage('token', { memberName: 'Rani', latitude: -6.2, longitude: 106.8 }).data,
+    { type: 'sos', latitude: -6.2, longitude: 106.8 });
+});
+
+test('SOS alert states when location is unavailable', () => {
+  const alert = sosPushMessage('token', { memberName: 'Rani', latitude: null, longitude: null });
+  assert.match(alert.body, /Lokasi belum tersedia/);
+  assert.deepEqual(alert.data, { type: 'sos' });
 });

@@ -44,7 +44,7 @@ export default function Preview() {
       onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}
       onChangeGroup={() => Alert.alert('Mode preview', 'Buat dan gabung grup membutuhkan Supabase.')}
       onSelectGroup={() => {}} />
-    <GroupDetail group={group} groups={[group]} userId={me} members={members} avatars={{}} positions={positions} stays={{ [me]: new Date(Date.now() - 23 * 60_000).toISOString(), [friend]: new Date(Date.now() - 75 * 60_000).toISOString() }} places={places} events={events} pings={[]}
+    <GroupDetail group={group} groups={[group]} userId={me} members={members} avatars={{}} phones={{}} positions={positions} stays={{ [me]: new Date(Date.now() - 23 * 60_000).toISOString(), [friend]: new Date(Date.now() - 75 * 60_000).toISOString() }} journeys={{}} places={places} events={events} pings={[]}
       route={routeUser ? positions.map(point => ({ latitude: point.latitude, longitude: point.longitude, recorded_at: point.updated_at })) : []}
       routeUser={routeUser} draftPlace={draftPlace} placeName={placeName} placeRadius={150} sharing={sharing} backgroundSharing={false}
       localAlerts={false} pushEnabled={false} pushAvailable={false} busy={false} mapRef={map}
@@ -58,7 +58,7 @@ export default function Preview() {
       onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}
       onChangeGroup={() => Alert.alert('Mode preview', 'Buat dan gabung grup membutuhkan Supabase.')}
       onSelectGroup={() => {}} onSignOut={() => setScreen('login')}
-      profileEmail="preview@kabarin.app" onChangeAvatar={() => {}} onRenameMember={() => {}}
+      profileEmail="preview@kabarin.app" onChangeAvatar={() => {}} onRenameMember={() => {}} onSaveContactPhone={() => {}}
       onRenameGroup={name => setGroup(current => ({ ...current, name }))} onDeleteGroup={() => {}} onTestLocalNotification={() => {}} onSendPing={() => {}} />
   </SafeAreaView>;
 }
