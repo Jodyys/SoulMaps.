@@ -11,11 +11,11 @@ export function PlacesPanel(props: SheetProps) {
 
   return <View style={{ gap: 16 }}>
     <View>
-      <SectionTitle eyebrow={t('PLACES', 'TEMPAT')} title={t('Saved places', 'Tempat tersimpan')} aside={`${props.places.length}`} />
+      <SectionTitle title={t('Saved places', 'Tempat tersimpan')} aside={`${props.places.length}`} />
       <Text style={[u.detail, { marginTop: -4 }]}>{t('Long-press anywhere on the map to pin a place.', 'Tahan titik mana saja di peta untuk menyimpan tempat.')}</Text>
     </View>
 
-    {props.draftPlace && <View style={[u.card, { borderColor: palette.teal, borderWidth: 1.5, gap: 12 }]}>
+    {props.draftPlace && <View style={[u.card, { gap: 12 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <IconTile name="pin" size={36} />
         <View style={{ flex: 1 }}>

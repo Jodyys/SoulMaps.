@@ -24,9 +24,8 @@ export function GroupFormScreen(props: Props) {
           <View style={{ width: 38 }} />
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingTop: 28, paddingBottom: 28 }}>
-          <View style={{ width: 54, height: 54, borderRadius: 18, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center', marginBottom: 18 }}><AppIcon name={create ? 'people-outline' : 'enter-outline'} size={26} color={colors.deep} /></View>
-          <Text style={{ color: colors.ink, fontSize: 28, fontWeight: '900', letterSpacing: -0.9 }}>{create ? t('Name your circle.', 'Beri nama grupmu.') : t('Join their circle.', 'Masuk ke grup mereka.')}</Text>
-          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 26 }}>{create ? t('Invite your person right after creating.', 'Undang pasangan atau temanmu setelah grup dibuat.') : t('Enter the invite code shared with you (e.g. SM-123456).', 'Masukkan kode undangan yang dikirim (contoh: SM-123456).')}</Text>
+          <Text style={{ color: colors.ink, fontSize: 27, fontWeight: '700', letterSpacing: -0.7 }}>{create ? t('Name your circle', 'Nama grup') : t('Join a circle', 'Gabung grup')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 26 }}>{create ? t('You can invite people after creating the circle.', 'Kamu bisa mengundang anggota setelah grup dibuat.') : t('Enter the code shared by a circle member.', 'Masukkan kode dari anggota grup.')}</Text>
           <Text style={{ color: colors.ink, fontSize: 12, fontWeight: '800', marginBottom: 7 }}>{t('Your name', 'Nama kamu')}</Text>
           <TextInput style={[styles.input, { marginBottom: 18, minHeight: 52 }]} placeholder={t('Name shown in circle', 'Nama yang dilihat di grup')} placeholderTextColor={colors.muted} maxLength={40} value={props.nickname} onChangeText={props.onNicknameChange} />
           <Text style={{ color: colors.ink, fontSize: 12, fontWeight: '800', marginBottom: 7 }}>{create ? t('Circle name', 'Nama grup') : t('Invite code', 'Kode undangan')}</Text>

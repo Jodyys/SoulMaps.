@@ -72,7 +72,7 @@ export function RoutesPanel(props: SheetProps) {
   const totalMinutes = activeDay ? activeDay.trips.reduce((sum, trip) => sum + trip.durationMin, 0) : 0;
 
   return <View style={{ gap: 14 }}>
-    <SectionTitle eyebrow={t('JOURNEY', 'PERJALANAN')} title={t('Route history', 'Riwayat rute')} aside={t('Last 30 days', '30 hari')} />
+    <SectionTitle title={t('Route history', 'Riwayat rute')} aside={t('Last 30 days', '30 hari')} />
     {props.members.length > 0 && <View style={{ gap: 8 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {props.members.map(member => {
@@ -86,17 +86,17 @@ export function RoutesPanel(props: SheetProps) {
             style={({ pressed }) => [{
               flexDirection: 'row', alignItems: 'center', gap: 8,
               paddingVertical: 6, paddingLeft: 6, paddingRight: 14,
-              borderRadius: 99,
-              backgroundColor: active ? palette.deep : palette.white,
+              borderRadius: 10,
+              backgroundColor: active ? palette.mint : palette.white,
               borderWidth: 1,
-              borderColor: active ? palette.deep : palette.line,
+              borderColor: active ? palette.mint : palette.line,
             }, pressed && { opacity: 0.78 }]}
           >
             <View>
               <Avatar member={member} uri={props.avatars[member.user_id]} size={28} />
-              {fresh && <View style={{ position: 'absolute', right: -1, bottom: -1, width: 9, height: 9, borderRadius: 5, backgroundColor: '#1FB28A', borderWidth: 1.5, borderColor: active ? palette.deep : palette.white }} />}
+              {fresh && <View style={{ position: 'absolute', right: -1, bottom: -1, width: 9, height: 9, borderRadius: 5, backgroundColor: '#1FB28A', borderWidth: 1.5, borderColor: palette.white }} />}
             </View>
-            <Text numberOfLines={1} style={{ color: active ? palette.white : palette.ink, fontSize: 13, fontWeight: '800' }}>{member.nickname}</Text>
+            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 13, fontWeight: active ? '700' : '500' }}>{member.nickname}</Text>
           </Pressable>;
         })}
       </ScrollView>
@@ -122,15 +122,15 @@ export function RoutesPanel(props: SheetProps) {
             accessibilityState={{ selected: active }}
             onPress={() => setSelectedDay(day.dateKey)}
             style={({ pressed }) => [{
-              minWidth: 64, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 16,
+              minWidth: 64, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10,
               alignItems: 'center', justifyContent: 'center', gap: 2,
-              backgroundColor: active ? palette.deep : palette.white,
+              backgroundColor: active ? palette.mint : palette.white,
               borderWidth: 1,
-              borderColor: active ? palette.deep : palette.line,
+              borderColor: active ? palette.mint : palette.line,
             }, pressed && { opacity: 0.78 }]}
           >
-            <Text style={{ color: active ? '#AEE5DC' : palette.muted, fontSize: 10, fontWeight: '800', letterSpacing: 0.4 }}>{top}</Text>
-            <Text style={{ color: active ? palette.white : palette.ink, fontSize: 17, fontWeight: '900', fontVariant: ['tabular-nums'] }}>{num}</Text>
+            <Text style={{ color: active ? palette.deep : palette.muted, fontSize: 10, fontWeight: '600', letterSpacing: 0.2 }}>{top}</Text>
+            <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{num}</Text>
             <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 2, backgroundColor: active ? '#5CE1C6' : (day.totalKm >= 0.1 ? palette.teal : '#CBD7D5') }} />
           </Pressable>;
         })}

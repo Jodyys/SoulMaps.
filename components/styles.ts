@@ -1,14 +1,14 @@
 import { StyleSheet } from 'react-native';
 
 export const colors = {
-  ink: '#173536',
-  teal: '#128F89',
-  deep: '#124F50',
-  mint: '#E9F5F2',
-  muted: '#718684',
-  line: '#E8EEEC',
-  lineStrong: '#D7E3DF',
-  canvas: '#F7F9F8',
+  ink: '#152B2D',
+  teal: '#087F7D',
+  deep: '#123D40',
+  mint: '#EAF4F1',
+  muted: '#687A79',
+  line: '#E5EBE9',
+  lineStrong: '#CEDAD7',
+  canvas: '#FFFFFF',
   white: '#FFFFFF',
   coral: '#DF5A47',
   coralSoft: '#FFF1EE',
@@ -48,8 +48,7 @@ export const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   flex: { flex: 1 },
   card: {
-    backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 20, padding: 16,
-    shadowColor: '#0A292B', shadowOpacity: 0.025, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1,
+    backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 16, padding: 16,
   },
   content: { paddingBottom: 35, gap: 18 },
   map: { height: 320, borderRadius: 20, overflow: 'hidden' },

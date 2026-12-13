@@ -43,12 +43,12 @@ export function PeoplePanel(props: SheetProps) {
     Linking.openURL(whatsAppUrl(phone)).catch(() => showDialog({ title: 'WhatsApp tidak terbuka', message: 'Periksa aplikasi WhatsApp atau browser di ponselmu.', tone: 'warning' }));
   };
 
-  return <View style={{ gap: 12 }}>
+  return <View style={{ gap: 20 }}>
     <View style={{ marginBottom: -3 }}><SectionTitle eyebrow={t('YOUR CIRCLE', 'LINGKARANMU')} title={props.group.name} aside={`${props.members.length} ${t('members', 'anggota')}`} /></View>
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: -10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
         <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: current > 0 ? palette.teal : '#9EB3AF' }} />
-        <Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>
+        <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
           {current}/{props.members.length} {t('Live', 'Aktif')}
         </Text>
       </View>
@@ -60,15 +60,15 @@ export function PeoplePanel(props: SheetProps) {
         onPress={() => props.onSharingChange(!props.sharing)}
         style={({ pressed }) => [{
           flexDirection: 'row', alignItems: 'center', gap: 6,
-          paddingHorizontal: 13, paddingVertical: 7, borderRadius: 99,
-          backgroundColor: props.sharing ? palette.deep : palette.white,
+          paddingHorizontal: 11, paddingVertical: 7, borderRadius: 10,
+          backgroundColor: props.sharing ? palette.mint : palette.white,
           borderWidth: 1,
-          borderColor: props.sharing ? palette.deep : palette.lineStrong,
+          borderColor: props.sharing ? palette.mint : palette.lineStrong,
           opacity: props.busy ? 0.5 : pressed ? 0.8 : 1,
         }]}
       >
-        <AppIcon name={props.sharing ? 'navigate' : 'navigate-outline'} size={13} color={props.sharing ? '#7CE8D3' : palette.muted} />
-        <Text style={{ color: props.sharing ? palette.white : palette.ink, fontSize: 12, fontWeight: '800' }}>
+        <AppIcon name={props.sharing ? 'navigate' : 'navigate-outline'} size={13} color={props.sharing ? palette.deep : palette.muted} />
+        <Text style={{ color: palette.ink, fontSize: 12, fontWeight: '600' }}>
           {props.sharing
             ? (props.backgroundSharing ? t('Sharing Live', 'Berbagi Aktif') : t('Sharing On', 'Berbagi Nyala'))
             : t('Location Paused', 'Lokasi Dijeda')}
@@ -86,7 +86,7 @@ export function PeoplePanel(props: SheetProps) {
       </Pressable>;
     })}
 
-    <View style={{ gap: 9 }}>
+    <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line }}>
       {props.members.map((member, index) => {
         const isMe = member.user_id === props.userId;
         const expanded = !isMe && selectedPartner === member.user_id;
@@ -114,11 +114,11 @@ export function PeoplePanel(props: SheetProps) {
             ? `${t('At', 'Di')} ${atPlace.name}${stay ? ` · ${stay}` : ''}`
             : stay || (point ? `${t('Updated', 'Terakhir')} ${formatWhen(point.updated_at)}` : t('Location paused', 'Lokasi dijeda'));
 
-        return <View key={member.user_id} style={{ borderWidth: 1, borderColor: expanded ? '#C6E4DE' : palette.line, borderRadius: 18, overflow: 'hidden', backgroundColor: palette.white }}>
+        return <View key={member.user_id} style={{ borderTopWidth: index ? 1 : 0, borderColor: palette.line, backgroundColor: palette.white }}>
           <Pressable
             accessibilityRole="button"
             onPress={() => isMe ? props.onRouteChange(member.user_id) : setSelectedPartner(cur => cur === member.user_id ? null : member.user_id)}
-            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingVertical: 14 }, pressed && { backgroundColor: '#F3F8F7' }]}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 2, paddingVertical: 15 }, pressed && { backgroundColor: palette.soft }]}
           >
             <View>
               <Avatar member={member} uri={props.avatars[member.user_id]} size={46} ring={fresh ? palette.teal : undefined} />
@@ -152,7 +152,7 @@ export function PeoplePanel(props: SheetProps) {
             </View>
           </Pressable>
 
-          {expanded && <View style={{ paddingHorizontal: 15, paddingBottom: 15, gap: 11 }}>
+          {expanded && <View style={{ paddingHorizontal: 2, paddingBottom: 15, gap: 11 }}>
             {awayText && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: palette.mint, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 99 }}>
               <AppIcon name="compass-outline" size={13} color={palette.deep} />
               <Text style={{ color: palette.deep, fontSize: 11.5, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{awayText}</Text>
@@ -178,15 +178,15 @@ export function PeoplePanel(props: SheetProps) {
     </View>
 
     {partner && <View>
-      <SectionTitle eyebrow={t('STAY CLOSE', 'TETAP DEKAT')} title={t('Send a little note', 'Kirim kabar')} />
+      <SectionTitle title={t('Send a little note', 'Kirim kabar')} />
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: palette.line }}>
           <Avatar member={partner} uri={props.avatars[partner.user_id]} size={38} />
           <View style={{ flex: 1 }}><Text style={{ color: palette.muted, fontSize: 11 }}>{t('To your circle', 'Untuk lingkaranmu')}</Text><Text style={{ color: palette.ink, fontSize: 14, fontWeight: '800' }}>{partner.nickname}</Text></View>
-          <Text style={{ color: palette.muted, fontSize: 11 }}>{t('Tap a member to switch', 'Pilih anggota lain')}</Text>
+          <Text style={{ color: palette.muted, fontSize: 11 }}>{t('Tap member to switch', 'Ganti anggota')}</Text>
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-          {quickPings.map(item => <Pressable key={item.label} accessibilityRole="button" disabled={props.busy} onPress={() => props.onSendPing(item.message)} style={({ pressed }) => [{ width: '48%', minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: palette.soft, borderRadius: 13, borderWidth: 1, borderColor: palette.line, opacity: pressed || props.busy ? 0.65 : 1 }]}><AppIcon name={item.icon} size={17} color={item.color} /><Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800' }}>{item.label}</Text></Pressable>)}
+          {quickPings.map(item => <Pressable key={item.label} accessibilityRole="button" disabled={props.busy} onPress={() => props.onSendPing(item.message)} style={({ pressed }) => [{ width: '48%', minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: palette.white, borderRadius: 10, borderWidth: 1, borderColor: palette.lineStrong, opacity: pressed || props.busy ? 0.65 : 1 }]}><AppIcon name={item.icon} size={17} color={item.color} /><Text style={{ color: palette.ink, fontSize: 12, fontWeight: '700' }}>{item.label}</Text></Pressable>)}
         </View>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
           <TextInput style={{ flex: 1, minHeight: 46, borderRadius: 13, borderWidth: 1, borderColor: palette.lineStrong, backgroundColor: palette.white, paddingHorizontal: 13, color: palette.ink, fontSize: 13 }} placeholder={t('Write a short message', 'Tulis pesan singkat')} placeholderTextColor={palette.muted} maxLength={100} value={customPing} onChangeText={setCustomPing} returnKeyType="send" onSubmitEditing={() => { if (customPing.trim()) { props.onSendPing(customPing.trim()); setCustomPing(''); } }} />

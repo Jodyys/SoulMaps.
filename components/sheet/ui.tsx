@@ -4,23 +4,23 @@ import type { Member } from '../types';
 import { AppIcon, type IconName } from '../AppIcon';
 
 export const palette = {
-  ink: '#173536',
-  muted: '#718684',
-  teal: '#128F89',
-  deep: '#124F50',
-  line: '#E8EEEC',
-  lineStrong: '#D7E3DF',
-  soft: '#F5F8F7',
+  ink: '#152B2D',
+  muted: '#687A79',
+  teal: '#087F7D',
+  deep: '#123D40',
+  line: '#E5EBE9',
+  lineStrong: '#CEDAD7',
+  soft: '#F6F8F7',
   white: '#FFFFFF',
   coral: '#D75C4E',
   coralSoft: '#FFF1EE',
-  mint: '#E9F5F2',
+  mint: '#EAF4F1',
 };
 
 export function SectionTitle({ eyebrow, title, aside }: { eyebrow?: string; title: string; aside?: string }) {
   return <View style={u.sectionHead}>
     <View style={{ flex: 1 }}>
-      {eyebrow && <Text style={u.eyebrow}>{eyebrow}</Text>}
+      {eyebrow && <Text style={u.eyebrow}>{eyebrow.charAt(0) + eyebrow.slice(1).toLocaleLowerCase()}</Text>}
       <Text style={u.title}>{title}</Text>
     </View>
     {aside && <Text style={u.aside}>{aside}</Text>}
@@ -32,7 +32,7 @@ export function Card({ children, tone = 'white', flush = false }: { children: Re
 }
 
 export function IconTile({ name, tone = 'teal', size = 40 }: { name: IconName; tone?: 'teal' | 'coral' | 'neutral'; size?: number }) {
-  const radius = Math.round(size * 0.34);
+  const radius = Math.round(size * 0.28);
   return <View style={[
     u.iconTile,
     { width: size, height: size, borderRadius: radius },
@@ -104,19 +104,18 @@ export function formatWhen(value: string) {
 }
 
 export const u = StyleSheet.create({
-  sectionHead: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginBottom: 12 },
-  eyebrow: { color: palette.teal, fontSize: 10, fontWeight: '900', letterSpacing: 1.4, marginBottom: 4 },
-  title: { color: palette.ink, fontSize: 20, fontWeight: '900', letterSpacing: -0.55 },
-  aside: { color: palette.muted, fontSize: 11, fontWeight: '700', paddingBottom: 3, fontVariant: ['tabular-nums'] },
+  sectionHead: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginBottom: 13 },
+  eyebrow: { color: palette.muted, fontSize: 11, fontWeight: '600', marginBottom: 4 },
+  title: { color: palette.ink, fontSize: 21, fontWeight: '700', letterSpacing: -0.4 },
+  aside: { color: palette.muted, fontSize: 12, fontWeight: '500', paddingBottom: 3, fontVariant: ['tabular-nums'] },
   card: {
-    backgroundColor: palette.white, borderRadius: 20, borderWidth: 1, borderColor: palette.line,
-    padding: 16, shadowColor: '#0A292B', shadowOpacity: 0.025, shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 }, elevation: 1,
+    backgroundColor: palette.white, borderRadius: 16, borderWidth: 1, borderColor: palette.line,
+    padding: 16,
   },
   softCard: { backgroundColor: palette.soft, shadowOpacity: 0, elevation: 0 },
   tealCard: { backgroundColor: palette.deep, borderColor: palette.deep },
-  iconTile: { width: 40, height: 40, borderRadius: 13, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { color: palette.ink, fontSize: 14, fontWeight: '800', letterSpacing: -0.15 },
+  iconTile: { width: 40, height: 40, borderRadius: 11, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { color: palette.ink, fontSize: 14, fontWeight: '700', letterSpacing: -0.15 },
   detail: { color: palette.muted, fontSize: 12, lineHeight: 18, marginTop: 3 },
   settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   action: {

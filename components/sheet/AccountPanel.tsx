@@ -33,18 +33,18 @@ export function AccountPanel(props: SheetProps) {
   }
 
   return <View style={{ gap: 18 }}>
-    <SectionTitle eyebrow="SOULMAPS" title={t('Settings', 'Pengaturan')} />
+    <SectionTitle title={t('Settings', 'Pengaturan')} />
 
     <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('Change profile photo', 'Ganti foto profil')} disabled={props.busy} onPress={props.onChangeAvatar} style={({ pressed }) => [{ position: 'relative' }, (pressed || props.busy) && { opacity: 0.7 }]}>
-          <Avatar member={me || { user_id: props.userId, nickname: name || t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={62} ring={palette.teal} />
+          <Avatar member={me || { user_id: props.userId, nickname: name || t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={62} />
           <View style={{ position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: palette.deep, borderWidth: 2, borderColor: palette.white, alignItems: 'center', justifyContent: 'center' }}>
             <AppIcon name="camera" size={12} color={palette.white} />
           </View>
         </Pressable>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 18, fontWeight: '900', letterSpacing: -0.4 }}>{me?.nickname || t('You', 'Kamu')}</Text>
+          <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 18, fontWeight: '700', letterSpacing: -0.4 }}>{me?.nickname || t('You', 'Kamu')}</Text>
           <Text style={u.detail} numberOfLines={1}>{props.profileEmail}</Text>
         </View>
       </View>
@@ -114,11 +114,11 @@ export function AccountPanel(props: SheetProps) {
       <SectionTitle title={t('Circle', 'Grup')} aside={owner ? t('Owner', 'Pemilik') : t('Member', 'Anggota')} />
       <Card>
         <Text style={[u.detail, { marginTop: 0, fontWeight: '700' }]}>{t('Invite code', 'Kode undangan')}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8, marginBottom: 14, backgroundColor: palette.deep, borderRadius: 15, paddingLeft: 16, paddingRight: 8, paddingVertical: 9 }}>
-          <Text selectable style={{ color: palette.white, fontSize: 18, fontWeight: '900', letterSpacing: 1.8, fontVariant: ['tabular-nums'] }}>{props.group.invite_code}</Text>
-          <Pressable accessibilityRole="button" onPress={copyCode} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: copied ? '#1F7A77' : 'rgba(255,255,255,0.16)', borderRadius: 11, paddingHorizontal: 12, paddingVertical: 8 }, pressed && { opacity: 0.78 }]}>
-            <AppIcon name={copied ? 'checkmark' : 'copy-outline'} size={15} color={palette.white} />
-            <Text style={{ color: palette.white, fontSize: 12, fontWeight: '800' }}>{copied ? t('Copied', 'Disalin') : t('Copy', 'Salin')}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8, marginBottom: 14, backgroundColor: palette.soft, borderRadius: 11, borderWidth: 1, borderColor: palette.line, paddingLeft: 14, paddingRight: 6, paddingVertical: 7 }}>
+          <Text selectable style={{ color: palette.ink, fontSize: 17, fontWeight: '700', letterSpacing: 1.2, fontVariant: ['tabular-nums'] }}>{props.group.invite_code}</Text>
+          <Pressable accessibilityRole="button" onPress={copyCode} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 }, pressed && { opacity: 0.65 }]}>
+            <AppIcon name={copied ? 'checkmark' : 'copy-outline'} size={15} color={palette.teal} />
+            <Text style={{ color: palette.teal, fontSize: 12, fontWeight: '700' }}>{copied ? t('Copied', 'Disalin') : t('Copy', 'Salin')}</Text>
           </Pressable>
         </View>
 
