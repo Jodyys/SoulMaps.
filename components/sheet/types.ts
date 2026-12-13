@@ -8,6 +8,7 @@ export type SheetProps = {
   route: RoutePoint[]; routeUser: string | null; sharing: boolean; backgroundSharing: boolean;
   localAlerts: boolean; pushEnabled: boolean; pushAvailable: boolean; busy: boolean;
   draftPlace: { latitude: number; longitude: number } | null; placeName: string; placeRadius: number;
+  onStartPlace: () => void;
   onPlaceNameChange: (value: string) => void; onPlaceRadiusChange: (value: number) => void; onSavePlace: () => void; onRemovePlace: (place: Place) => void;
   onRouteChange: (userId: string) => void; onSharingChange: (value: boolean) => void;
   onLocalAlertsChange: (value: boolean) => void; onPushChange: (value: boolean) => void;

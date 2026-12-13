@@ -20,7 +20,7 @@ export function PlacesPanel(props: SheetProps) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <IconTile name="pin" size={36} />
         <View style={{ flex: 1 }}>
-          <Text style={u.rowTitle}>{t('Save pinned place', 'Simpan tempat pilihan')}</Text>
+          <Text style={u.rowTitle}>{t('Save this place', 'Simpan tempat ini')}</Text>
           <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>
             {props.draftPlace.latitude.toFixed(4)}, {props.draftPlace.longitude.toFixed(4)}
           </Text>
@@ -80,10 +80,10 @@ export function PlacesPanel(props: SheetProps) {
         <AppIcon name="chevron-forward" size={17} color={palette.muted} />
       </Pressable>)}
     </Card> : <Card>
-      <EmptyState icon="location-outline" title={t('No saved places', 'Belum ada tempat')} detail={t('Long-press the map to add home, work, or favorite spots.', 'Tahan peta untuk menambah rumah, kantor, atau tempat favorit.')} />
+      <EmptyState icon="location-outline" title={t('No saved places', 'Belum ada tempat')} detail={t('Add a place from your current location.', 'Tambahkan tempat dari lokasimu saat ini.')} />
     </Card>}
 
-    <Pressable accessibilityRole="button" onPress={() => showDialog({ title: t('Add a place', 'Tambah tempat'), message: t('Long-press a point on the map, name it, then save.', 'Tahan titik di peta, beri nama, lalu simpan.'), tone: 'info' })} style={({ pressed }) => [{ minHeight: 47, borderRadius: 13, backgroundColor: palette.white, borderWidth: 1.5, borderColor: palette.teal, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }, pressed && { opacity: 0.75 }]}><AppIcon name="add" size={19} color={palette.deep} /><Text style={{ color: palette.deep, fontSize: 13, fontWeight: '900' }}>{t('Add place', 'Tambah tempat')}</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={props.onStartPlace} style={({ pressed }) => [{ minHeight: 47, borderRadius: 13, backgroundColor: palette.white, borderWidth: 1.5, borderColor: palette.teal, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }, pressed && { opacity: 0.75 }]}><AppIcon name="add" size={19} color={palette.deep} /><Text style={{ color: palette.deep, fontSize: 13, fontWeight: '900' }}>{t('Add place', 'Tambah tempat')}</Text></Pressable>
 
     {props.events.length > 0 && <View>
       <SectionTitle title={t('Place history', 'Riwayat tempat')} aside={`${props.events.length}`} />

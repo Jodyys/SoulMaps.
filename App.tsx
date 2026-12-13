@@ -329,7 +329,7 @@ export default function App() {
   }
 
   async function savePlace() {
-    if (!selected || !session || !draftPlace || !placeName.trim()) return showError('Tahan titik di peta dan isi nama tempat.');
+    if (!selected || !session || !draftPlace || !placeName.trim()) return showError('Pastikan lokasi tersedia dan isi nama tempat.');
     setBusy(true);
     const { error } = await supabase.from('places').insert({
       group_id: selected.id, created_by: session.user.id, name: placeName.trim(),
@@ -339,6 +339,22 @@ export default function App() {
     if (error) return showError(error.message);
     setPlaceName(''); setPlaceRadius(150); setDraftPlace(null);
     refresh(selected.id);
+  }
+
+  async function startPlace() {
+    const cached = positions.find(point => point.user_id === session?.user.id);
+    if (cached && Date.now() - Date.parse(cached.updated_at) < 5 * 60_000) {
+      setDraftPlace({ latitude: cached.latitude, longitude: cached.longitude });
+      return;
+    }
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (permission.status !== 'granted') return showError('Izinkan lokasi untuk menyimpan tempat di posisi saat ini.');
+      const current = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      setDraftPlace({ latitude: current.coords.latitude, longitude: current.coords.longitude });
+    } catch {
+      showError('Lokasi saat ini belum tersedia. Coba lagi setelah GPS aktif.');
+    }
   }
 
   async function rotateCode() {
@@ -497,7 +513,7 @@ export default function App() {
       onRotateCode={rotateCode} onLeaveGroup={leaveGroup} onRenameGroup={renameGroup} onDeleteGroup={deleteGroup}
       onChangeAvatar={changeAvatar} onRenameMember={renameMember} onSaveContactPhone={saveContactPhone} profileEmail={session.user.email || ''} onTestLocalNotification={testLocalNotification} onSendPing={sendPing}
       onSharingChange={toggleSharing} onLocalAlertsChange={toggleLocalAlerts} onPushChange={togglePush}
-      onDraftPlaceChange={setDraftPlace} onPlaceNameChange={setPlaceName} onPlaceRadiusChange={setPlaceRadius}
+      onDraftPlaceChange={setDraftPlace} onStartPlace={startPlace} onPlaceNameChange={setPlaceName} onPlaceRadiusChange={setPlaceRadius}
       onSavePlace={savePlace} onRemovePlace={removePlace}
       onRouteChange={userId => setRouteUser(current => current === userId ? null : userId)}
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}
