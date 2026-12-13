@@ -6,6 +6,7 @@ export type TripSegment = {
   endTime: string;
   durationMin: number;
   distanceKm: number;
+  avgSpeedKmh: number;
   startLabel: string;
   endLabel: string;
   points: RoutePoint[];
@@ -44,7 +45,10 @@ function dayLabel(dateKey: string, lang: 'en' | 'id', now = new Date()) {
   if (dateKey === todayKey) return lang === 'id' ? 'Hari ini' : 'Today';
   if (dateKey === yesterdayKey) return lang === 'id' ? 'Kemarin' : 'Yesterday';
   const [yr, mo, dy] = dateKey.split('-').map(Number);
-  return new Date(yr, mo - 1, dy).toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', { month: 'short', day: 'numeric' });
+  const date = new Date(yr, mo - 1, dy);
+  const weekday = date.toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', { weekday: 'short' });
+  const md = date.toLocaleDateString(lang === 'id' ? 'id-ID' : 'en-US', { month: 'short', day: 'numeric' });
+  return `${weekday} · ${md}`;
 }
 
 export function formatClock(iso: string, lang: 'en' | 'id') {
@@ -91,12 +95,15 @@ export function groupRouteByDay(points: RoutePoint[], places: Place[], lang: 'en
         const start = bucket[0];
         const end = bucket[bucket.length - 1];
         const durationMin = Math.max(1, Math.round((Date.parse(end.recorded_at) - Date.parse(start.recorded_at)) / 60_000));
+        const distanceKm = meters / 1000;
+        const avgSpeedKmh = distanceKm >= 0.1 ? Math.min(180, Math.round(distanceKm / (durationMin / 60))) : 0;
         trips.push({
           id: `${dateKey}-${start.recorded_at}`,
           startTime: start.recorded_at,
           endTime: end.recorded_at,
           durationMin,
-          distanceKm: meters / 1000,
+          distanceKm,
+          avgSpeedKmh,
           startLabel: labelForPoint(start, places),
           endLabel: labelForPoint(end, places),
           points: bucket,

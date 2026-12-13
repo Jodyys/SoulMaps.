@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { SheetProps } from './types';
-import { Avatar, Card, EmptyState, palette, u } from './ui';
+import { Avatar, Card, EmptyState, formatWhen, palette, u } from './ui';
 import { AppIcon } from '../AppIcon';
 import { LeafletMap } from '../LeafletMap';
 import { useLanguage } from '../../lib/i18n';
@@ -24,6 +24,7 @@ export function RoutesPanel(props: SheetProps) {
 
   const activeDay = days.find(day => day.dateKey === selectedDay) || days[0] || null;
   const activeMember = props.members.find(member => member.user_id === props.routeUser) || props.members[0];
+  const activePoint = activeMember ? props.positions.find(p => p.user_id === activeMember.user_id) : undefined;
 
   useEffect(() => {
     if (!activeDay) return;
@@ -48,22 +49,35 @@ export function RoutesPanel(props: SheetProps) {
   };
 
   return <View style={{ gap: 14 }}>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+    {activeMember && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 2 }}>
+      <Avatar member={activeMember} uri={props.avatars[activeMember.user_id]} size={44} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 18, fontWeight: '900', letterSpacing: -0.4 }}>{activeMember.nickname}</Text>
+        <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, fontWeight: '600', marginTop: 1 }}>
+          {activePoint ? `${t('Last updated', 'Terakhir diperbarui')} ${formatWhen(activePoint.updated_at)}` : t('No recent update', 'Belum ada pembaruan')}
+        </Text>
+      </View>
+    </View>}
+
+    {props.members.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
       {props.members.map(member => {
         const active = member.user_id === activeMember?.user_id;
-        return <Pressable key={member.user_id} accessibilityRole="button" onPress={() => props.onRouteChange(member.user_id)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6, paddingLeft: 6, paddingRight: 14, borderRadius: 99, backgroundColor: active ? palette.deep : palette.white, borderWidth: 1, borderColor: active ? palette.deep : palette.line }, pressed && { opacity: 0.78 }]}>
-          <Avatar member={member} uri={props.avatars[member.user_id]} size={30} />
-          <Text style={{ color: active ? palette.white : palette.ink, fontSize: 13, fontWeight: '800' }}>{member.nickname}</Text>
+        return <Pressable key={member.user_id} accessibilityRole="button" onPress={() => props.onRouteChange(member.user_id)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 5, paddingLeft: 5, paddingRight: 13, borderRadius: 99, backgroundColor: active ? palette.deep : palette.white, borderWidth: 1, borderColor: active ? palette.deep : palette.line }, pressed && { opacity: 0.78 }]}>
+          <Avatar member={member} uri={props.avatars[member.user_id]} size={26} />
+          <Text style={{ color: active ? palette.white : palette.ink, fontSize: 12, fontWeight: '800' }}>{member.nickname}</Text>
         </Pressable>;
       })}
-    </ScrollView>
+    </ScrollView>}
 
     {days.length > 0 ? <>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {days.map(day => {
           const active = day.dateKey === activeDay?.dateKey;
-          return <Pressable key={day.dateKey} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => setSelectedDay(day.dateKey)} style={({ pressed }) => [u.card, { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 18, backgroundColor: active ? palette.white : palette.soft, borderColor: active ? palette.teal : palette.line }, pressed && { opacity: 0.78 }]}>
-            <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '900' }}>{day.label}</Text>
+          return <Pressable key={day.dateKey} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => setSelectedDay(day.dateKey)} style={({ pressed }) => [u.card, { minWidth: 118, paddingHorizontal: 18, paddingVertical: 13, borderRadius: 20, backgroundColor: active ? palette.white : palette.soft, borderColor: active ? palette.teal : palette.line, borderWidth: active ? 1.5 : 1 }, pressed && { opacity: 0.78 }]}>
+            <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '900', letterSpacing: -0.3 }}>{day.label}</Text>
+            <Text style={{ color: palette.muted, fontSize: 11, fontWeight: '700', marginTop: 2, fontVariant: ['tabular-nums'] }}>
+              {day.trips.length} {day.trips.length === 1 ? t('event', 'aktivitas') : t('events', 'aktivitas')} · {day.totalKm.toFixed(1)} km
+            </Text>
           </Pressable>;
         })}
       </ScrollView>
@@ -77,7 +91,7 @@ export function RoutesPanel(props: SheetProps) {
             : `${trip.durationMin} ${t('mins', 'mnt')}`;
 
           if (isStay) {
-            return <View key={trip.id} style={[u.card, { padding: 18, borderRadius: 22, gap: 14 }]}>
+            return <View key={trip.id} style={[u.card, { padding: 18, borderRadius: 24, gap: 15 }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 17, fontWeight: '900', letterSpacing: -0.3 }}>
@@ -91,19 +105,21 @@ export function RoutesPanel(props: SheetProps) {
                   <AppIcon name="location" size={26} color={palette.teal} />
                 </View>
               </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: palette.soft, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 }}>
-                  <AppIcon name="time-outline" size={14} color={palette.deep} />
+
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: palette.soft, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+                  <AppIcon name="time-outline" size={15} color={palette.deep} />
                   <Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>
-                    {isLatest ? t('Happening now', 'Sedang di sini') : duration}
+                    {isLatest ? t('Happening now', 'Sedang berlangsung') : duration}
                   </Text>
                 </View>
+                {isLatest && <Text style={{ color: palette.teal, fontSize: 12, fontWeight: '900' }}>{duration}</Text>}
               </View>
             </View>;
           }
 
-          return <View key={trip.id} style={[u.card, { padding: 0, borderRadius: 22, overflow: 'hidden' }]}>
-            {trip.points.length > 1 && <View pointerEvents="none" style={{ height: 170, backgroundColor: '#E8F2F0', overflow: 'hidden' }}>
+          return <View key={trip.id} style={[u.card, { padding: 0, borderRadius: 24, overflow: 'hidden' }]}>
+            {trip.points.length > 1 && <View pointerEvents="none" style={{ height: 184, backgroundColor: '#EDF4F2', overflow: 'hidden' }}>
               <LeafletMap
                 interactive={false}
                 initialRegion={regionForPoints(trip.points)}
@@ -125,17 +141,20 @@ export function RoutesPanel(props: SheetProps) {
                   </Text>
                 </View>
                 <View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: '#FFF0EC', alignItems: 'center', justifyContent: 'center' }}>
-                  <AppIcon name="car-outline" size={26} color={palette.coral} />
+                  <AppIcon name="car-sport-outline" size={26} color={palette.coral} />
                 </View>
               </View>
 
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: palette.soft, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 }}>
-                  <AppIcon name="time-outline" size={14} color={palette.deep} />
-                  <Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{duration}</Text>
+                  <AppIcon name="speedometer-outline" size={14} color={palette.deep} />
+                  <Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>
+                    {trip.avgSpeedKmh} km/h
+                  </Text>
                 </View>
-                <View style={{ backgroundColor: '#E3F7F0', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 }}>
-                  <Text style={{ color: '#127D69', fontSize: 12, fontWeight: '800' }}>{t('Trip recorded', 'Perjalanan tercatat')}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E3F7F0', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 }}>
+                  <AppIcon name="time-outline" size={14} color="#127D69" />
+                  <Text style={{ color: '#127D69', fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{duration}</Text>
                 </View>
               </View>
             </View>

@@ -23,7 +23,7 @@ export async function notifyAboutNewActivity(activity: { memberName: string; pla
   await Notifications.scheduleNotificationAsync({
     content: {
       title: `${activity.memberName} · SoulMaps`,
-      body: `${activity.kind === 'left' ? 'Left' : 'Arrived at'} ${activity.placeName}`,
+      body: activity.kind === 'left' ? `💨 Left ${activity.placeName}` : `📍 Arrived at ${activity.placeName}`,
       sound: 'default', priority: Notifications.AndroidNotificationPriority.HIGH,
     }, trigger: { channelId: CHANNEL_ID },
   });
@@ -81,7 +81,12 @@ export function useNotifications(userId: string | undefined, showError: (message
       await requestPermission();
       localStorage.setItem(LOCAL_ALERTS_KEY, '1');
       setLocalAlerts(true);
-    } catch (error) { showError(String(error)); }
+    } catch (error) {
+      const msg = String(error);
+      showError(msg.includes('FirebaseApp')
+        ? 'Background push membutuhkan konfigurasi Firebase (google-services.json) di app.json. Saat ini gunakan In-app alerts dulu.'
+        : msg);
+    }
   }
 
   async function unregisterPush() {
@@ -107,7 +112,12 @@ export function useNotifications(userId: string | undefined, showError: (message
       if (error) throw error;
       localStorage.setItem(PUSH_TOKEN_KEY, token);
       setPushEnabled(true);
-    } catch (error) { showError(String(error)); }
+    } catch (error) {
+      const msg = String(error);
+      showError(msg.includes('FirebaseApp')
+        ? 'Background push membutuhkan konfigurasi Firebase (google-services.json) di app.json. Saat ini gunakan In-app alerts dulu.'
+        : msg);
+    }
     finally { setPushBusy(false); }
   }
 
