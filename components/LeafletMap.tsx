@@ -57,7 +57,7 @@ const HTML = `<!DOCTYPE html>
   <style>
     html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #F5F7F7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .leaflet-control-attribution { font-size: 9px !important; opacity: 0.65; }
-    .pin-wrap { position: relative; width: 64px; height: 68px; }
+    .pin-wrap { position: relative; width: 64px; height: 70px; }
     .pin-circle {
       width: 54px; height: 54px; border-radius: 27px; border: 3.5px solid #FFFFFF;
       overflow: hidden; display: flex; align-items: center; justify-content: center;
@@ -80,16 +80,21 @@ const HTML = `<!DOCTYPE html>
     }
     .pin-dot { width: 7px; height: 7px; border-radius: 4px; background: #0F9D9C; flex-shrink: 0; }
     .pin-battery {
-      position: absolute; left: 37px; top: 37px; z-index: 4;
-      display: inline-flex; align-items: center; gap: 4px; height: 20px;
-      padding: 0 6px; border-radius: 10px; background: #FFFFFF;
-      color: #13383C; border: 1px solid rgba(14,75,78,0.12);
-      box-shadow: 0 3px 8px rgba(14,58,60,0.14);
-      white-space: nowrap; font-size: 10px; font-weight: 800;
+      position: absolute; left: -3px; top: 43px; z-index: 4;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 21px; min-width: 45px; padding: 0 7px;
+      border-radius: 11px; background: #FFFFFF; color: #173331;
+      border: 1px solid rgba(14,75,78,0.12);
+      box-shadow: 0 3px 8px rgba(14,58,60,0.2);
+      white-space: nowrap; font-size: 10px; font-weight: 800; line-height: 1;
     }
-    .pin-battery.low { color: #C44A3F; background: #FFF1EE; }
-    .pin-battery-icon { width: 10px; height: 7px; border: 1.5px solid currentColor; border-radius: 2px; position: relative; }
-    .pin-battery-icon:after { content: ''; position: absolute; right: -3px; top: 1px; width: 1.5px; height: 3px; background: currentColor; border-radius: 1px; }
+    .pin-battery.low { color: #C44A3F; }
+    .pin-battery-icon { width: 11px; height: 8px; border: 1.5px solid #0B9D84; border-radius: 2px; position: relative; flex-shrink: 0; }
+    .pin-battery.low .pin-battery-icon { border-color: #D65D50; }
+    .pin-battery-icon:before { content: ''; position: absolute; left: 1px; top: 1px; bottom: 1px; width: var(--battery-fill); max-width: calc(100% - 2px); background: #0B9D84; border-radius: 1px; }
+    .pin-battery.low .pin-battery-icon:before { background: #D65D50; }
+    .pin-battery-icon:after { content: ''; position: absolute; right: -3px; top: 1px; width: 1.5px; height: 3px; background: #0B9D84; border-radius: 1px; }
+    .pin-battery.low .pin-battery-icon:after { background: #D65D50; }
     .draft-pin {
       width: 20px; height: 20px; border-radius: 10px; background: #E88E73;
       border: 3px solid #FFFFFF; box-shadow: 0 4px 10px rgba(14,58,60,0.28);
@@ -223,11 +228,12 @@ const HTML = `<!DOCTYPE html>
         ? '<img src="' + esc(m.photo) + '" />'
         : '<span class="pin-initial">' + esc((m.nickname || '?').slice(0, 1).toUpperCase()) + '</span>';
       var pill = m.label ? '<div class="pin-pill"><span class="pin-dot"></span><span>' + esc(m.label) + '</span></div>' : '';
-      var battery = typeof m.batteryPct === 'number'
-        ? '<div class="pin-battery' + (m.batteryPct <= 20 && !m.batteryCharging ? ' low' : '') + '"><span class="pin-battery-icon"></span><span>' + esc(Math.round(m.batteryPct)) + '%</span></div>'
+      var batteryPct = typeof m.batteryPct === 'number' && isFinite(m.batteryPct) ? Math.max(0, Math.min(100, Math.round(m.batteryPct))) : null;
+      var battery = batteryPct !== null
+        ? '<div class="pin-battery' + (batteryPct <= 20 && !m.batteryCharging ? ' low' : '') + '" style="--battery-fill:' + batteryPct + '%"><span class="pin-battery-icon"></span><span>' + batteryPct + '%</span></div>'
         : '';
       var html = '<div class="pin-wrap">' + pill + battery + '<div class="pin-tip"></div><div class="pin-circle" style="background:' + esc(m.accent) + '">' + avatar + '</div></div>';
-      return L.divIcon({ className: '', html: html, iconSize: [64, 68], iconAnchor: [27, 60] });
+      return L.divIcon({ className: '', html: html, iconSize: [64, 70], iconAnchor: [27, 60] });
     }
 
     window.flyToRegion = function(lat, lng, zoom) {
