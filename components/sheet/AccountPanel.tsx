@@ -100,7 +100,7 @@ export function AccountPanel(props: SheetProps) {
         </View>
         <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 65 }} />
         <View style={{ paddingHorizontal: 15, paddingVertical: 13 }}>
-          <SettingRow icon="phone-portrait-outline" title={t('Background push', 'Notifikasi saat tertutup')} detail={props.pushAvailable ? t('Alerts while app is closed', 'Kabar lewat push saat tertutup') : t('Requires APK build (not Expo Go)', 'Perlu APK build (bukan Expo Go)')} value={props.pushEnabled} disabled={props.busy || !props.pushAvailable} onChange={props.onPushChange} />
+          <SettingRow icon="send-outline" title={t('Background push', 'Notifikasi saat tertutup')} detail={props.pushAvailable ? t('Alerts while app is closed', 'Kabar lewat push saat tertutup') : t('Requires APK build (not Expo Go)', 'Perlu APK build (bukan Expo Go)')} value={props.pushEnabled} disabled={props.busy || !props.pushAvailable} onChange={props.onPushChange} />
         </View>
         <View style={{ height: 1, backgroundColor: palette.line }} />
         <Pressable accessibilityRole="button" onPress={props.onTestLocalNotification} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 13, backgroundColor: pressed ? palette.soft : palette.white }]}>

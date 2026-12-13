@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import type { SheetProps } from './types';
 import { Avatar, Card, IconTile, SectionTitle, formatWhen, palette, u } from './ui';
 import { AppIcon } from '../AppIcon';
@@ -44,36 +44,27 @@ export function PeoplePanel(props: SheetProps) {
     Linking.openURL(whatsAppUrl(phone)).catch(() => showDialog({ title: 'WhatsApp tidak terbuka', message: 'Periksa aplikasi WhatsApp atau browser di ponselmu.', tone: 'warning' }));
   };
 
-  return <View style={{ gap: 20 }}>
-    <View style={{ marginBottom: -3 }}><SectionTitle title={props.group.name} aside={`${props.members.length} ${t('members', 'anggota')}`} /></View>
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: -10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: current > 0 ? palette.teal : '#9EB3AF' }} />
-        <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
-          {current}/{props.members.length} {t('Live', 'Aktif')}
-        </Text>
+  return <View style={{ gap: 18 }}>
+    <View style={{ backgroundColor: palette.white, borderRadius: 20, borderWidth: 1, borderColor: palette.line, padding: 17, gap: 15 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: props.members.length > 1 ? 9 : 0 }}>
+          {memberRows.slice(0, 3).map((member, index) => <View key={member.user_id} style={{ marginLeft: index ? -9 : 0, borderRadius: 24, borderWidth: 2, borderColor: palette.white }}><Avatar member={member} uri={props.avatars[member.user_id]} size={43} /></View>)}
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 19, fontWeight: '800', letterSpacing: -0.5 }}>{props.group.name}</Text>
+          <Text style={{ color: palette.muted, fontSize: 12, marginTop: 3 }}>{props.members.length} {t('members', 'anggota')} · {current} {t('live now', 'aktif sekarang')}</Text>
+        </View>
       </View>
-
       <Pressable
         accessibilityRole="switch"
         accessibilityState={{ checked: props.sharing }}
         disabled={props.busy}
         onPress={() => props.onSharingChange(!props.sharing)}
-        style={({ pressed }) => [{
-          flexDirection: 'row', alignItems: 'center', gap: 6,
-          paddingHorizontal: 11, paddingVertical: 7, borderRadius: 10,
-          backgroundColor: props.sharing ? palette.mint : palette.white,
-          borderWidth: 1,
-          borderColor: props.sharing ? palette.mint : palette.lineStrong,
-          opacity: props.busy ? 0.5 : pressed ? 0.8 : 1,
-        }]}
+        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 43, paddingHorizontal: 12, borderRadius: 12, backgroundColor: props.sharing ? palette.mint : palette.soft, opacity: props.busy ? 0.5 : pressed ? 0.8 : 1 }]}
       >
-        <AppIcon name={props.sharing ? 'navigate' : 'navigate-outline'} size={13} color={props.sharing ? palette.deep : palette.muted} />
-        <Text style={{ color: palette.ink, fontSize: 12, fontWeight: '600' }}>
-          {props.sharing
-            ? (props.backgroundSharing ? t('Sharing Live', 'Berbagi Aktif') : t('Sharing On', 'Berbagi Nyala'))
-            : t('Location Paused', 'Lokasi Dijeda')}
-        </Text>
+        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: props.sharing ? palette.teal : palette.muted }} />
+        <Text style={{ flex: 1, color: palette.ink, fontSize: 12.5, fontWeight: '700' }}>{props.sharing ? (props.backgroundSharing ? t('Location sharing is active', 'Lokasimu dibagikan otomatis') : t('Sharing while open', 'Berbagi saat aplikasi terbuka')) : t('Location sharing paused', 'Berbagi lokasi dijeda')}</Text>
+        <AppIcon name="chevron-forward" size={15} color={palette.muted} />
       </Pressable>
     </View>
 
@@ -88,11 +79,11 @@ export function PeoplePanel(props: SheetProps) {
     })}
 
     <View>
-      <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600', marginBottom: 9 }}>{t('People in this circle', 'Anggota lingkaran')}</Text>
-      <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line }}>
-      {memberRows.map((member, index) => {
+      <SectionTitle title={t('People', 'Anggota')} aside={`${props.members.length} ${t('people', 'orang')}`} />
+      <View style={{ gap: 9 }}>
+      {memberRows.map(member => {
         const isMe = member.user_id === props.userId;
-        const expanded = !isMe && (selectedPartner === null ? member.user_id === partner?.user_id : selectedPartner === member.user_id);
+        const expanded = !isMe && selectedPartner === member.user_id;
         const point = props.positions.find(position => position.user_id === member.user_id);
         const fresh = Boolean(point && Date.now() - Date.parse(point.updated_at) < 5 * 60_000);
         const speed = point?.speed_kmh ?? props.journeys[member.user_id]?.speedKmh ?? 0;
@@ -117,11 +108,11 @@ export function PeoplePanel(props: SheetProps) {
             ? `${t('At', 'Di')} ${atPlace.name}${stay ? ` · ${stay}` : ''}`
             : stay || (point ? `${t('Updated', 'Terakhir')} ${formatWhen(point.updated_at)}` : t('Location paused', 'Lokasi dijeda'));
 
-        return <View key={member.user_id} style={{ borderTopWidth: index ? 1 : 0, borderColor: palette.line, backgroundColor: palette.white }}>
+        return <View key={member.user_id} style={{ borderWidth: 1, borderColor: expanded ? '#B7D8D2' : palette.line, borderRadius: 17, backgroundColor: palette.white, overflow: 'hidden' }}>
           <Pressable
             accessibilityRole="button"
-            onPress={() => isMe ? props.onRouteChange(member.user_id) : setSelectedPartner(cur => (cur === member.user_id || (cur === null && partner?.user_id === member.user_id)) ? '' : member.user_id)}
-            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 2, paddingVertical: 15 }, pressed && { backgroundColor: palette.soft }]}
+            onPress={() => isMe ? props.onRouteChange(member.user_id) : setSelectedPartner(cur => cur === member.user_id ? null : member.user_id)}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 13, paddingVertical: 12 }, pressed && { backgroundColor: palette.soft }]}
           >
             <View>
               <Avatar member={member} uri={props.avatars[member.user_id]} size={isMe ? 42 : 54} ring={fresh ? palette.teal : undefined} />
@@ -155,7 +146,7 @@ export function PeoplePanel(props: SheetProps) {
             </View>
           </Pressable>
 
-          {expanded && <View style={{ paddingHorizontal: 2, paddingBottom: 16, gap: 12 }}>
+          {expanded && <View style={{ paddingHorizontal: 13, paddingBottom: 13, gap: 12, borderTopWidth: 1, borderTopColor: palette.line, paddingTop: 12 }}>
             {awayText && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: palette.mint, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 99 }}>
               <AppIcon name="compass-outline" size={13} color={palette.deep} />
               <Text style={{ color: palette.deep, fontSize: 11.5, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{awayText}</Text>
@@ -182,20 +173,16 @@ export function PeoplePanel(props: SheetProps) {
     </View>
 
     {partner && <View>
-      <SectionTitle title={t('Send a little note', 'Kirim kabar')} />
+      <SectionTitle title={t('Send a note', 'Kirim kabar')} aside={t('To the circle', 'Ke seluruh grup')} />
       <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: palette.line }}>
-          <Avatar member={partner} uri={props.avatars[partner.user_id]} size={38} />
-          <View style={{ flex: 1 }}><Text style={{ color: palette.muted, fontSize: 11 }}>{t('Quick notes go to the whole circle', 'Kabar cepat masuk ke seluruh grup')}</Text><Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700' }}>{partner.nickname}</Text></View>
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-          {quickPings.map(item => <Pressable key={item.label} accessibilityRole="button" disabled={props.busy} onPress={() => props.onSendPing(item.message)} style={({ pressed }) => [{ width: '48%', minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: palette.white, borderRadius: 10, borderWidth: 1, borderColor: palette.lineStrong, opacity: pressed || props.busy ? 0.65 : 1 }]}><AppIcon name={item.icon} size={17} color={item.color} /><Text style={{ color: palette.ink, fontSize: 12, fontWeight: '700' }}>{item.label}</Text></Pressable>)}
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+          {quickPings.map(item => <Pressable key={item.label} accessibilityRole="button" disabled={props.busy} onPress={() => props.onSendPing(item.message)} style={({ pressed }) => [{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 12, backgroundColor: palette.soft, borderRadius: 11, opacity: pressed || props.busy ? 0.65 : 1 }]}><AppIcon name={item.icon} size={16} color={item.color} /><Text style={{ color: palette.ink, fontSize: 12, fontWeight: '700' }}>{item.label}</Text></Pressable>)}
+        </ScrollView>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 13 }}>
           <TextInput style={{ flex: 1, minHeight: 46, borderRadius: 13, borderWidth: 1, borderColor: palette.lineStrong, backgroundColor: palette.white, paddingHorizontal: 13, color: palette.ink, fontSize: 13 }} placeholder={t('Write a short message', 'Tulis pesan singkat')} placeholderTextColor={palette.muted} maxLength={100} value={customPing} onChangeText={setCustomPing} returnKeyType="send" onSubmitEditing={() => { if (customPing.trim()) { props.onSendPing(customPing.trim()); setCustomPing(''); } }} />
           <Pressable accessibilityRole="button" accessibilityLabel={t('Send note', 'Kirim kabar')} disabled={props.busy || !customPing.trim()} onPress={() => { props.onSendPing(customPing.trim()); setCustomPing(''); }} style={({ pressed }) => [{ width: 46, height: 46, borderRadius: 13, backgroundColor: palette.deep, alignItems: 'center', justifyContent: 'center', opacity: props.busy || !customPing.trim() ? 0.4 : pressed ? 0.78 : 1 }]}><AppIcon name="send" size={17} color={palette.white} /></Pressable>
         </View>
-        <Pressable accessibilityRole="button" onPress={openWhatsApp} style={({ pressed }) => [{ minHeight: 46, borderRadius: 13, marginTop: 10, backgroundColor: palette.mint, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, opacity: pressed ? 0.75 : 1 }]}><AppIcon name="logo-whatsapp" size={19} color={palette.deep} /><Text style={{ color: palette.deep, fontSize: 13, fontWeight: '800' }}>{t('Open WhatsApp chat', `Chat ${partner.nickname} di WhatsApp`)}</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={openWhatsApp} style={({ pressed }) => [{ alignSelf: 'flex-start', minHeight: 36, marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 7, opacity: pressed ? 0.65 : 1 }]}><AppIcon name="logo-whatsapp" size={17} color={palette.teal} /><Text style={{ color: palette.teal, fontSize: 12, fontWeight: '800' }}>{t('Chat on WhatsApp', `Chat ${partner.nickname} di WhatsApp`)}</Text><AppIcon name="chevron-forward" size={13} color={palette.teal} /></Pressable>
       </Card>
     </View>}
 

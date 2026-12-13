@@ -13,6 +13,8 @@ export type LeafletMarkerItem = {
   nickname: string;
   photo?: string;
   label: string | null;
+  batteryPct?: number | null;
+  batteryCharging?: boolean;
   accent: string;
 };
 
@@ -77,6 +79,17 @@ const HTML = `<!DOCTYPE html>
       color: #13383C; font-size: 11px; font-weight: 800;
     }
     .pin-dot { width: 7px; height: 7px; border-radius: 4px; background: #0F9D9C; flex-shrink: 0; }
+    .pin-battery {
+      position: absolute; left: 37px; top: 37px; z-index: 4;
+      display: inline-flex; align-items: center; gap: 4px; height: 20px;
+      padding: 0 6px; border-radius: 10px; background: #FFFFFF;
+      color: #13383C; border: 1px solid rgba(14,75,78,0.12);
+      box-shadow: 0 3px 8px rgba(14,58,60,0.14);
+      white-space: nowrap; font-size: 10px; font-weight: 800;
+    }
+    .pin-battery.low { color: #C44A3F; background: #FFF1EE; }
+    .pin-battery-icon { width: 10px; height: 7px; border: 1.5px solid currentColor; border-radius: 2px; position: relative; }
+    .pin-battery-icon:after { content: ''; position: absolute; right: -3px; top: 1px; width: 1.5px; height: 3px; background: currentColor; border-radius: 1px; }
     .draft-pin {
       width: 20px; height: 20px; border-radius: 10px; background: #E88E73;
       border: 3px solid #FFFFFF; box-shadow: 0 4px 10px rgba(14,58,60,0.28);
@@ -184,7 +197,7 @@ const HTML = `<!DOCTYPE html>
       var seen = {};
       (payload.markers || []).forEach(function(m) {
         seen[m.id] = true;
-        var sig = [m.nickname || '', m.photo || '', m.label || '', m.accent || ''].join('|');
+        var sig = [m.nickname || '', m.photo || '', m.label || '', m.batteryPct ?? '', m.batteryCharging || false, m.accent || ''].join('|');
         var existing = markersById[m.id];
         if (existing) {
           existing.marker.setLatLng([m.latitude, m.longitude]);
@@ -210,7 +223,10 @@ const HTML = `<!DOCTYPE html>
         ? '<img src="' + esc(m.photo) + '" />'
         : '<span class="pin-initial">' + esc((m.nickname || '?').slice(0, 1).toUpperCase()) + '</span>';
       var pill = m.label ? '<div class="pin-pill"><span class="pin-dot"></span><span>' + esc(m.label) + '</span></div>' : '';
-      var html = '<div class="pin-wrap">' + pill + '<div class="pin-tip"></div><div class="pin-circle" style="background:' + esc(m.accent) + '">' + avatar + '</div></div>';
+      var battery = typeof m.batteryPct === 'number'
+        ? '<div class="pin-battery' + (m.batteryPct <= 20 && !m.batteryCharging ? ' low' : '') + '"><span class="pin-battery-icon"></span><span>' + esc(Math.round(m.batteryPct)) + '%</span></div>'
+        : '';
+      var html = '<div class="pin-wrap">' + pill + battery + '<div class="pin-tip"></div><div class="pin-circle" style="background:' + esc(m.accent) + '">' + avatar + '</div></div>';
       return L.divIcon({ className: '', html: html, iconSize: [64, 68], iconAnchor: [27, 60] });
     }
 

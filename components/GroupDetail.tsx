@@ -34,7 +34,7 @@ const TAB_BAR_HEIGHT = 74;
 
 const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName; label: string }[] = [
   { key: 'people', icon: 'people-outline', activeIcon: 'people', label: 'Circle' },
-  { key: 'routes', icon: 'navigate-outline', activeIcon: 'navigate', label: 'Routes' },
+  { key: 'routes', icon: 'navigate-outline', activeIcon: 'navigate-outline', label: 'Routes' },
   { key: 'places', icon: 'location-outline', activeIcon: 'location', label: 'Places' },
   { key: 'account', icon: 'settings-outline', activeIcon: 'settings', label: 'Settings' },
 ];
@@ -91,7 +91,7 @@ export function GroupDetail(props: Props) {
   useEffect(() => () => { if (reactionTimer.current) clearTimeout(reactionTimer.current); }, []);
   useEffect(() => { setGroupMenu(false); setGroupFormMode(null); }, [props.group.id]);
 
-  const collapsedHeight = Math.min(height * 0.37, 318);
+  const collapsedHeight = Math.min(height * 0.52, 390);
   const expandedHeight = Math.min(height * 0.87, 760);
   const maxTranslate = Math.max(0, expandedHeight - collapsedHeight);
 
@@ -159,6 +159,8 @@ export function GroupDetail(props: Props) {
       nickname: member?.nickname || '?',
       photo: props.avatars[point.user_id],
       label,
+      batteryPct: fresh && typeof point.battery_pct === 'number' ? point.battery_pct : null,
+      batteryCharging: Boolean(point.battery_charging),
       accent: index % 2 ? colors.coral : colors.teal,
     };
   }), [props.positions, props.members, props.avatars, props.stays, props.journeys, t]);
@@ -261,11 +263,11 @@ export function GroupDetail(props: Props) {
       <View style={{ flex: 1 }}><Text style={{ color: colors.ink, fontSize: 13, fontWeight: '800' }}>{props.members.find(member => member.user_id === reaction.senderId)?.nickname || 'Anggota'}</Text><Text numberOfLines={1} style={{ color: colors.muted, fontSize: 12 }}>{reaction.message}</Text></View>
     </Animated.View>}
 
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 14, paddingTop: 5, paddingBottom: 7, elevation: 10 }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 7, elevation: 10 }}>
       {tabs.map(item => {
         const active = tab === item.key;
         return <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 }, pressed && { opacity: 0.7 }]}>
-          <View style={{ width: 48, height: 31, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 47, height: 32, borderRadius: 11, backgroundColor: active ? '#E8F4F1' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
             <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.teal : '#7C9390'} size={20} />
           </View>
           <Text style={{ color: active ? colors.deep : '#7C9390', fontSize: 11, fontWeight: active ? '700' : '500', letterSpacing: -0.1 }}>{item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Settings', 'Pengaturan')}</Text>
