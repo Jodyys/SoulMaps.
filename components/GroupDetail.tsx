@@ -141,11 +141,9 @@ export function GroupDetail(props: Props) {
     },
   }), [maxTranslate, expanded]);
 
-  const openTab = (next: SheetTab) => { setTab(next); moveSheet(next === 'routes' || next === 'account'); };
+  const openTab = (next: SheetTab) => { setTab(next); moveSheet(false); };
   const openGroupForm = (mode: 'create' | 'join') => { setGroupMenu(false); setGroupFormMode(mode); };
   const ownPosition = props.positions.find(point => point.user_id === props.userId);
-  const mapTab = tab === 'people' || tab === 'places';
-  const fullPage = !mapTab;
 
   const markers = useMemo(() => props.positions.map((point, index) => {
     const member = props.members.find(person => person.user_id === point.user_id);
@@ -168,18 +166,19 @@ export function GroupDetail(props: Props) {
   }), [props.positions, props.members, props.avatars, props.stays, props.journeys, t]);
 
   return <View style={[styles.flex, { backgroundColor: '#FAFAF7' }]}>
-    {mapTab && <LeafletMap
+    <LeafletMap
       ref={props.mapRef}
       satellite={satellite}
       style={StyleSheet.absoluteFill}
       initialRegion={{ latitude: ownPosition?.latitude || props.positions[0]?.latitude || -6.2, longitude: ownPosition?.longitude || props.positions[0]?.longitude || 106.8, latitudeDelta: 0.08, longitudeDelta: 0.08 }}
       markers={markers}
       circles={tab === 'places' ? props.places : []}
-      showPlaceLabels={tab === 'places'}
+      showPlaceLabels={false}
       draftPlace={null}
-    />}
+      route={tab === 'routes' ? props.route : []}
+    />
 
-    {tab !== 'account' && <><View style={{ position: 'absolute', top: 14, left: 16 }}>
+    <><View style={{ position: 'absolute', top: 14, left: 16 }}>
       <FloatingButton icon="settings-outline" label="Settings" onPress={() => openTab('account')} />
     </View>
     <Pressable
@@ -207,9 +206,9 @@ export function GroupDetail(props: Props) {
     </Pressable>
     <View style={{ position: 'absolute', top: 14, right: 16 }}>
       <FloatingButton icon="person-add-outline" label="Invite member" onPress={() => showDialog({ title: t('Invite to circle', 'Undang ke grup'), message: t(`Share code ${props.group.invite_code} with someone you trust.`, `Bagikan kode ${props.group.invite_code} ke orang yang kamu percaya.`), tone: 'info' })} />
-    </View></>}
+    </View></>
 
-    {mapTab && !expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
+    {!expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
       <FloatingButton
         icon="warning"
         label={t('SOS Emergency Alert', 'Peringatan Darurat SOS')}
@@ -252,12 +251,10 @@ export function GroupDetail(props: Props) {
       </View>
     </Animated.View>}
 
-    {fullPage ? <View style={{ position: 'absolute', top: tab === 'account' ? 0 : 76, bottom: TAB_BAR_HEIGHT, left: 0, right: 0, backgroundColor: '#FAFAF7' }}>
-      <PremiumSheet {...props} tab={tab} bottomPadding={28} onManageGroups={openGroupForm} onSendPing={message => { props.onSendPing(message); if (!message.startsWith('SOS:')) showReaction(message); }} onRouteChange={props.onRouteChange} />
-    </View> : <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: '#FAFAF7', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderTopWidth: 1, borderColor: colors.line, elevation: 8, overflow: 'hidden' }}>
+    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: '#FAFAF7', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderTopWidth: 1, borderColor: colors.line, elevation: 8, overflow: 'hidden' }}>
       <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FAFAF7' }}><View style={{ width: 38, height: 4, borderRadius: 4, backgroundColor: '#C4D3D0' }} /></View>
       <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={expanded ? 28 : maxTranslate + 24} onManageGroups={openGroupForm} onSendPing={message => { props.onSendPing(message); if (!message.startsWith('SOS:')) showReaction(message); }} onRouteChange={userId => { props.onRouteChange(userId); openTab('routes'); }} /></View>
-    </Animated.View>}
+    </Animated.View>
 
     {reaction && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: '25%', alignSelf: 'center', alignItems: 'center', opacity: reactionOpacity, transform: [{ scale: reactionScale }] }}>
       <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', elevation: 12, shadowColor: '#062D30', shadowOpacity: 0.2, shadowRadius: 18 }}><AppIcon name={reaction.icon} size={55} color={reaction.color} /></View>
