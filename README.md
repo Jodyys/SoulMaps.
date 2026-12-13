@@ -1,26 +1,20 @@
-# Kabarin
+# SoulMaps
 
-Kabarin sekarang punya **web app sebagai tampilan utama** di folder `web/`. Aplikasi Expo lama tetap tersedia sebagai prototipe fitur Android yang memerlukan akses lokasi latar belakang.
+SoulMaps punya aplikasi Android untuk berbagi lokasi dengan anggota lingkaran. Folder `web/` berisi **dashboard showcase untuk portofolio**. Web memakai data fiktif dan tidak membuka akun, lokasi pribadi, atau Supabase.
 
-## Buka web
+## Buka dashboard showcase
 
 1. Jalankan `npm install` di folder `web/` jika dependensinya belum terpasang.
-2. Dari folder project, jalankan `npm start` lalu buka `http://127.0.0.1:5173/` di browser. Jika port itu terpakai, Vite akan menampilkan alamat pengganti di terminal.
-3. Web membuka halaman awal sesuai mockup. Pilih **Mulai sekarang** untuk daftar, **Masuk** untuk login, atau **Lihat dashboard demo** untuk mencoba peta tanpa akun. Isi `.env` di folder utama dengan project URL dan publishable key agar web serta Expo memakai project Supabase yang sama. Tombol **Hubungkan Supabase** di web dapat dipakai untuk mengganti konfigurasi lokal pada browser tersebut.
+2. Dari folder project, jalankan `npm start`, lalu buka alamat yang muncul di terminal (biasanya `http://127.0.0.1:5173/`).
+3. Gunakan menu Lingkaran, Rute, Tempat, dan Aktivitas untuk mencoba dashboard. Semua data pada halaman ini adalah contoh.
 
-Web memakai lokasi browser hanya selama tab terbuka. Saat dibungkus menjadi APK nanti, pelacakan latar belakang membutuhkan plugin atau service native tambahan; membungkus halaman saja belum memberi kemampuan itu. `npm run build:web` menghasilkan `web/dist/` untuk dibungkus atau di-host.
+`npm run build:web` menghasilkan situs statis di `web/dist/` untuk di-host. Peta memakai tile OpenStreetMap sehingga perlu koneksi internet untuk menampilkan jalan.
 
-Tab web **Circles**, **Driving**, **Safety**, dan **Fitur** tersedia di dashboard. Untuk riwayat lokasi 30 hari dan SOS/kabar aman antaranggota, jalankan `supabase/plus.sql` di SQL Editor setelah migrasi sebelumnya. Driving menghitung perkiraan perjalanan dari titik lokasi yang sempat tercatat; karena web hanya merekam saat tab terbuka, laporan bisa tidak lengkap. SOS tampil bagi anggota grup yang sedang membuka Kabarin dan dapat memberi notifikasi browser jika diizinkan; fitur ini bukan panggilan layanan darurat atau SMS. Kabarin tidak menyediakan deteksi kecelakaan, derek, dispatch darurat, atau perlindungan finansial.
+## Aplikasi Android
 
-Di web, tombol **Aktifkan notifikasi** meminta izin browser. Saat tab masih terbuka, aktivitas tiba/pergi baru dari anggota lain menampilkan nama anggota dan tempat pada notifikasi browser; aktivitas lama dan aktivitas sendiri tidak memicu notifikasi. Pada prototipe Android, notifikasi lokal saat aplikasi terbuka juga menampilkan detail tersebut jika diaktifkan. Push saat aplikasi tertutup menampilkan nama anggota dan tempat melalui layanan Expo; nama dan tempat tersebut dikirim ke Expo saat notifikasi dikirim.
+Aplikasi Expo untuk berbagi lokasi dengan anggota grup yang ikut secara sukarela dapat dijalankan dengan `npm run mobile:start` setelah mengisi `.env` dan memakai Node 22.13 atau lebih baru.
 
-Di **Pengaturan akun**, pilih **Ganti foto** untuk mengunggah JPG, PNG, atau WebP maksimal 2 MB. Foto tampil di daftar anggota dan penanda peta. Jalankan `supabase/avatars.sql` di SQL Editor setelah `schema.sql` untuk membuat penyimpanan foto privat dan aturan akses anggota grup. Di mode demo, foto hanya tampil sampai halaman dimuat ulang.
-
-## Prototipe Android lama
-
-Versi Expo untuk berbagi lokasi dengan anggota grup yang ikut secara sukarela tetap dapat dijalankan dengan `npm run mobile:start` setelah mengisi `.env` dan memakai Node 22.13 atau lebih baru.
-
-## Lihat prototipe Android tanpa akun
+## Lihat aplikasi Android tanpa akun
 
 Jalankan `npm run mobile:preview`, lalu buka QR di Expo Go. Jika `.env` Supabase belum diisi, prototipe Android menampilkan data contoh.
 
