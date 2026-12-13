@@ -3,7 +3,7 @@
     "name": "SoulMaps",
     "icon": "./assets/soulmaps-icon.png",
     "splash": {
-      "image": "./assets/soulmaps-icon.png",
+      "image": "./assets/soulmaps-splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#0B4B4C"
     },
@@ -46,8 +46,8 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#0B4B4C",
-          "image": "./assets/soulmaps-icon.png",
-          "imageWidth": 148
+          "image": "./assets/soulmaps-splash.png",
+          "imageWidth": 164
         }
       ]
     ]

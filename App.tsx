@@ -390,12 +390,10 @@ export default function App() {
 
   if (loading) return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#0B4B4C', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <View style={{ width: 92, height: 92, borderRadius: 26, backgroundColor: '#0E5A5C', alignItems: 'center', justifyContent: 'center', shadowColor: '#041E1F', shadowOpacity: 0.35, shadowRadius: 20, elevation: 10, overflow: 'hidden' }}>
-        <Image source={require('./assets/soulmaps-mark.png')} fadeDuration={0} style={{ width: 92, height: 92 }} />
-      </View>
-      <Text style={{ color: '#FFFFFF', fontSize: 30, fontWeight: '900', letterSpacing: -0.9, marginTop: 20 }}>SoulMaps</Text>
-      <Text style={{ color: '#C5E7E2', fontSize: 14, fontWeight: '600', marginTop: 6 }}>Stay close, anywhere.</Text>
-      <ActivityIndicator color="#FFFFFF" size="small" style={{ marginTop: 32 }} />
+      <Image source={require('./assets/soulmaps-splash.png')} fadeDuration={0} style={{ width: 120, height: 120, borderRadius: 60 }} />
+      <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', letterSpacing: -0.8, marginTop: 18 }}>SoulMaps</Text>
+      <Text style={{ color: '#B7DFD9', fontSize: 13, fontWeight: '600', marginTop: 4 }}>Stay close, anywhere.</Text>
+      <ActivityIndicator color="#B7DFD9" size="small" style={{ marginTop: 28 }} />
     </SafeAreaView>
   );
   if (!session) return <AuthScreen
