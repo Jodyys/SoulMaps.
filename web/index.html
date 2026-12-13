@@ -13,7 +13,7 @@
   <body>
     <div class="site-shell">
       <header class="topbar">
-        <a class="brand" href="#top" aria-label="SoulMaps, kembali ke atas"><span class="brand-mark">s<span>.</span></span><span>SoulMaps</span></a>
+        <a class="brand" href="#top" aria-label="SoulMaps, kembali ke atas"><img class="brand-mark" data-brand-mark alt="" /><span>SoulMaps</span></a>
         <nav class="top-nav" aria-label="Navigasi halaman"><a href="#dashboard">Dashboard</a><a href="#about">Tentang produk</a></nav>
         <span class="demo-tag"><span class="demo-dot"></span> Portfolio demo</span>
       </header>
@@ -21,20 +21,20 @@
       <main id="top">
         <section class="intro" id="about">
           <div><p class="eyebrow">A CLOSER WAY TO STAY CONNECTED</p><h1>Selalu tahu kabar<br /><em>orang terdekat.</em></h1><p class="intro-copy">SoulMaps merangkum lokasi, perjalanan, dan tempat penting dalam satu ruang yang sederhana untuk orang yang saling percaya.</p></div>
-          <div class="intro-side"><span class="intro-index">01 / PRODUCT PREVIEW</span><p>Jelajahi dashboard di bawah. Semua nama dan lokasi di halaman ini adalah data contoh.</p><a href="#dashboard" class="intro-link">Lihat dashboard <span aria-hidden="true">↗</span></a></div>
+          <div class="intro-side"><div class="intro-art"><img data-brand-mark alt="Maskot SoulMaps, kucing dan beruang memegang pin hati" /></div><span class="intro-index">01 / PRODUCT PREVIEW</span><p>Jelajahi dashboard di bawah. Semua nama dan lokasi di halaman ini adalah data contoh.</p><a href="#dashboard" class="intro-link">Lihat dashboard <span aria-hidden="true">↗</span></a></div>
         </section>
 
         <section class="dashboard-section" id="dashboard" aria-label="Demo dashboard SoulMaps">
           <div class="section-heading"><div><p class="eyebrow">LIVE PRODUCT PREVIEW</p><h2>Lingkaranmu, dalam satu pandangan.</h2></div><span class="preview-note">Data demo · Tidak memakai lokasi asli</span></div>
           <div class="dashboard">
             <aside class="app-sidebar" aria-label="Menu dashboard">
-              <div class="app-brand"><span class="app-brand-mark">s.</span><div><strong>SoulMaps</strong><small>Circle dashboard</small></div></div>
+              <div class="app-brand"><img class="app-brand-mark" data-brand-mark alt="" /><div><strong>SoulMaps</strong><small>Circle dashboard</small></div></div>
               <div class="sidebar-label">WORKSPACE</div>
               <nav class="app-nav" aria-label="Tampilan dashboard">
-                <button class="nav-item active" type="button" data-view="circle" aria-current="page"><span class="nav-symbol">◎</span> Lingkaran</button>
-                <button class="nav-item" type="button" data-view="routes"><span class="nav-symbol">↗</span> Rute</button>
-                <button class="nav-item" type="button" data-view="places"><span class="nav-symbol">⌖</span> Tempat</button>
-                <button class="nav-item" type="button" data-view="activity"><span class="nav-symbol">≋</span> Aktivitas</button>
+                <button class="nav-item active" type="button" data-view="circle" aria-current="page"><span class="nav-symbol icon-mask icon-circle" aria-hidden="true"></span> Lingkaran</button>
+                <button class="nav-item" type="button" data-view="routes"><span class="nav-symbol icon-mask icon-route" aria-hidden="true"></span> Rute</button>
+                <button class="nav-item" type="button" data-view="places"><span class="nav-symbol icon-mask icon-place" aria-hidden="true"></span> Tempat</button>
+                <button class="nav-item" type="button" data-view="activity"><span class="nav-symbol icon-mask icon-activity" aria-hidden="true"></span> Aktivitas</button>
               </nav>
               <div class="sidebar-bottom"><div class="privacy-symbol">◈</div><div><strong>Private by design</strong><span>Hanya lingkaran pilihanmu.</span></div></div>
             </aside>
@@ -43,13 +43,13 @@
               <div class="app-toolbar"><div><span class="breadcrumb">Dashboard <span>/</span> Lingkaran</span><h3 id="viewTitle">Lingkaran</h3></div><div class="toolbar-right"><span class="sample-pill">DEMO CIRCLE</span><span class="avatar-small">A</span></div></div>
               <div class="content-grid">
                 <div class="map-column">
-                  <div class="map-heading"><div><p class="small-label">PETA LINGKARAN</p><h4 id="mapTitle">Semua orang, satu peta.</h4></div><span class="live-pill"><span></span> 2 anggota</span></div>
+              <div class="map-heading"><div><p class="small-label">PETA LINGKARAN</p><h4 id="mapTitle">Semua orang, satu peta.</h4></div><span class="live-pill"><span></span> 2 anggota</span></div>
                   <div class="map-wrap"><div id="showcaseMap" aria-label="Peta demo di Jakarta"></div><div class="map-hint">Klik foto untuk melihat anggota</div><button id="mapReset" class="map-reset" type="button" aria-label="Lihat semua anggota">⌗</button></div>
                   <div class="map-footer"><span><i class="footer-dot"></i> Lokasi contoh di Jakarta</span><span>Terakhir diperbarui · baru saja</span></div>
                 </div>
 
                 <div class="detail-column">
-                  <div class="circle-card"><div class="card-top"><span class="small-label">CIRCLE</span><span class="card-more">● ● ●</span></div><div class="circle-summary"><div class="avatar-stack"><span class="avatar avatar-a">A</span><span class="avatar avatar-b">N</span></div><div><h4>Orang terdekat</h4><p>2 anggota terhubung</p></div></div><div class="circle-status"><span class="status-dot"></span> Lokasi dibagikan dalam lingkaran</div></div>
+                  <div class="circle-card"><div class="card-top"><span class="small-label">CIRCLE</span><img class="circle-brand" data-brand-mark alt="" /></div><div class="circle-summary"><div class="avatar-stack"><span class="avatar avatar-a">A</span><span class="avatar avatar-b">N</span></div><div><h4>Orang terdekat</h4><p>2 anggota terhubung</p></div></div><div class="circle-status"><span class="status-dot"></span> Lokasi dibagikan dalam lingkaran</div></div>
                   <div class="panel-heading"><h4 id="panelTitle">Anggota</h4><span id="panelCount">2 orang</span></div>
                   <div id="dynamicPanel" class="dynamic-panel"></div>
                 </div>
