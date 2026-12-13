@@ -56,6 +56,8 @@ Jangan menaruh `EXPO_ACCESS_TOKEN`, `WEBHOOK_SECRET`, atau service role key dala
 
 SOS di aplikasi memiliki hitung mundur 10 detik yang bisa dibatalkan. Setelah terkirim, anggota grup dapat melihat pesan dan lokasi saat GPS tersedia. Push SOS saat aplikasi tertutup memerlukan webhook `public.pings` di atas dan push aktif pada perangkat penerima. SoulMaps tidak mengirim SMS atau menghubungi layanan darurat.
 
+Pesan cepat juga memakai webhook `public.pings`. Jika pengirim punya foto profil dan penerima mengaktifkan push, fungsi membuat URL avatar privat yang berlaku 15 menit dan mengirimnya ke Expo Push Service sebagai gambar notifikasi Android. URL dapat diakses selama masa berlakunya oleh pihak yang memilikinya, termasuk layanan pengiriman notifikasi; jangan gunakan foto yang sangat sensitif sebagai avatar. Tanpa foto atau jika pembuatan URL gagal, notifikasi teks tetap dikirim. Setelah perubahan fungsi, jalankan ulang `supabase functions deploy push-events`.
+
 Status perjalanan muncul otomatis ketika lokasi terbaru menunjukkan kecepatan minimal 5 km/jam. Anggota grup melihat waktu mulai dan jarak yang tercatat dari riwayat lokasi; tidak perlu menekan tombol bagikan perjalanan. Pembaruan memerlukan berbagi lokasi aktif, izin latar belakang untuk saat aplikasi ditutup, serta koneksi internet. SoulMaps tidak menebak tujuan atau ETA dari GPS saja.
 
 ## Arah, telepon, dan WhatsApp anggota

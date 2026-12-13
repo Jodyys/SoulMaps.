@@ -45,13 +45,24 @@ Deno.serve(async request => {
   if (tokenError) return new Response('Push tokens unavailable', { status: 500 });
   if (!devices?.length) return Response.json({ sent: 0 });
 
+  // Only sign the sender's existing private avatar after confirming a receiver has opted in to push.
+  // The URL is short lived and never persisted in the database or application logs.
+  let avatarUrl: string | undefined;
+  if (isPing && !event.message.startsWith('SOS:')) {
+    const { data: profile } = await db.from('profiles').select('avatar_path').eq('user_id', event.user_id).maybeSingle();
+    if (profile?.avatar_path?.startsWith(`${event.user_id}/`)) {
+      const { data: signed } = await db.storage.from('avatars').createSignedUrl(profile.avatar_path, 15 * 60);
+      avatarUrl = signed?.signedUrl;
+    }
+  }
+
   let sent = 0;
   for (let offset = 0; offset < devices.length; offset += 100) {
     const batch = devices.slice(offset, offset + 100);
     const response = await fetch('https://exp.host/--/api/v2/push/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${expoAccessToken}` },
-      body: JSON.stringify(batch.map(device => isPing ? event.message.startsWith('SOS:') ? sosPushMessage(device.token, details) : pingPushMessage(device.token, details) : pushMessage(device.token, details))),
+      body: JSON.stringify(batch.map(device => isPing ? event.message.startsWith('SOS:') ? sosPushMessage(device.token, details) : pingPushMessage(device.token, { ...details, avatarUrl }) : pushMessage(device.token, details))),
     });
     if (!response.ok) return new Response('Expo push service failed', { status: 502 });
     const result = await response.json();

@@ -23,3 +23,10 @@ test('quick note alert includes sender and message', () => {
   assert.equal(alert.body, '❤️ Sayang kamu!');
   assert.equal(alert.data.type, 'ping');
 });
+
+test('quick note includes a temporary image only when available', () => {
+  const base = { memberName: 'Rani', message: 'Hati-hati ya!' };
+  assert.equal(pingPushMessage('token', base).richContent, undefined);
+  assert.deepEqual(pingPushMessage('token', { ...base, avatarUrl: 'https://example.com/signed-photo' }).richContent,
+    { image: 'https://example.com/signed-photo' });
+});
