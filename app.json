@@ -1,21 +1,54 @@
 {
   "expo": {
     "name": "SoulMaps",
-    "icon": "./assets/soulmaps-icon.jpg",
+    "icon": "./assets/soulmaps-icon.png",
     "splash": {
-      "image": "./assets/soulmaps-icon.jpg",
+      "image": "./assets/soulmaps-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#0B4B4C"
     },
-    "slug": "kabarin",
+    "owner": "jodyys",
+    "slug": "soulmaps",
     "scheme": "kabarin",
     "version": "0.1.0",
+    "runtimeVersion": "1.0.0",
+    "updates": {
+      "url": "https://u.expo.dev/e2152715-bc1b-40da-9be5-c55c8e3f061f",
+      "requestHeaders": {
+        "expo-channel-name": "main"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "e2152715-bc1b-40da-9be5-c55c8e3f061f"
+      }
+    },
     "orientation": "portrait",
-    "android": {"package": "com.kabarin.personal"},
-    "plugins": ["expo-notifications", ["expo-location", {
-      "locationWhenInUsePermission": "SoulMaps memakai lokasimu saat kamu memilih berbagi lokasi.",
-      "isAndroidBackgroundLocationEnabled": true,
-      "isAndroidForegroundServiceEnabled": true
-    }]]
+    "android": {
+      "package": "com.kabarin.personal",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/soulmaps-icon.png",
+        "backgroundColor": "#0B4B4C"
+      }
+    },
+    "plugins": [
+      "expo-notifications",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SoulMaps memakai lokasimu saat kamu memilih berbagi lokasi.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B4B4C",
+          "image": "./assets/soulmaps-icon.png",
+          "imageWidth": 148
+        }
+      ]
+    ]
   }
 }

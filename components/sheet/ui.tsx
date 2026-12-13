@@ -22,7 +22,7 @@ export function IconTile({ name, tone = 'teal' }: { name: IconName; tone?: 'teal
 }
 
 export function Avatar({ member, uri, size = 48 }: { member: Member; uri?: string; size?: number }) {
-  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#DDF5F0', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>{uri ? <Image source={{ uri }} style={{ width: size, height: size }} /> : <Text style={{ color: palette.teal, fontSize: size * 0.36, fontWeight: '900' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}</View>;
+  return <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: '#DDF5F0', justifyContent: 'center', alignItems: 'center', overflow: 'hidden' }}>{uri ? <Image source={{ uri }} fadeDuration={0} style={{ width: size, height: size }} /> : <Text style={{ color: palette.teal, fontSize: size * 0.36, fontWeight: '900' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}</View>;
 }
 
 export function Action({ label, onPress, secondary = false, danger = false, icon, disabled = false }: { label: string; onPress: () => void; secondary?: boolean; danger?: boolean; icon?: IconName; disabled?: boolean }) {

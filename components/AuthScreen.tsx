@@ -45,7 +45,7 @@ export function AuthScreen({ name, email, password, busy, onNameChange, onEmailC
     <KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView style={s.fill} contentContainerStyle={s.content} scrollEnabled={keyboardVisible} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
         <ImageBackground source={require('../assets/auth-map.jpg')} resizeMode="cover" imageStyle={{ opacity: 0.98 }} style={[s.hero, { height: heroHeight }]}>
-          <View style={s.brand}><Image source={require('../assets/soulmaps-icon.jpg')} style={s.brandMark} /><Text style={s.brandText}>SoulMaps</Text></View>
+          <View style={s.brand}><Image source={require('../assets/soulmaps-mark.png')} fadeDuration={0} style={s.brandMark} /><Text style={s.brandText}>SoulMaps</Text></View>
           <Text style={[s.heroTitle, compact && { fontSize: 27, lineHeight: 30 }]}>{signUp ? 'Start sharing\nmoments.' : 'Stay close,\nanywhere.'}</Text>
         </ImageBackground>
 

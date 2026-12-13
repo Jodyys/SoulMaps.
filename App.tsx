@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, ImageBackground, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { LeafletMapRef } from './components/LeafletMap';
 import * as Battery from 'expo-battery';
 import * as Location from 'expo-location';
+import * as Updates from 'expo-updates';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import { currentBatteryInfo, LOCATION_TASK, TRACKING_GROUP_KEY } from './lib/tracking';
@@ -57,11 +58,32 @@ export default function App() {
   const lastAvatarSync = useRef(0);
   const avatarSyncing = useRef(false);
   const lastStaySync = useRef(0);
+  const refreshing = useRef(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (__DEV__ || !Updates.isEnabled) return;
+    let checking = false;
+    const syncUpdate = async () => {
+      if (checking) return;
+      checking = true;
+      try {
+        const res = await Updates.checkForUpdateAsync();
+        if (res.isAvailable) {
+          await Updates.fetchUpdateAsync();
+          await Updates.reloadAsync();
+        }
+      } catch {}
+      finally { checking = false; }
+    };
+    syncUpdate();
+    const sub = AppState.addEventListener('change', state => { if (state === 'active') syncUpdate(); });
+    return () => sub.remove();
   }, []);
 
   useEffect(() => {
@@ -134,6 +156,9 @@ export default function App() {
   }
 
   async function refresh(groupId: string) {
+    if (refreshing.current) return;
+    refreshing.current = true;
+    try {
     const [people, pointsRaw, savedPlaces, recentEvents, recentPings] = await Promise.all([
       supabase.from('members').select('user_id,nickname').eq('group_id', groupId),
       supabase.from('locations').select('user_id,latitude,longitude,updated_at,battery_pct,battery_charging,speed_kmh').eq('group_id', groupId),
@@ -209,6 +234,7 @@ export default function App() {
       map.current?.animateToRegion({ latitude: points.data[0].latitude, longitude: points.data[0].longitude, latitudeDelta: 0.05, longitudeDelta: 0.05 });
       centeredGroup.current = groupId;
     }
+    } finally { refreshing.current = false; }
   }
 
   function showError(message: string) { showDialog({ title: 'Something went wrong', message, tone: 'warning' }); }
@@ -363,16 +389,14 @@ export default function App() {
   }
 
   if (loading) return (
-    <ImageBackground source={require('./assets/auth-map.jpg')} resizeMode="cover" style={{ flex: 1, backgroundColor: '#0B4B4C' }}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: 'rgba(11, 75, 76, 0.72)', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-        <View style={{ width: 92, height: 92, borderRadius: 26, backgroundColor: '#EFF8F6', alignItems: 'center', justifyContent: 'center', shadowColor: '#062829', shadowOpacity: 0.35, shadowRadius: 20, elevation: 12, overflow: 'hidden' }}>
-          <Image source={require('./assets/soulmaps-icon.jpg')} style={{ width: 92, height: 92 }} />
-        </View>
-        <Text style={{ color: '#FFFFFF', fontSize: 30, fontWeight: '900', letterSpacing: -0.9, marginTop: 20 }}>SoulMaps</Text>
-        <Text style={{ color: '#C5E7E2', fontSize: 14, fontWeight: '600', marginTop: 6 }}>Stay close, anywhere.</Text>
-        <ActivityIndicator color="#FFFFFF" size="small" style={{ marginTop: 32 }} />
-      </SafeAreaView>
-    </ImageBackground>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#0B4B4C', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <View style={{ width: 92, height: 92, borderRadius: 26, backgroundColor: '#0E5A5C', alignItems: 'center', justifyContent: 'center', shadowColor: '#041E1F', shadowOpacity: 0.35, shadowRadius: 20, elevation: 10, overflow: 'hidden' }}>
+        <Image source={require('./assets/soulmaps-mark.png')} fadeDuration={0} style={{ width: 92, height: 92 }} />
+      </View>
+      <Text style={{ color: '#FFFFFF', fontSize: 30, fontWeight: '900', letterSpacing: -0.9, marginTop: 20 }}>SoulMaps</Text>
+      <Text style={{ color: '#C5E7E2', fontSize: 14, fontWeight: '600', marginTop: 6 }}>Stay close, anywhere.</Text>
+      <ActivityIndicator color="#FFFFFF" size="small" style={{ marginTop: 32 }} />
+    </SafeAreaView>
   );
   if (!session) return <AuthScreen
     name={nickname} email={email} password={password} busy={busy}
@@ -381,7 +405,7 @@ export default function App() {
 
   const uiBusy = busy || pushBusy || trackingBusy;
   return <SafeAreaView style={styles.page}>
-    {!selected && <><View style={styles.header}><View style={styles.brandRow}><Image source={require('./assets/soulmaps-icon.jpg')} style={{ width: 36, height: 36, borderRadius: 11 }} /><Text style={styles.brandText}>SoulMaps</Text></View><UiButton label="Sign out" secondary compact disabled={uiBusy} onPress={signOut} /></View><GroupControls
+    {!selected && <><View style={styles.header}><View style={styles.brandRow}><Image source={require('./assets/soulmaps-mark.png')} fadeDuration={0} style={{ width: 36, height: 36, borderRadius: 11 }} /><Text style={styles.brandText}>SoulMaps</Text></View><UiButton label="Sign out" secondary compact disabled={uiBusy} onPress={signOut} /></View><GroupControls
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}
       groups={groups} busy={uiBusy}
       onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}

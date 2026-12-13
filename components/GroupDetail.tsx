@@ -29,6 +29,8 @@ type Props = {
   onRenameGroup: (name: string) => void; onDeleteGroup: () => void; onTestLocalNotification: () => void; onSendPing: (message: string) => void;
 };
 
+const TAB_BAR_HEIGHT = 74;
+
 const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName; label: string }[] = [
   { key: 'people', icon: 'people-outline', activeIcon: 'people', label: 'Circle' },
   { key: 'routes', icon: 'navigate-outline', activeIcon: 'navigate', label: 'Routes' },
@@ -50,30 +52,56 @@ export function GroupDetail(props: Props) {
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
   useEffect(() => { setGroupMenu(false); setGroupFormMode(null); }, [props.group.id]);
+
   const collapsedHeight = Math.min(height * 0.43, 360);
   const expandedHeight = Math.min(height * 0.83, 720);
-  const sheetHeight = useRef(new Animated.Value(collapsedHeight)).current;
-  const currentHeight = useRef(collapsedHeight);
-  const dragStart = useRef(collapsedHeight);
+  const maxTranslate = Math.max(0, expandedHeight - collapsedHeight);
+
+  // 0 = expanded, maxTranslate = collapsed (runs 100% on native UI thread via translateY)
+  const translateY = useRef(new Animated.Value(maxTranslate)).current;
+  const currentTranslate = useRef(maxTranslate);
+  const dragStart = useRef(maxTranslate);
+
   useEffect(() => {
-    const subscription = sheetHeight.addListener(({ value }) => { currentHeight.current = value; });
-    return () => sheetHeight.removeListener(subscription);
-  }, [sheetHeight]);
-  useEffect(() => { sheetHeight.setValue(expanded ? expandedHeight : collapsedHeight); }, [collapsedHeight, expandedHeight]);
+    const sub = translateY.addListener(({ value }) => { currentTranslate.current = value; });
+    return () => translateY.removeListener(sub);
+  }, [translateY]);
+
+  useEffect(() => {
+    const target = expanded ? 0 : maxTranslate;
+    currentTranslate.current = target;
+    translateY.setValue(target);
+  }, [maxTranslate]);
+
   const moveSheet = (open: boolean) => {
     setExpanded(open);
-    Animated.spring(sheetHeight, { toValue: open ? expandedHeight : collapsedHeight, useNativeDriver: false, bounciness: 0 }).start();
+    Animated.spring(translateY, {
+      toValue: open ? 0 : maxTranslate,
+      useNativeDriver: true,
+      damping: 24,
+      stiffness: 240,
+      mass: 0.85,
+    }).start();
   };
+
   const pan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => true,
     onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dy) > 4,
-    onPanResponderGrant: () => { sheetHeight.stopAnimation(); dragStart.current = currentHeight.current; },
-    onPanResponderMove: (_, gesture) => sheetHeight.setValue(Math.max(collapsedHeight, Math.min(expandedHeight, dragStart.current - gesture.dy))),
+    onPanResponderGrant: () => { translateY.stopAnimation(); dragStart.current = currentTranslate.current; },
+    onPanResponderMove: (_, gesture) => {
+      translateY.setValue(Math.max(0, Math.min(maxTranslate, dragStart.current + gesture.dy)));
+    },
     onPanResponderRelease: (_, gesture) => {
       if (Math.abs(gesture.dy) < 8) return moveSheet(!expanded);
-      moveSheet(gesture.dy < -35 || gesture.vy < -0.35 ? true : gesture.dy > 35 || gesture.vy > 0.35 ? false : currentHeight.current > (collapsedHeight + expandedHeight) / 2);
+      const shouldOpen = gesture.dy < -35 || gesture.vy < -0.35
+        ? true
+        : gesture.dy > 35 || gesture.vy > 0.35
+          ? false
+          : currentTranslate.current < maxTranslate / 2;
+      moveSheet(shouldOpen);
     },
-  }), [collapsedHeight, expandedHeight, expanded]);
+  }), [maxTranslate, expanded]);
+
   const openTab = (next: SheetTab) => { setTab(next); moveSheet(next !== 'people'); };
   const openGroupForm = (mode: 'create' | 'join') => { setGroupMenu(false); setGroupFormMode(mode); };
   const choosePlace = (point: { latitude: number; longitude: number }) => { props.onDraftPlaceChange(point); openTab('places'); };
@@ -115,7 +143,7 @@ export function GroupDetail(props: Props) {
         {props.members.slice(0, 3).map((member, index) => {
           const uri = props.avatars[member.user_id];
           return <View key={member.user_id} style={{ width: 26, height: 26, borderRadius: 13, marginLeft: index ? -8 : 0, borderWidth: 2, borderColor: colors.white, backgroundColor: '#DDF5F0', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-            {uri ? <Image source={{ uri }} style={{ width: 26, height: 26 }} /> : <Text style={{ color: colors.teal, fontSize: 10, fontWeight: '900' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
+            {uri ? <Image source={{ uri }} fadeDuration={0} style={{ width: 26, height: 26 }} /> : <Text style={{ color: colors.teal, fontSize: 10, fontWeight: '900' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
           </View>;
         })}
       </View>}
@@ -124,7 +152,7 @@ export function GroupDetail(props: Props) {
     </Pressable>
     <View style={{ position: 'absolute', top: 14, right: 16 }}><FloatingButton icon="person-add-outline" label="Invite member" onPress={() => showDialog({ title: 'Invite to circle', message: `Share code ${props.group.invite_code} with someone you trust.`, tone: 'info' })} /></View>
 
-    {!expanded && <Animated.View style={{ position: 'absolute', right: 18, bottom: Animated.add(sheetHeight, 18), gap: 10 }}>
+    {!expanded && <Animated.View style={{ position: 'absolute', right: 18, bottom: expandedHeight + 16, gap: 10, transform: [{ translateY }] }}>
       <FloatingButton
         icon="warning-outline"
         label={t('SOS Emergency Alert', 'Peringatan Darurat SOS')}
@@ -143,13 +171,14 @@ export function GroupDetail(props: Props) {
       <FloatingButton icon="add" label="Add place" onPress={() => showDialog({ title: 'Add a place', message: 'Long-press anywhere on the map to pin a place.', tone: 'info' })} />
     </Animated.View>}
 
-    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: sheetHeight, backgroundColor: '#F7FBFA', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: 'rgba(14,75,78,0.06)', shadowColor: '#0E3A3C', shadowOpacity: 0.14, shadowRadius: 20, shadowOffset: { width: 0, height: -6 }, elevation: 16, overflow: 'hidden' }}>
+    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: '#F7FBFA', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: 'rgba(14,75,78,0.06)', shadowColor: '#0E3A3C', shadowOpacity: 0.14, shadowRadius: 20, shadowOffset: { width: 0, height: -6 }, elevation: 16, overflow: 'hidden' }}>
       <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F7FBFA' }}><View style={{ width: 40, height: 4, borderRadius: 4, backgroundColor: '#C3D6D3' }} /></View>
-      <View style={styles.flex}><PremiumSheet {...props} tab={tab} onManageGroups={openGroupForm} onRouteChange={userId => { props.onRouteChange(userId); if (tab !== 'routes') openTab('routes'); }} /></View>
-      <View style={{ height: 74, flexDirection: 'row', borderTopWidth: 1, borderColor: '#E4EFEC', backgroundColor: colors.white, paddingHorizontal: 10, paddingTop: 6, paddingBottom: 6 }}>
-        {tabs.map(item => <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: tab === item.key }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }, pressed && { opacity: 0.72 }]}><View style={{ width: 52, height: 30, borderRadius: 14, backgroundColor: tab === item.key ? '#E3F5F1' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><AppIcon name={tab === item.key ? item.activeIcon : item.icon} color={tab === item.key ? colors.deep : '#7E9793'} size={21} /></View><Text style={{ color: tab === item.key ? colors.deep : '#7E9793', fontSize: 11, fontWeight: tab === item.key ? '900' : '700' }}>{item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Settings', 'Pengaturan')}</Text></Pressable>)}
-      </View>
+      <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={expanded ? 28 : maxTranslate + 24} onManageGroups={openGroupForm} onRouteChange={userId => { props.onRouteChange(userId); if (tab !== 'routes') openTab('routes'); }} /></View>
     </Animated.View>
+
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: 1, borderColor: '#E4EFEC', backgroundColor: colors.white, paddingHorizontal: 10, paddingTop: 6, paddingBottom: 6, elevation: 20 }}>
+      {tabs.map(item => <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: tab === item.key }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }, pressed && { opacity: 0.72 }]}><View style={{ width: 52, height: 30, borderRadius: 14, backgroundColor: tab === item.key ? '#E3F5F1' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><AppIcon name={tab === item.key ? item.activeIcon : item.icon} color={tab === item.key ? colors.deep : '#7E9793'} size={21} /></View><Text style={{ color: tab === item.key ? colors.deep : '#7E9793', fontSize: 11, fontWeight: tab === item.key ? '900' : '700' }}>{item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Settings', 'Pengaturan')}</Text></Pressable>)}
+    </View>
 
     <GroupPicker visible={groupMenu} groups={props.groups} selectedId={props.group.id} busy={props.busy} members={props.members} avatars={props.avatars} onClose={() => setGroupMenu(false)} onSelect={group => { props.onSelectGroup(group); setGroupMenu(false); }} onCreate={() => openGroupForm('create')} onJoin={() => openGroupForm('join')} />
     <GroupFormScreen mode={groupFormMode} nickname={props.nickname} groupName={props.groupName} inviteCode={props.inviteCode} busy={props.busy} onClose={() => setGroupFormMode(null)} onNicknameChange={props.onNicknameChange} onGroupNameChange={props.onGroupNameChange} onInviteCodeChange={props.onInviteCodeChange} onSubmit={props.onChangeGroup} />

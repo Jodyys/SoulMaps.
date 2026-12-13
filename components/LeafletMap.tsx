@@ -48,9 +48,12 @@ const HTML = `<!DOCTYPE html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
   <style>
-    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #EBF2F0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #F5F7F7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .leaflet-control-attribution { font-size: 9px !important; opacity: 0.65; }
     .pin-wrap { position: relative; width: 64px; height: 68px; }
     .pin-circle {
@@ -83,7 +86,8 @@ const HTML = `<!DOCTYPE html>
 <body>
   <div id="map"></div>
   <script>
-    var map, tileLayer, layerGroup;
+    var map, tileLayer, layerGroup, markerGroup;
+    var markersById = {};
     var currentSat = null;
 
     function esc(s) {
@@ -109,6 +113,7 @@ const HTML = `<!DOCTYPE html>
         keyboard: interactive,
       });
       layerGroup = L.layerGroup().addTo(map);
+      markerGroup = L.layerGroup().addTo(map);
       if (interactive) {
         map.on('contextmenu', function(e) {
           if (window.ReactNativeWebView) {
@@ -120,19 +125,36 @@ const HTML = `<!DOCTYPE html>
       }
     }
 
-    function setTiles(sat) {
+    function setTiles(sat, interactive) {
       if (currentSat === sat && tileLayer) return;
       currentSat = sat;
-      if (tileLayer) map.removeLayer(tileLayer);
-      var url = sat
-        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-      tileLayer = L.tileLayer(url, { maxZoom: 19, attribution: 'Esri' }).addTo(map);
+      if (tileLayer) { map.removeLayer(tileLayer); tileLayer = null; }
+      if (sat) {
+        tileLayer = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 19, attribution: '© Esri' }
+        ).addTo(map);
+        return;
+      }
+      // shortcut: static mini-maps skip WebGL Positron to avoid hitting Android WebView WebGL context limit, upgrade if virtualized
+      if (interactive && L.maplibreGL && window.WebGLRenderingContext) {
+        try {
+          tileLayer = L.maplibreGL({
+            style: 'https://tiles.openfreemap.org/styles/positron',
+            attribution: '© OpenStreetMap contributors © OpenMapTiles'
+          }).addTo(map);
+          return;
+        } catch (e) {}
+      }
+      tileLayer = L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: '© Esri, HERE, OpenStreetMap contributors' })
+      ]).addTo(map);
     }
 
     window.updateScene = function(payload) {
       initMap(payload.init.lat, payload.init.lng, payload.init.zoom, payload.interactive);
-      setTiles(payload.satellite);
+      setTiles(payload.satellite, payload.interactive);
       layerGroup.clearLayers();
 
       (payload.circles || []).forEach(function(c) {
@@ -159,17 +181,38 @@ const HTML = `<!DOCTYPE html>
         }).addTo(layerGroup);
       }
 
+      var seen = {};
       (payload.markers || []).forEach(function(m) {
-        var avatar = m.photo
-          ? '<img src="' + esc(m.photo) + '" />'
-          : '<span class="pin-initial">' + esc((m.nickname || '?').slice(0, 1).toUpperCase()) + '</span>';
-        var pill = m.label ? '<div class="pin-pill"><span class="pin-dot"></span><span>' + esc(m.label) + '</span></div>' : '';
-        var html = '<div class="pin-wrap">' + pill + '<div class="pin-tip"></div><div class="pin-circle" style="background:' + esc(m.accent) + '">' + avatar + '</div></div>';
-        L.marker([m.latitude, m.longitude], {
-          icon: L.divIcon({ className: '', html: html, iconSize: [64, 68], iconAnchor: [27, 60] })
-        }).addTo(layerGroup);
+        seen[m.id] = true;
+        var sig = [m.nickname || '', m.photo || '', m.label || '', m.accent || ''].join('|');
+        var existing = markersById[m.id];
+        if (existing) {
+          existing.marker.setLatLng([m.latitude, m.longitude]);
+          if (existing.sig !== sig) {
+            existing.sig = sig;
+            existing.marker.setIcon(buildPinIcon(m));
+          }
+        } else {
+          var mk = L.marker([m.latitude, m.longitude], { icon: buildPinIcon(m) }).addTo(markerGroup);
+          markersById[m.id] = { marker: mk, sig: sig };
+        }
+      });
+      Object.keys(markersById).forEach(function(id) {
+        if (!seen[id]) {
+          markerGroup.removeLayer(markersById[id].marker);
+          delete markersById[id];
+        }
       });
     };
+
+    function buildPinIcon(m) {
+      var avatar = m.photo
+        ? '<img src="' + esc(m.photo) + '" />'
+        : '<span class="pin-initial">' + esc((m.nickname || '?').slice(0, 1).toUpperCase()) + '</span>';
+      var pill = m.label ? '<div class="pin-pill"><span class="pin-dot"></span><span>' + esc(m.label) + '</span></div>' : '';
+      var html = '<div class="pin-wrap">' + pill + '<div class="pin-tip"></div><div class="pin-circle" style="background:' + esc(m.accent) + '">' + avatar + '</div></div>';
+      return L.divIcon({ className: '', html: html, iconSize: [64, 68], iconAnchor: [27, 60] });
+    }
 
     window.flyToRegion = function(lat, lng, zoom) {
       if (map) map.flyTo([lat, lng], zoom, { duration: 0.5 });
