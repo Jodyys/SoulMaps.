@@ -11,9 +11,9 @@ type Props = {
   onAuthenticate: (signUp: boolean) => void;
 };
 
-const teal = '#0F9D9C';
-const deep = '#0E4B4E';
-const ink = '#13383C';
+const teal = '#0E9B94';
+const deep = '#0B4B4C';
+const ink = '#0D2426';
 
 function Benefit({ icon, title, detail }: { icon: IconName; title: string; detail: string }) {
   return <View style={s.benefit}>
@@ -44,8 +44,9 @@ export function AuthScreen({ name, email, password, busy, onNameChange, onEmailC
     <StatusBar barStyle="light-content" />
     <KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView style={s.fill} contentContainerStyle={s.content} scrollEnabled={keyboardVisible} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
-        <ImageBackground source={require('../assets/auth-map.jpg')} resizeMode="cover" imageStyle={{ opacity: 0.98 }} style={[s.hero, { height: heroHeight }]}>
-          <View style={s.brand}><Image source={require('../assets/soulmaps-mark.png')} fadeDuration={0} style={s.brandMark} /><Text style={s.brandText}>SoulMaps</Text></View>
+        <ImageBackground source={require('../assets/auth-map.jpg')} resizeMode="cover" imageStyle={{ opacity: 0.92 }} style={[s.hero, { height: heroHeight }]}>
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(8, 42, 43, 0.32)' }]} />
+          <View style={s.brand}><Image source={require('../assets/soulmaps-splash.png')} fadeDuration={0} style={s.brandMark} /><Text style={s.brandText}>SoulMaps</Text></View>
           <Text style={[s.heroTitle, compact && { fontSize: 27, lineHeight: 30 }]}>{signUp ? 'Start sharing\nmoments.' : 'Stay close,\nanywhere.'}</Text>
         </ImageBackground>
 
@@ -78,19 +79,19 @@ const s = StyleSheet.create({
   content: { flexGrow: 1, backgroundColor: '#FFFFFF' },
   hero: { backgroundColor: '#0B4B4C', paddingHorizontal: 24, paddingTop: 18 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  brandMark: { width: 38, height: 38, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' },
-  brandText: { color: '#FFFFFF', fontWeight: '900', fontSize: 22, letterSpacing: -0.7 },
-  heroTitle: { color: '#FFFFFF', fontWeight: '900', fontSize: 31, lineHeight: 35, letterSpacing: -1, marginTop: 28, maxWidth: '66%' },
-  panel: { flexGrow: 1, backgroundColor: '#FFFFFF', borderTopLeftRadius: 28, borderTopRightRadius: 28, marginTop: -24, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 20 },
+  brandMark: { width: 38, height: 38, borderRadius: 19, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.35)' },
+  brandText: { color: '#FFFFFF', fontWeight: '900', fontSize: 21, letterSpacing: -0.6 },
+  heroTitle: { color: '#FFFFFF', fontWeight: '900', fontSize: 31, lineHeight: 35, letterSpacing: -1, marginTop: 26, maxWidth: '70%' },
+  panel: { flexGrow: 1, backgroundColor: '#FFFFFF', borderTopLeftRadius: 30, borderTopRightRadius: 30, marginTop: -24, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 20 },
   panelCompact: { paddingTop: 18, paddingBottom: 12 },
-  eyebrow: { color: teal, fontSize: 11, fontWeight: '900', letterSpacing: 1.7 },
-  title: { color: ink, fontSize: 26, lineHeight: 31, fontWeight: '900', letterSpacing: -0.9, marginTop: 8 },
-  subtitle: { color: '#6E8884', fontSize: 13, lineHeight: 19, marginTop: 5 },
+  eyebrow: { color: teal, fontSize: 10.5, fontWeight: '900', letterSpacing: 1.6 },
+  title: { color: ink, fontSize: 26, lineHeight: 31, fontWeight: '900', letterSpacing: -0.9, marginTop: 6 },
+  subtitle: { color: '#667E7B', fontSize: 13, lineHeight: 19, marginTop: 5 },
   fields: { marginTop: 22, gap: 15 },
   label: { color: ink, fontWeight: '800', fontSize: 12, marginBottom: 6 },
-  field: { height: 52, borderRadius: 14, borderWidth: 1, borderColor: '#D8E6E4', backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 14 },
+  field: { height: 52, borderRadius: 15, borderWidth: 1, borderColor: 'rgba(13,36,38,0.12)', backgroundColor: '#F7FAF9', flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 14 },
   input: { flex: 1, color: ink, fontSize: 14, paddingVertical: 8 },
-  submit: { height: 54, borderRadius: 15, backgroundColor: deep, marginTop: 22, alignItems: 'center', justifyContent: 'center', shadowColor: '#0E3A3C', shadowOpacity: 0.16, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 4 },
+  submit: { height: 54, borderRadius: 16, backgroundColor: deep, marginTop: 22, alignItems: 'center', justifyContent: 'center', shadowColor: '#0A292B', shadowOpacity: 0.18, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   submitText: { color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14, marginBottom: 16 },
   switchText: { color: '#6E8884', fontSize: 13 },

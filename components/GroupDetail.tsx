@@ -38,8 +38,19 @@ const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName; label: string
   { key: 'account', icon: 'settings-outline', activeIcon: 'settings', label: 'Settings' },
 ];
 
-function FloatingButton({ icon, label, onPress, color, bg }: { icon: IconName; label: string; onPress: () => void; color?: string; bg?: string }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [{ width: 46, height: 46, borderRadius: 15, backgroundColor: bg || colors.white, borderWidth: 1, borderColor: 'rgba(14,75,78,0.08)', alignItems: 'center', justifyContent: 'center', elevation: 6, shadowColor: '#0E3A3C', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }, pressed && { opacity: 0.82 }]}><AppIcon name={icon} size={22} color={color} /></Pressable>;
+function FloatingButton({ icon, label, onPress, color, bg, borderColor }: { icon: IconName; label: string; onPress: () => void; color?: string; bg?: string; borderColor?: string }) {
+  return <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    onPress={onPress}
+    style={({ pressed }) => [{
+      width: 44, height: 44, borderRadius: 22,
+      backgroundColor: bg || 'rgba(255,255,255,0.96)',
+      borderWidth: 1, borderColor: borderColor || 'rgba(13,36,38,0.08)',
+      alignItems: 'center', justifyContent: 'center',
+      elevation: 6, shadowColor: '#0A292B', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
+    }, pressed && { opacity: 0.8, transform: [{ scale: 0.96 }] }]}
+  ><AppIcon name={icon} size={20} color={color || colors.deep} /></Pressable>;
 }
 
 export function GroupDetail(props: Props) {
@@ -137,27 +148,43 @@ export function GroupDetail(props: Props) {
       draftPlace={props.draftPlace}
     />
 
-    <View style={{ position: 'absolute', top: 14, left: 16 }}><FloatingButton icon="settings-outline" label="Settings" onPress={() => openTab('account')} /></View>
-    <Pressable accessibilityRole="button" onPress={() => setGroupMenu(true)} style={({ pressed }) => [{ position: 'absolute', top: 14, left: 72, right: 72, height: 46, backgroundColor: colors.white, borderRadius: 15, borderWidth: 1, borderColor: 'rgba(14,75,78,0.08)', paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 9, elevation: 6, shadowColor: '#0E3A3C', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }, pressed && { opacity: 0.85 }]}>
+    <View style={{ position: 'absolute', top: 14, left: 16 }}>
+      <FloatingButton icon="settings-outline" label="Settings" onPress={() => openTab('account')} />
+    </View>
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => setGroupMenu(true)}
+      style={({ pressed }) => [{
+        position: 'absolute', top: 14, left: 70, right: 70, height: 44,
+        backgroundColor: 'rgba(255,255,255,0.96)', borderRadius: 22,
+        borderWidth: 1, borderColor: 'rgba(13,36,38,0.08)',
+        paddingLeft: 8, paddingRight: 13,
+        flexDirection: 'row', alignItems: 'center', gap: 9,
+        elevation: 6, shadowColor: '#0A292B', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
+      }, pressed && { opacity: 0.86 }]}
+    >
       {props.members.length > 0 && <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         {props.members.slice(0, 3).map((member, index) => {
           const uri = props.avatars[member.user_id];
-          return <View key={member.user_id} style={{ width: 26, height: 26, borderRadius: 13, marginLeft: index ? -8 : 0, borderWidth: 2, borderColor: colors.white, backgroundColor: '#DDF5F0', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-            {uri ? <Image source={{ uri }} fadeDuration={0} style={{ width: 26, height: 26 }} /> : <Text style={{ color: colors.teal, fontSize: 10, fontWeight: '900' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
+          return <View key={member.user_id} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: index ? -9 : 0, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            {uri ? <Image source={{ uri }} fadeDuration={0} style={{ width: 28, height: 28 }} /> : <Text style={{ color: colors.deep, fontSize: 10, fontWeight: '900' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
           </View>;
         })}
       </View>}
-      <Text numberOfLines={1} style={[styles.member, { flex: 1, fontSize: 15, fontWeight: '800', letterSpacing: -0.2 }]}>{props.group.name}</Text>
-      <AppIcon name="chevron-down" size={17} color={colors.muted} />
+      <Text numberOfLines={1} style={[styles.member, { flex: 1, fontSize: 14.5, fontWeight: '900', letterSpacing: -0.3 }]}>{props.group.name}</Text>
+      <AppIcon name="chevron-down" size={16} color={colors.muted} />
     </Pressable>
-    <View style={{ position: 'absolute', top: 14, right: 16 }}><FloatingButton icon="person-add-outline" label="Invite member" onPress={() => showDialog({ title: 'Invite to circle', message: `Share code ${props.group.invite_code} with someone you trust.`, tone: 'info' })} /></View>
+    <View style={{ position: 'absolute', top: 14, right: 16 }}>
+      <FloatingButton icon="person-add-outline" label="Invite member" onPress={() => showDialog({ title: t('Invite to circle', 'Undang ke grup'), message: t(`Share code ${props.group.invite_code} with someone you trust.`, `Bagikan kode ${props.group.invite_code} ke orang yang kamu percaya.`), tone: 'info' })} />
+    </View>
 
-    {!expanded && <Animated.View style={{ position: 'absolute', right: 18, bottom: expandedHeight + 16, gap: 10, transform: [{ translateY }] }}>
+    {!expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
       <FloatingButton
-        icon="warning-outline"
+        icon="warning"
         label={t('SOS Emergency Alert', 'Peringatan Darurat SOS')}
         color={colors.coral}
-        bg="#FFF5F2"
+        bg={colors.coralSoft}
+        borderColor="rgba(223,90,71,0.24)"
         onPress={() => showDialog({
           title: t('Send SOS alert?', 'Kirim peringatan SOS?'),
           message: t('This will immediately send a high-priority emergency alert to your circle.', 'Ini akan langsung mengirim notifikasi darurat prioritas tinggi ke pasanganmu.'),
@@ -166,18 +193,55 @@ export function GroupDetail(props: Props) {
           onConfirm: () => props.onSendPing(t('SOS: Need help right now!', 'SOS: Butuh bantuan sekarang!')),
         })}
       />
-      <FloatingButton icon="locate-outline" label="Center location" onPress={() => ownPosition ? props.mapRef.current?.animateToRegion({ latitude: ownPosition.latitude, longitude: ownPosition.longitude, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 500) : showDialog({ title: 'Location unavailable', message: 'Turn on location sharing and allow GPS permission so your position appears on the map.', tone: 'warning' })} />
-      <FloatingButton icon={satellite ? 'map-outline' : 'layers-outline'} label="Toggle map style" onPress={() => setSatellite(current => !current)} />
-      <FloatingButton icon="add" label="Add place" onPress={() => showDialog({ title: 'Add a place', message: 'Long-press anywhere on the map to pin a place.', tone: 'info' })} />
+      <View style={{
+        width: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.96)',
+        borderWidth: 1, borderColor: 'rgba(13,36,38,0.08)', overflow: 'hidden',
+        elevation: 6, shadowColor: '#0A292B', shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
+      }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Center location"
+          onPress={() => ownPosition ? props.mapRef.current?.animateToRegion({ latitude: ownPosition.latitude, longitude: ownPosition.longitude, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 500) : showDialog({ title: t('Location unavailable', 'Lokasi belum tersedia'), message: t('Turn on location sharing and allow GPS permission so your position appears on the map.', 'Aktifkan berbagi lokasi dan izinkan GPS agar posisimu muncul di peta.'), tone: 'warning' })}
+          style={({ pressed }) => [{ height: 44, alignItems: 'center', justifyContent: 'center' }, pressed && { backgroundColor: '#EDF4F2' }]}
+        >
+          <AppIcon name="locate" size={20} color={colors.deep} />
+        </Pressable>
+        <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: 9 }} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Toggle map style"
+          onPress={() => setSatellite(current => !current)}
+          style={({ pressed }) => [{ height: 44, alignItems: 'center', justifyContent: 'center' }, pressed && { backgroundColor: '#EDF4F2' }]}
+        >
+          <AppIcon name={satellite ? 'map-outline' : 'layers-outline'} size={20} color={satellite ? colors.teal : colors.deep} />
+        </Pressable>
+        <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: 9 }} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add place"
+          onPress={() => showDialog({ title: t('Add a place', 'Tambah tempat'), message: t('Long-press anywhere on the map to pin a place.', 'Tahan titik mana saja di peta untuk menyimpan tempat.'), tone: 'info' })}
+          style={({ pressed }) => [{ height: 44, alignItems: 'center', justifyContent: 'center' }, pressed && { backgroundColor: '#EDF4F2' }]}
+        >
+          <AppIcon name="add" size={22} color={colors.deep} />
+        </Pressable>
+      </View>
     </Animated.View>}
 
-    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: '#F7FBFA', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: 'rgba(14,75,78,0.06)', shadowColor: '#0E3A3C', shadowOpacity: 0.14, shadowRadius: 20, shadowOffset: { width: 0, height: -6 }, elevation: 16, overflow: 'hidden' }}>
-      <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F7FBFA' }}><View style={{ width: 40, height: 4, borderRadius: 4, backgroundColor: '#C3D6D3' }} /></View>
+    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: colors.canvas, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: 'rgba(13,36,38,0.06)', shadowColor: '#0A292B', shadowOpacity: 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: -6 }, elevation: 16, overflow: 'hidden' }}>
+      <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}><View style={{ width: 38, height: 4, borderRadius: 4, backgroundColor: '#C5D3D1' }} /></View>
       <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={expanded ? 28 : maxTranslate + 24} onManageGroups={openGroupForm} onRouteChange={userId => { props.onRouteChange(userId); if (tab !== 'routes') openTab('routes'); }} /></View>
     </Animated.View>
 
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: 1, borderColor: '#E4EFEC', backgroundColor: colors.white, paddingHorizontal: 10, paddingTop: 6, paddingBottom: 6, elevation: 20 }}>
-      {tabs.map(item => <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: tab === item.key }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4 }, pressed && { opacity: 0.72 }]}><View style={{ width: 52, height: 30, borderRadius: 14, backgroundColor: tab === item.key ? '#E3F5F1' : 'transparent', alignItems: 'center', justifyContent: 'center' }}><AppIcon name={tab === item.key ? item.activeIcon : item.icon} color={tab === item.key ? colors.deep : '#7E9793'} size={21} /></View><Text style={{ color: tab === item.key ? colors.deep : '#7E9793', fontSize: 11, fontWeight: tab === item.key ? '900' : '700' }}>{item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Settings', 'Pengaturan')}</Text></Pressable>)}
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 10, paddingTop: 6, paddingBottom: 6, elevation: 20 }}>
+      {tabs.map(item => {
+        const active = tab === item.key;
+        return <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 }, pressed && { opacity: 0.7 }]}>
+          <View style={{ width: 54, height: 30, borderRadius: 15, backgroundColor: active ? colors.mint : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+            <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.deep : '#7C9390'} size={20} />
+          </View>
+          <Text style={{ color: active ? colors.deep : '#7C9390', fontSize: 10.5, fontWeight: active ? '900' : '700', letterSpacing: -0.1 }}>{item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Settings', 'Pengaturan')}</Text>
+        </Pressable>;
+      })}
     </View>
 
     <GroupPicker visible={groupMenu} groups={props.groups} selectedId={props.group.id} busy={props.busy} members={props.members} avatars={props.avatars} onClose={() => setGroupMenu(false)} onSelect={group => { props.onSelectGroup(group); setGroupMenu(false); }} onCreate={() => openGroupForm('create')} onJoin={() => openGroupForm('join')} />

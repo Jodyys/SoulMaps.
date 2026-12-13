@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import type { SheetProps } from './types';
-import { Avatar, Card, IconTile, SectionTitle, SettingRow, formatWhen, palette, u } from './ui';
+import { Avatar, Card, IconTile, SectionTitle, formatWhen, palette, u } from './ui';
 import { AppIcon } from '../AppIcon';
 import { stayLabel } from '../../lib/stayDuration';
 import { useLanguage } from '../../lib/i18n';
@@ -31,24 +31,44 @@ export function PeoplePanel(props: SheetProps) {
     { icon: 'call-outline' as const, color: palette.teal, label: 'Call Me' },
   ];
 
-  return <View style={{ gap: 18 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={u.eyebrow}>SOULMAPS</Text>
-        <Text numberOfLines={1} style={u.title}>{props.group.name}</Text>
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#E3F5F1', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6 }}>
+  return <View style={{ gap: 16 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 }}>
         <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: current > 0 ? palette.teal : '#9EB3AF' }} />
-        <Text style={{ color: palette.deep, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{current}/{props.members.length} {t('Live', 'Aktif')}</Text>
+        <Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>
+          {current}/{props.members.length} {t('Live', 'Aktif')}
+        </Text>
       </View>
+
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityState={{ checked: props.sharing }}
+        disabled={props.busy}
+        onPress={() => props.onSharingChange(!props.sharing)}
+        style={({ pressed }) => [{
+          flexDirection: 'row', alignItems: 'center', gap: 6,
+          paddingHorizontal: 13, paddingVertical: 7, borderRadius: 99,
+          backgroundColor: props.sharing ? palette.deep : palette.white,
+          borderWidth: 1,
+          borderColor: props.sharing ? palette.deep : palette.lineStrong,
+          opacity: props.busy ? 0.5 : pressed ? 0.8 : 1,
+        }]}
+      >
+        <AppIcon name={props.sharing ? 'navigate' : 'navigate-outline'} size={13} color={props.sharing ? '#7CE8D3' : palette.muted} />
+        <Text style={{ color: props.sharing ? palette.white : palette.ink, fontSize: 12, fontWeight: '800' }}>
+          {props.sharing
+            ? (props.backgroundSharing ? t('Sharing Live', 'Berbagi Aktif') : t('Sharing On', 'Berbagi Nyala'))
+            : t('Location Paused', 'Lokasi Dijeda')}
+        </Text>
+      </Pressable>
     </View>
 
-    <View style={{ gap: 10 }}>
-      {props.members.map(member => {
+    <Card flush>
+      {props.members.map((member, index) => {
         const isMe = member.user_id === props.userId;
         const expanded = !isMe && selectedPartner === member.user_id;
         const point = props.positions.find(position => position.user_id === member.user_id);
-        const fresh = point && Date.now() - Date.parse(point.updated_at) < 5 * 60_000;
+        const fresh = Boolean(point && Date.now() - Date.parse(point.updated_at) < 5 * 60_000);
         const speed = point?.speed_kmh ?? 0;
         const movingLabel = fresh && speed >= 15
           ? `${t('Driving', 'Berkendara')} · ${speed} km/h`
@@ -74,44 +94,71 @@ export function PeoplePanel(props: SheetProps) {
             ? `${t('At', 'Di')} ${atPlace.name}${stay ? ` · ${stay}` : ''}`
             : stay || (point ? `${t('Updated', 'Terakhir')} ${formatWhen(point.updated_at)}` : t('Location paused', 'Lokasi dijeda'));
 
-        return <View key={member.user_id} style={[u.card, { padding: 14, borderColor: expanded ? palette.teal : palette.line }]}>
+        return <View key={member.user_id} style={{ borderTopWidth: index ? 1 : 0, borderTopColor: palette.line, backgroundColor: expanded ? '#FAFDFC' : palette.white }}>
           <Pressable
             accessibilityRole="button"
             onPress={() => isMe ? props.onRouteChange(member.user_id) : setSelectedPartner(cur => cur === member.user_id ? null : member.user_id)}
-            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12 }, pressed && { opacity: 0.78 }]}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingVertical: 14 }, pressed && { backgroundColor: '#F3F8F7' }]}
           >
-            <Avatar member={member} uri={props.avatars[member.user_id]} size={46} />
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text numberOfLines={1} style={u.rowTitle}>{member.nickname}{isMe ? ` (${t('You', 'Kamu')})` : ''}</Text>
-              <Text numberOfLines={1} style={u.detail}>{statusLine}</Text>
+            <View>
+              <Avatar member={member} uri={props.avatars[member.user_id]} size={46} ring={fresh ? palette.teal : undefined} />
+              <View style={{
+                position: 'absolute', right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6,
+                backgroundColor: fresh ? '#18A887' : '#B6C6C3',
+                borderWidth: 2, borderColor: palette.white,
+              }} />
             </View>
-            <View style={{ alignItems: 'flex-end', gap: 5 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: fresh ? '#E3F7F0' : '#F0F4F3', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 }}>
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fresh ? '#16967E' : '#9EB3AF' }} />
-                <Text style={{ color: fresh ? '#127D69' : palette.muted, fontSize: 10, fontWeight: '900' }}>{fresh ? t('Live', 'Aktif') : t('Paused', 'Jeda')}</Text>
+
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Text numberOfLines={1} style={[u.rowTitle, { flexShrink: 1 }]}>{member.nickname}</Text>
+                {isMe && <View style={{ backgroundColor: palette.soft, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 99 }}>
+                  <Text style={{ color: palette.muted, fontSize: 10, fontWeight: '800' }}>{t('You', 'Kamu')}</Text>
+                </View>}
               </View>
-              {typeof battery === 'number' && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+              <Text numberOfLines={1} style={[u.detail, movingLabel ? { color: palette.teal, fontWeight: '700' } : null]}>{statusLine}</Text>
+            </View>
+
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              {typeof battery === 'number' && <View style={{
+                flexDirection: 'row', alignItems: 'center', gap: 3,
+                backgroundColor: lowBattery ? palette.coralSoft : palette.soft,
+                paddingHorizontal: 8, paddingVertical: 4, borderRadius: 99,
+              }}>
                 <AppIcon name={charging ? 'battery-charging-outline' : lowBattery ? 'battery-dead-outline' : 'battery-half-outline'} size={13} color={charging ? palette.teal : lowBattery ? palette.coral : palette.muted} />
-                <Text style={{ color: charging ? palette.teal : lowBattery ? palette.coral : palette.muted, fontSize: 10, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{battery}%</Text>
+                <Text style={{ color: charging ? palette.teal : lowBattery ? palette.coral : palette.ink, fontSize: 11, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{battery}%</Text>
               </View>}
+              <AppIcon name={isMe ? 'chevron-forward' : expanded ? 'chevron-up' : 'chevron-down'} size={16} color={palette.muted} />
             </View>
           </Pressable>
 
-          {expanded && <View style={{ marginTop: 13, paddingTop: 12, borderTopWidth: 1, borderColor: palette.line, gap: 10 }}>
-            {awayText && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <AppIcon name="compass-outline" size={14} color={palette.teal} />
-              <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{awayText}</Text>
+          {expanded && <View style={{ paddingHorizontal: 15, paddingBottom: 15, gap: 11 }}>
+            {awayText && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: palette.mint, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 99 }}>
+              <AppIcon name="compass-outline" size={13} color={palette.deep} />
+              <Text style={{ color: palette.deep, fontSize: 11.5, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{awayText}</Text>
             </View>}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-              {quickPings.map(item => <Pressable key={item.label} accessibilityRole="button" disabled={props.busy} onPress={() => props.onSendPing(item.label)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: palette.soft, borderWidth: 1, borderColor: palette.line, borderRadius: 99, paddingHorizontal: 13, paddingVertical: 9 }, (pressed || props.busy) && { opacity: 0.68 }]}>
-                <AppIcon name={item.icon} size={15} color={item.color} />
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
+              {quickPings.map(item => <Pressable
+                key={item.label}
+                accessibilityRole="button"
+                disabled={props.busy}
+                onPress={() => props.onSendPing(item.label)}
+                style={({ pressed }) => [{
+                  flexDirection: 'row', alignItems: 'center', gap: 5,
+                  backgroundColor: palette.white, borderWidth: 1, borderColor: palette.lineStrong,
+                  borderRadius: 99, paddingHorizontal: 12, paddingVertical: 8,
+                }, (pressed || props.busy) && { opacity: 0.65 }]}
+              >
+                <AppIcon name={item.icon} size={14} color={item.color} />
                 <Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800' }}>{item.label}</Text>
               </Pressable>)}
             </ScrollView>
+
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <TextInput
-                style={{ flex: 1, minHeight: 40, borderRadius: 12, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.soft, paddingHorizontal: 12, color: palette.ink, fontSize: 13 }}
-                placeholder={t('Write a quick note...', 'Ketik kabar singkat...')}
+                style={{ flex: 1, minHeight: 42, borderRadius: 13, borderWidth: 1, borderColor: palette.lineStrong, backgroundColor: palette.white, paddingHorizontal: 13, color: palette.ink, fontSize: 13 }}
+                placeholder={t('Send a quick note...', 'Kirim kabar singkat...')}
                 placeholderTextColor={palette.muted}
                 maxLength={100}
                 value={customPing}
@@ -119,20 +166,31 @@ export function PeoplePanel(props: SheetProps) {
                 returnKeyType="send"
                 onSubmitEditing={() => { if (customPing.trim()) { props.onSendPing(customPing.trim()); setCustomPing(''); } }}
               />
-              <Pressable accessibilityRole="button" accessibilityLabel={t('Send note', 'Kirim kabar')} disabled={props.busy || !customPing.trim()} onPress={() => { props.onSendPing(customPing.trim()); setCustomPing(''); }} style={({ pressed }) => [{ width: 40, height: 40, borderRadius: 12, backgroundColor: palette.deep, alignItems: 'center', justifyContent: 'center', opacity: props.busy || !customPing.trim() ? 0.45 : pressed ? 0.75 : 1 }]}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('Send note', 'Kirim kabar')}
+                disabled={props.busy || !customPing.trim()}
+                onPress={() => { props.onSendPing(customPing.trim()); setCustomPing(''); }}
+                style={({ pressed }) => [{
+                  width: 42, height: 42, borderRadius: 13, backgroundColor: palette.deep,
+                  alignItems: 'center', justifyContent: 'center',
+                  opacity: props.busy || !customPing.trim() ? 0.4 : pressed ? 0.78 : 1,
+                }]}
+              >
                 <AppIcon name="send" size={16} color={palette.white} />
               </Pressable>
             </View>
+
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              <Pressable accessibilityRole="button" onPress={() => props.onRouteChange(member.user_id)} style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: '#E7F5F2', borderRadius: 12, paddingVertical: 10 }, pressed && { opacity: 0.75 }]}>
+              <Pressable accessibilityRole="button" onPress={() => props.onRouteChange(member.user_id)} style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: palette.mint, borderRadius: 13, paddingVertical: 11 }, pressed && { opacity: 0.75 }]}>
                 <AppIcon name="navigate-outline" size={15} color={palette.deep} />
                 <Text style={{ color: palette.deep, fontSize: 12, fontWeight: '900' }}>{t('Route', 'Rute')}</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => Linking.openURL('tel:')} style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: '#E7F5F2', borderRadius: 12, paddingVertical: 10 }, pressed && { opacity: 0.75 }]}>
+              <Pressable accessibilityRole="button" onPress={() => Linking.openURL('tel:')} style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: palette.mint, borderRadius: 13, paddingVertical: 11 }, pressed && { opacity: 0.75 }]}>
                 <AppIcon name="call-outline" size={15} color={palette.deep} />
                 <Text style={{ color: palette.deep, fontSize: 12, fontWeight: '900' }}>{t('Call', 'Telepon')}</Text>
               </Pressable>
-              {point && <Pressable accessibilityRole="button" onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${point.latitude},${point.longitude}`)} style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: palette.deep, borderRadius: 12, paddingVertical: 10 }, pressed && { opacity: 0.78 }]}>
+              {point && <Pressable accessibilityRole="button" onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${point.latitude},${point.longitude}`)} style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: palette.deep, borderRadius: 13, paddingVertical: 11 }, pressed && { opacity: 0.78 }]}>
                 <AppIcon name="map-outline" size={15} color={palette.white} />
                 <Text style={{ color: palette.white, fontSize: 12, fontWeight: '900' }}>{t('Directions', 'Arah')}</Text>
               </Pressable>}
@@ -140,38 +198,30 @@ export function PeoplePanel(props: SheetProps) {
           </View>}
         </View>;
       })}
-    </View>
-
-    {latestPing && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#EBF8F5', borderWidth: 1, borderColor: palette.line, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginTop: -4 }}>
-      <AppIcon name="chatbubble-ellipses-outline" size={16} color={palette.teal} />
-      <Text numberOfLines={1} style={[u.detail, { marginTop: 0, flex: 1 }]}>
-        <Text style={{ color: palette.ink, fontWeight: '800' }}>{pingMember?.nickname || t('Member', 'Anggota')}: </Text>
-        {latestPing.message} · {formatWhen(latestPing.created_at)}
-      </Text>
-    </View>}
-
-    <Card tone="soft">
-      <SettingRow
-        icon="navigate-outline"
-        title={t('Share my location', 'Berbagi lokasiku')}
-        detail={props.sharing ? props.backgroundSharing ? t('Active in background', 'Aktif di latar belakang') : t('Active while app is open', 'Aktif saat aplikasi terbuka') : t('Your location is hidden', 'Lokasimu disembunyikan')}
-        value={props.sharing}
-        disabled={props.busy}
-        onChange={props.onSharingChange}
-      />
     </Card>
 
-    <View>
-      <SectionTitle title={t('Latest activity', 'Aktivitas terbaru')} />
-      <Card>
-        {recent ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <IconTile name={recent.kind === 'arrived' ? 'location' : 'exit-outline'} tone={recent.kind === 'arrived' ? 'teal' : 'coral'} />
+    {(latestPing || recent) && <View>
+      <SectionTitle title={t('Recent', 'Terbaru')} />
+      <Card flush>
+        {latestPing && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingVertical: 13 }}>
+          <IconTile name={latestPing.message.startsWith('SOS:') ? 'warning' : 'chatbubble-ellipses-outline'} tone={latestPing.message.startsWith('SOS:') ? 'coral' : 'teal'} size={38} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={2} style={u.rowTitle}>{recentMember?.nickname || t('Member', 'Anggota')} {recent.kind === 'arrived' ? t('arrived at', 'tiba di') : t('left', 'pergi dari')} {recentPlace?.name || t('a place', 'tempat')}</Text>
-            <Text style={u.detail}>{formatWhen(recent.occurred_at)}</Text>
+            <Text numberOfLines={2} style={u.rowTitle}>
+              {pingMember?.nickname || t('Member', 'Anggota')}: <Text style={{ fontWeight: '600' }}>{latestPing.message}</Text>
+            </Text>
+            <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>{formatWhen(latestPing.created_at)}</Text>
           </View>
-        </View> : <Text style={[u.detail, { marginTop: 0 }]}>{t('No arrivals or departures yet.', 'Belum ada aktivitas tiba atau pergi.')}</Text>}
+        </View>}
+        {recent && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingVertical: 13, borderTopWidth: latestPing ? 1 : 0, borderTopColor: palette.line }}>
+          <IconTile name={recent.kind === 'arrived' ? 'location' : 'exit-outline'} tone={recent.kind === 'arrived' ? 'teal' : 'coral'} size={38} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={2} style={u.rowTitle}>
+              {recentMember?.nickname || t('Member', 'Anggota')} {recent.kind === 'arrived' ? t('arrived at', 'tiba di') : t('left', 'pergi dari')} {recentPlace?.name || t('a place', 'tempat')}
+            </Text>
+            <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>{formatWhen(recent.occurred_at)}</Text>
+          </View>
+        </View>}
       </Card>
-    </View>
+    </View>}
   </View>;
 }
