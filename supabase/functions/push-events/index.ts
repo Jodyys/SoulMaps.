@@ -7,11 +7,19 @@ const webhookSecret = Deno.env.get('WEBHOOK_SECRET');
 const expoAccessToken = Deno.env.get('EXPO_ACCESS_TOKEN');
 
 Deno.serve(async request => {
+  console.info('Push webhook invoked', { method: request.method });
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
-  if (!webhookSecret || request.headers.get('x-webhook-secret') !== webhookSecret) return new Response('Unauthorized', { status: 401 });
-  if (!url || !serviceKey || !expoAccessToken) return new Response('Missing server configuration', { status: 500 });
+  if (!webhookSecret || request.headers.get('x-webhook-secret') !== webhookSecret) {
+    console.warn('Push webhook rejected: secret missing or mismatched');
+    return new Response('Unauthorized', { status: 401 });
+  }
+  if (!url || !serviceKey || !expoAccessToken) {
+    console.error('Push webhook missing server configuration', { url: !!url, serviceKey: !!serviceKey, expoAccessToken: !!expoAccessToken });
+    return new Response('Missing server configuration', { status: 500 });
+  }
 
   const payload = await request.json().catch(() => null);
+  console.info('Push webhook payload', { table: payload?.table, type: payload?.type });
   if (payload?.type !== 'INSERT' || payload?.schema !== 'public' || !['place_events', 'pings'].includes(payload?.table) || !Number.isSafeInteger(payload?.record?.id)) {
     return new Response('Invalid event', { status: 400 });
   }
@@ -39,11 +47,14 @@ Deno.serve(async request => {
     message: event.message,
   };
   const receivers = (members || []).filter(member => member.user_id !== event.user_id).map(member => member.user_id);
-  if (!receivers.length) return Response.json({ sent: 0 });
+  if (!receivers.length) return Response.json({ sent: 0, reason: 'no_other_members' });
 
   const { data: devices, error: tokenError } = await db.from('push_tokens').select('token').in('user_id', receivers);
   if (tokenError) return new Response('Push tokens unavailable', { status: 500 });
-  if (!devices?.length) return Response.json({ sent: 0 });
+  if (!devices?.length) {
+    console.warn('Push skipped: no registered device for the other circle members', { table: payload.table });
+    return Response.json({ sent: 0, reason: 'no_registered_devices' });
+  }
 
   // Only sign the sender's existing private avatar after confirming a receiver has opted in to push.
   // The URL is short lived and never persisted in the database or application logs.
@@ -64,15 +75,21 @@ Deno.serve(async request => {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${expoAccessToken}` },
       body: JSON.stringify(batch.map(device => isPing ? event.message.startsWith('SOS:') ? sosPushMessage(device.token, details) : pingPushMessage(device.token, { ...details, avatarUrl }) : pushMessage(device.token, { ...details, avatarUrl }))),
     });
-    if (!response.ok) return new Response('Expo push service failed', { status: 502 });
+    if (!response.ok) {
+      console.error('Expo push request failed', { status: response.status, table: payload.table });
+      return Response.json({ sent, error: 'expo_request_failed', status: response.status }, { status: 502 });
+    }
     const result = await response.json();
     const tickets = Array.isArray(result.data) ? result.data : [];
+    if (!tickets.length) console.error('Expo push returned no tickets', { table: payload.table, errors: result.errors?.map((item: { code?: string }) => item.code) });
     for (let index = 0; index < tickets.length; index++) {
       if (tickets[index]?.status === 'ok') sent++;
+      if (tickets[index]?.status === 'error') console.error('Expo push ticket failed', { table: payload.table, code: tickets[index]?.details?.error || 'unknown' });
       if (tickets[index]?.details?.error === 'DeviceNotRegistered') {
         await db.from('push_tokens').delete().eq('token', batch[index].token);
       }
     }
   }
-  return Response.json({ sent });
+  console.info('Push event processed', { table: payload.table, receivers: receivers.length, devices: devices.length, sent });
+  return Response.json({ sent, devices: devices.length });
 });

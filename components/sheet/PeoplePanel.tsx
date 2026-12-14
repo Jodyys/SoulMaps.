@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import type { SheetProps } from './types';
 import { Avatar, Card, IconTile, SectionTitle, formatWhen, palette, u } from './ui';
 import { AppIcon } from '../AppIcon';
@@ -19,7 +19,6 @@ export function PeoplePanel(props: SheetProps) {
   const showDialog = useAppDialog();
   const [selectedPartner, setSelectedPartner] = useState<string | null>(null);
   const [customPing, setCustomPing] = useState('');
-  const [selectedNote, setSelectedNote] = useState<string | null>(null);
   const current = props.positions.filter(position => Date.now() - Date.parse(position.updated_at) < 5 * 60_000).length;
   const ownPoint = props.positions.find(position => position.user_id === props.userId);
   const recent = props.events[0];
@@ -38,12 +37,11 @@ export function PeoplePanel(props: SheetProps) {
     { emoji: '🚗', label: t('On my way', 'Lagi ke sana'), message: '🚗 Aku lagi ke sana!' },
     { emoji: '📞', label: t('Call me', 'Telepon aku'), message: '📞 Telepon aku ya!' },
   ];
-  const noteText = customPing.trim() || selectedNote || '';
+  const noteText = customPing.trim();
   const sendNote = () => {
     if (!noteText || props.busy) return;
     props.onSendPing(noteText);
     setCustomPing('');
-    setSelectedNote(null);
   };
   const openWhatsApp = () => {
     if (!partner) return;
@@ -169,12 +167,11 @@ export function PeoplePanel(props: SheetProps) {
     {partner && <View>
       <SectionTitle title={t('Send a note', 'Kirim kabar')} aside={t('To the circle', 'Ke seluruh grup')} />
       <Card>
-        <Text style={{ color: palette.muted, fontSize: 12, marginBottom: 12 }}>{t('Choose a note or write your own', 'Pilih kabar atau tulis pesanmu sendiri')}</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {quickPings.map(item => <Pressable key={item.label} accessibilityRole="button" accessibilityState={{ selected: selectedNote === item.message }} disabled={props.busy} onPress={() => { setSelectedNote(item.message); setCustomPing(''); }} style={({ pressed }) => [{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 13, backgroundColor: selectedNote === item.message ? palette.mint : palette.soft, borderRadius: 14, borderWidth: 1, borderColor: selectedNote === item.message ? palette.teal : palette.line, opacity: pressed || props.busy ? 0.7 : 1 }]}><Text style={{ fontSize: 18 }}>{item.emoji}</Text><Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800' }}>{item.label}</Text></Pressable>)}
-        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 8 }}>
+          {quickPings.map(item => <Pressable key={item.label} accessibilityRole="button" accessibilityLabel={t(`Send ${item.label}`, `Kirim ${item.label}`)} disabled={props.busy} onPress={() => props.onSendPing(item.message)} style={({ pressed }) => [{ minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14, backgroundColor: palette.soft, borderRadius: 23, borderWidth: 1, borderColor: palette.line, opacity: pressed || props.busy ? 0.65 : 1 }]}><Text style={{ fontSize: 17 }}>{item.emoji}</Text><Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800' }}>{item.label}</Text></Pressable>)}
+        </ScrollView>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 15 }}>
-          <TextInput style={{ flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: palette.lineStrong, backgroundColor: palette.white, paddingHorizontal: 13, color: palette.ink, fontSize: 13 }} placeholder={t('Write a short message…', 'Tulis pesan singkat…')} placeholderTextColor={palette.muted} maxLength={100} value={customPing} onChangeText={value => { setCustomPing(value); if (value) setSelectedNote(null); }} returnKeyType="send" onSubmitEditing={sendNote} />
+          <TextInput style={{ flex: 1, minHeight: 48, borderRadius: 24, borderWidth: 1, borderColor: palette.lineStrong, backgroundColor: palette.white, paddingHorizontal: 16, color: palette.ink, fontSize: 13 }} placeholder={t('Write a short message…', 'Tulis pesan singkat…')} placeholderTextColor={palette.muted} maxLength={100} value={customPing} onChangeText={setCustomPing} returnKeyType="send" onSubmitEditing={sendNote} />
           <Pressable accessibilityRole="button" accessibilityLabel={t('Send note', 'Kirim kabar')} disabled={props.busy || !noteText} onPress={sendNote} style={({ pressed }) => [{ width: 48, height: 48, borderRadius: 14, backgroundColor: noteText ? palette.deep : palette.lineStrong, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.78 : 1 }]}><AppIcon name="send" size={19} color={palette.white} /></Pressable>
         </View>
         <Pressable accessibilityRole="button" onPress={openWhatsApp} style={({ pressed }) => [{ alignSelf: 'flex-start', minHeight: 36, marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 7, opacity: pressed ? 0.65 : 1 }]}><AppIcon name="logo-whatsapp" size={17} color={palette.teal} /><Text style={{ color: palette.teal, fontSize: 12, fontWeight: '800' }}>{t('Chat on WhatsApp', `Chat ${partner.nickname} di WhatsApp`)}</Text><AppIcon name="chevron-forward" size={13} color={palette.teal} /></Pressable>
