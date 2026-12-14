@@ -32,6 +32,12 @@ type Props = {
 };
 
 const TAB_BAR_HEIGHT = 74;
+const reactionBurst = [
+  { x: -125, y: -125, size: 66 }, { x: -35, y: -205, size: 100 },
+  { x: 105, y: -115, size: 62 }, { x: -108, y: 28, size: 52 },
+  { x: 58, y: 28, size: 88 }, { x: -20, y: -12, size: 76 },
+  { x: 130, y: 110, size: 42 }, { x: -150, y: 120, size: 34 },
+];
 
 const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName; label: string }[] = [
   { key: 'people', icon: 'people-outline', activeIcon: 'people', label: 'Circle' },
@@ -66,8 +72,8 @@ export function GroupDetail(props: Props) {
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
   const [sosOpen, setSosOpen] = useState(false);
-  const [reaction, setReaction] = useState<{ icon: IconName; color: string; message: string; senderId?: string } | null>(null);
-  const reactionScale = useRef(new Animated.Value(0.55)).current;
+  const [reaction, setReaction] = useState<{ kind: 'love' | 'safe' | 'way' | 'call' | 'note'; emoji: string; message: string; senderId?: string } | null>(null);
+  const reactionFlight = useRef(new Animated.Value(0)).current;
   const reactionOpacity = useRef(new Animated.Value(0)).current;
   const lastSeenPing = useRef<number | null>(null);
   const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -75,15 +81,17 @@ export function GroupDetail(props: Props) {
   const showReaction = (message: string, senderId?: string) => {
     const isLove = message.includes('Sayang') || message.includes('Love');
     const isSafe = message.includes('Hati-hati') || message.includes('Safe');
-    setReaction({ icon: isLove ? 'heart' : isSafe ? 'shield-checkmark' : message.includes('sana') ? 'car' : 'chatbubble-ellipses', color: isLove ? colors.coral : colors.teal, message, senderId });
+    const kind = isLove ? 'love' : isSafe ? 'safe' : message.includes('sana') ? 'way' : message.includes('Telepon') || message.includes('Call') ? 'call' : 'note';
+    setReaction({ kind, emoji: kind === 'love' ? '❤️' : kind === 'safe' ? '🛡️' : kind === 'way' ? '🚗' : kind === 'call' ? '📞' : '💬', message, senderId });
+    props.mapRef.current?.playReactionSound(kind);
     if (reactionTimer.current) clearTimeout(reactionTimer.current);
-    reactionScale.setValue(0.55);
+    reactionFlight.setValue(0);
     reactionOpacity.setValue(0);
     Animated.parallel([
-      Animated.spring(reactionScale, { toValue: 1, damping: 11, stiffness: 170, useNativeDriver: true }),
+      Animated.timing(reactionFlight, { toValue: 1, duration: 1550, useNativeDriver: true }),
       Animated.timing(reactionOpacity, { toValue: 1, duration: 210, useNativeDriver: true }),
     ]).start();
-    reactionTimer.current = setTimeout(() => Animated.timing(reactionOpacity, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => setReaction(null)), 1900);
+    reactionTimer.current = setTimeout(() => Animated.timing(reactionOpacity, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => setReaction(null)), 1550);
   };
   useEffect(() => {
     const latest = props.pings[0];
@@ -298,9 +306,13 @@ export function GroupDetail(props: Props) {
       </>}
     </Animated.View>
 
-    {reaction && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: '25%', alignSelf: 'center', alignItems: 'center', opacity: reactionOpacity, transform: [{ scale: reactionScale }] }}>
-      <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', elevation: 12, shadowColor: '#062D30', shadowOpacity: 0.2, shadowRadius: 18 }}><AppIcon name={reaction.icon} size={55} color={reaction.color} /></View>
-    </Animated.View>}
+    {reaction && <View pointerEvents="none" style={{ position: 'absolute', left: '50%', top: '35%', width: 1, height: 1 }}>
+      {reactionBurst.slice(0, reaction.kind === 'love' ? 8 : 5).map((item, index) => <Animated.Text key={index} style={{ position: 'absolute', fontSize: item.size, opacity: reactionOpacity, transform: [
+        { translateX: item.x - item.size / 2 },
+        { translateY: reactionFlight.interpolate({ inputRange: [0, 1], outputRange: [45, item.y] }) },
+        { scale: reactionFlight.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0.25, 1.15, 0.95] }) },
+      ] }}>{reaction.emoji}</Animated.Text>)}
+    </View>}
     {reaction?.senderId && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 68, left: 18, right: 18, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 17, backgroundColor: colors.white, elevation: 12, shadowColor: '#062D30', shadowOpacity: 0.15, shadowRadius: 12, opacity: reactionOpacity }}>
       {props.avatars[reaction.senderId] ? <Image source={{ uri: props.avatars[reaction.senderId] }} style={{ width: 38, height: 38, borderRadius: 19 }} /> : <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="person" size={19} color={colors.deep} /></View>}
       <View style={{ flex: 1 }}><Text style={{ color: colors.ink, fontSize: 13, fontWeight: '800' }}>{props.members.find(member => member.user_id === reaction.senderId)?.nickname || 'Anggota'}</Text><Text numberOfLines={1} style={{ color: colors.muted, fontSize: 12 }}>{reaction.message}</Text></View>

@@ -30,6 +30,7 @@ export type LeafletCircleItem = {
 export type LeafletMapRef = {
   animateToRegion: (region: MapRegion, durationMs?: number) => void;
   fitMembers: () => void;
+  playReactionSound: (kind: 'love' | 'safe' | 'way' | 'call' | 'note') => void;
 };
 
 type Props = {
@@ -328,6 +329,60 @@ const HTML = `<!DOCTYPE html>
         duration: 0.5
       });
     };
+    // Short, original UI cues; generated locally so they also work without a network connection.
+    window.playReactionSound = function(kind) {
+      try {
+        if (kind === 'love') {
+          var kiss = window.reactionKissSample || (window.reactionKissSample = new Audio('https://sfxmint.com/dl/kiss-lip-smack-01.mp3'));
+          kiss.preload = 'auto';
+          try { kiss.currentTime = 0; } catch (_) {}
+          kiss.play().catch(function() { window.playReactionSound('note'); });
+          return;
+        }
+        var AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        var ctx = window.reactionAudioContext || (window.reactionAudioContext = new AudioContext());
+        if (ctx.state === 'suspended') ctx.resume();
+        var now = ctx.currentTime;
+        function tone(startHz, endHz, delay, duration, volume, wave) {
+          var osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = wave || 'sine';
+          osc.frequency.setValueAtTime(startHz, now + delay);
+          osc.frequency.exponentialRampToValueAtTime(endHz, now + delay + duration);
+          gain.gain.setValueAtTime(0.001, now + delay);
+          gain.gain.linearRampToValueAtTime(volume, now + delay + Math.min(0.025, duration / 3));
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + duration);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + delay); osc.stop(now + delay + duration + 0.01);
+        }
+        function breath(delay, duration, volume, cutoff) {
+          var buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+          var data = buffer.getChannelData(0);
+          for (var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          var source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+          source.buffer = buffer; filter.type = 'lowpass'; filter.frequency.value = cutoff;
+          gain.gain.setValueAtTime(0.001, now + delay);
+          gain.gain.linearRampToValueAtTime(volume, now + delay + duration * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + duration);
+          source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+          source.start(now + delay);
+        }
+        if (kind === 'safe') {
+          tone(660, 880, 0, 0.17, 0.12);
+          tone(880, 1175, 0.16, 0.28, 0.10);
+        } else if (kind === 'way') {
+          breath(0, 0.33, 0.055, 2200);
+          tone(240, 540, 0.04, 0.32, 0.11, 'triangle');
+        } else if (kind === 'call') {
+          tone(660, 660, 0, 0.12, 0.11);
+          tone(880, 880, 0.16, 0.12, 0.11);
+          tone(660, 660, 0.32, 0.12, 0.10);
+        } else {
+          breath(0, 0.13, 0.08, 1500);
+          tone(420, 670, 0.06, 0.18, 0.10);
+        }
+      } catch (_) {}
+    };
   </script>
 </body>
 </html>`;
@@ -382,6 +437,10 @@ export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(p
       if (!ready) return;
       webRef.current?.injectJavaScript('window.fitMembers(true); true;');
     },
+    playReactionSound(kind) {
+      if (!ready) return;
+      webRef.current?.injectJavaScript(`window.playReactionSound(${JSON.stringify(kind)}); true;`);
+    },
   }), [ready]);
 
   return (
@@ -390,6 +449,7 @@ export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(p
         ref={webRef}
         originWhitelist={['*']}
         source={{ html: HTML }}
+        mediaPlaybackRequiresUserAction={false}
         onLoadEnd={() => setReady(true)}
         onMessage={(event: { nativeEvent: { data: string } }) => {
           try {
