@@ -252,15 +252,13 @@ export function GroupDetail(props: Props) {
       <FloatingButton icon="person-add-outline" label="Invite member" onPress={() => showDialog({ title: t('Invite to circle', 'Undang ke grup'), message: t(`Share code ${props.group.invite_code} with someone you trust.`, `Bagikan kode ${props.group.invite_code} ke orang yang kamu percaya.`), tone: 'info' })} />
     </View></>
 
+    {!expanded && <Animated.View style={{ position: 'absolute', left: 16, bottom: expandedHeight + 14, transform: [{ translateY }] }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('SOS Emergency Alert', 'Peringatan Darurat SOS')} onPress={() => setSosOpen(true)} style={({ pressed }) => [{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14, borderRadius: 18, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, elevation: 2, opacity: pressed ? 0.72 : 1 }]}>
+        <AppIcon name="warning" size={18} color={colors.coral} />
+        <Text style={{ color: colors.deep, fontSize: 12, fontWeight: '900' }}>SOS</Text>
+      </Pressable>
+    </Animated.View>}
     {!expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
-      <FloatingButton
-        icon="warning"
-        label={t('SOS Emergency Alert', 'Peringatan Darurat SOS')}
-        color={colors.coral}
-        bg={colors.coralSoft}
-        borderColor="rgba(223,90,71,0.24)"
-        onPress={() => setSosOpen(true)}
-      />
       <View style={{
         width: 44, borderRadius: 18, backgroundColor: '#FFFFFF',
         borderWidth: 1, borderColor: colors.line, overflow: 'hidden',
@@ -306,8 +304,8 @@ export function GroupDetail(props: Props) {
       </>}
     </Animated.View>
 
-    {reaction && <View pointerEvents="none" style={{ position: 'absolute', left: '50%', top: '35%', width: 1, height: 1 }}>
-      {reactionBurst.slice(0, reaction.kind === 'love' ? 8 : 5).map((item, index) => <Animated.Text key={index} style={{ position: 'absolute', fontSize: item.size, opacity: reactionOpacity, transform: [
+    {reaction && <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {reactionBurst.slice(0, reaction.kind === 'love' ? 8 : 5).map((item, index) => <Animated.Text key={index} style={{ position: 'absolute', left: '50%', top: '39%', fontSize: item.size, opacity: reactionOpacity, transform: [
         { translateX: item.x - item.size / 2 },
         { translateY: reactionFlight.interpolate({ inputRange: [0, 1], outputRange: [45, item.y] }) },
         { scale: reactionFlight.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0.25, 1.15, 0.95] }) },
