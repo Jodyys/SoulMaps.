@@ -165,6 +165,16 @@ export function GroupDetail(props: Props) {
     };
   }), [props.positions, props.members, props.avatars, props.stays, props.journeys, t]);
 
+  const latestDayRoute = useMemo(() => {
+    if (tab !== 'routes' || !props.route.length) return [];
+    const last = new Date(props.route[props.route.length - 1].recorded_at);
+    const key = `${last.getFullYear()}-${last.getMonth()}-${last.getDate()}`;
+    return props.route.filter(p => {
+      const d = new Date(p.recorded_at);
+      return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === key;
+    });
+  }, [tab, props.route]);
+
   return <View style={[styles.flex, { backgroundColor: '#FAFAF7' }]}>
     <LeafletMap
       ref={props.mapRef}
@@ -175,7 +185,7 @@ export function GroupDetail(props: Props) {
       circles={tab === 'places' ? props.places : []}
       showPlaceLabels={false}
       draftPlace={null}
-      route={tab === 'routes' ? props.route : []}
+      route={latestDayRoute}
     />
 
     <><View style={{ position: 'absolute', top: 14, left: 16 }}>

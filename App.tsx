@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Image, Linking, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Linking, StatusBar, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { LeafletMapRef } from './components/LeafletMap';
 import * as Battery from 'expo-battery';
@@ -11,7 +11,6 @@ import { currentBatteryInfo, LOCATION_TASK, TRACKING_GROUP_KEY } from './lib/tra
 import { notifyAboutLowBattery, notifyAboutNewActivity, notifyAboutNewPing, useNotifications } from './lib/useNotifications';
 import { useLocationSharing } from './lib/useLocationSharing';
 import { chooseAndUploadAvatar } from './lib/profile';
-import { cacheAvatar } from './lib/avatarCache';
 import { stationarySince } from './lib/stayDuration';
 import { detectJourneys } from './lib/autoJourney';
 import { normalizeContactPhone } from './lib/contactPhone';
@@ -144,6 +143,7 @@ export default function App() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'locations', filter: `group_id=eq.${selected.id}` }, () => refresh(selected.id))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'place_events', filter: `group_id=eq.${selected.id}` }, () => refresh(selected.id))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'pings', filter: `group_id=eq.${selected.id}` }, () => refresh(selected.id))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => { lastAvatarSync.current = 0; refresh(selected.id); })
       .subscribe();
     return () => { clearInterval(timer); supabase.removeChannel(channel); };
   }, [selected?.id]);
@@ -263,9 +263,7 @@ export default function App() {
           if (activeGroup.current === groupId) setPhones(Object.fromEntries((profiles || []).map(profile => [profile.user_id, (profile as { phone_e164?: string | null }).phone_e164]).filter((entry): entry is [string, string] => Boolean(entry[1]))));
           const images = await Promise.all((profiles || []).filter(profile => profile.avatar_path).map(async profile => {
             const { data } = await supabase.storage.from('avatars').createSignedUrl(profile.avatar_path!, 3600);
-            if (!data?.signedUrl) return null;
-            try { return [profile.user_id, await cacheAvatar(profile.user_id, profile.avatar_path!, data.signedUrl)] as const; }
-            catch { return [profile.user_id, data.signedUrl] as const; }
+            return data?.signedUrl ? ([profile.user_id, data.signedUrl] as const) : null;
           }));
           if (activeGroup.current === groupId) setAvatars(current => ({ ...current, ...Object.fromEntries(images.filter((entry): entry is readonly [string, string] => !!entry)) }));
           if (activeGroup.current === groupId) lastAvatarSync.current = Date.now();
@@ -483,6 +481,7 @@ export default function App() {
 
   if (loading) return (
     <SafeAreaView style={{ flex: 1, backgroundColor: '#0B4B4C', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <StatusBar barStyle="light-content" />
       <Image source={require('./assets/soulmaps-splash.png')} fadeDuration={0} resizeMode="contain" style={{ width: 188, height: 150 }} />
       <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', letterSpacing: -0.8, marginTop: 18 }}>SoulMaps</Text>
       <Text style={{ color: '#B7DFD9', fontSize: 13, fontWeight: '600', marginTop: 4 }}>Stay close, anywhere.</Text>
@@ -497,6 +496,7 @@ export default function App() {
 
   const uiBusy = busy || pushBusy || trackingBusy;
   return <SafeAreaView style={styles.page}>
+    <StatusBar barStyle="dark-content" />
     {!selected && <><View style={styles.header}><View style={styles.brandRow}><Image source={require('./assets/soulmaps-mark.png')} fadeDuration={0} style={{ width: 36, height: 36, borderRadius: 11 }} /><Text style={styles.brandText}>SoulMaps</Text></View><UiButton label="Sign out" secondary compact disabled={uiBusy} onPress={signOut} /></View><GroupControls
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}
       groups={groups} busy={uiBusy}

@@ -39,7 +39,7 @@ type Props = {
   circles?: LeafletCircleItem[];
   showPlaceLabels?: boolean;
   draftPlace?: { latitude: number; longitude: number } | null;
-  route?: { latitude: number; longitude: number }[];
+  route?: { latitude: number; longitude: number; recorded_at?: string }[];
   onLongPress?: (coordinate: { latitude: number; longitude: number }) => void;
 };
 
@@ -192,11 +192,35 @@ const HTML = `<!DOCTYPE html>
       });
 
       if (payload.route && payload.route.length > 1) {
-        var latlngs = payload.route.map(function(p) { return [p.latitude, p.longitude]; });
-        L.polyline(latlngs, { color: '#0F9D9C', weight: 4, opacity: 0.9 }).addTo(layerGroup);
-        L.circleMarker(latlngs[0], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#0F9D9C', fillOpacity: 1 }).addTo(layerGroup);
-        L.circleMarker(latlngs[latlngs.length - 1], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#E88E73', fillOpacity: 1 }).addTo(layerGroup);
-        map.fitBounds(latlngs, { padding: [24, 24], animate: false });
+        function distM(a, b) {
+          var dLat = (a.latitude - b.latitude) * 111320;
+          var dLng = (a.longitude - b.longitude) * 111320 * Math.cos(a.latitude * Math.PI / 180);
+          return Math.hypot(dLat, dLng);
+        }
+        var segments = [];
+        var current = [];
+        for (var i = 0; i < payload.route.length; i++) {
+          var pt = payload.route[i];
+          if (current.length) {
+            var prev = current[current.length - 1];
+            var gapMs = (pt.recorded_at && prev.recorded_at) ? (Date.parse(pt.recorded_at) - Date.parse(prev.recorded_at)) : 0;
+            if (gapMs > 15 * 60000 || distM(prev, pt) > 2000) {
+              if (current.length > 1) segments.push(current);
+              current = [];
+            }
+          }
+          current.push(pt);
+        }
+        if (current.length > 1) segments.push(current);
+        var allLatLngs = [];
+        segments.forEach(function(seg) {
+          var pts = seg.map(function(p) { return [p.latitude, p.longitude]; });
+          L.polyline(pts, { color: '#0F9D9C', weight: 4, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(layerGroup);
+          L.circleMarker(pts[0], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#0F9D9C', fillOpacity: 1 }).addTo(layerGroup);
+          L.circleMarker(pts[pts.length - 1], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#E88E73', fillOpacity: 1 }).addTo(layerGroup);
+          allLatLngs = allLatLngs.concat(pts);
+        });
+        if (allLatLngs.length > 1) map.fitBounds(allLatLngs, { padding: [24, 24], animate: false });
       }
 
       if (payload.draftPlace) {
@@ -230,9 +254,10 @@ const HTML = `<!DOCTYPE html>
     };
 
     function buildPinIcon(m) {
+      var initial = esc((m.nickname || '?').slice(0, 1).toUpperCase());
       var avatar = m.photo
-        ? '<img src="' + esc(m.photo) + '" />'
-        : '<span class="pin-initial">' + esc((m.nickname || '?').slice(0, 1).toUpperCase()) + '</span>';
+        ? '<img src="' + esc(m.photo) + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" /><span class="pin-initial" style="display:none">' + initial + '</span>'
+        : '<span class="pin-initial">' + initial + '</span>';
       var pill = m.label ? '<div class="pin-pill"><span class="pin-dot"></span><span>' + esc(m.label) + '</span></div>' : '';
       var batteryPct = typeof m.batteryPct === 'number' && isFinite(m.batteryPct) ? Math.max(0, Math.min(100, Math.round(m.batteryPct))) : null;
       var battery = batteryPct !== null

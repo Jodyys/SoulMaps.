@@ -33,10 +33,12 @@ export function useLocationSharing(
   async function toggleSharing(enabled: boolean) {
     if (!selected || !session) return;
     setTrackingBusy(true);
-    if (enabled) {
-      const permission = await Location.requestForegroundPermissionsAsync();
-      if (permission.status !== 'granted') { setTrackingBusy(false); return showError('Izin lokasi diperlukan untuk mulai berbagi.'); }
-      try {
+    try {
+      if (enabled) {
+        const servicesOn = await Location.hasServicesEnabledAsync().catch(() => true);
+        if (!servicesOn) return showError('Aktifkan GPS / Layanan Lokasi di pengaturan HP terlebih dahulu.');
+        const permission = await Location.requestForegroundPermissionsAsync();
+        if (permission.status !== 'granted') return showError('Izin lokasi diperlukan untuk mulai berbagi. Buka Izin lokasi di bawah untuk mengaktifkan.');
         const groupId = selected.id;
         const userId = session.user.id;
         const publish = async (position: Location.LocationObject) => {
@@ -53,42 +55,49 @@ export function useLocationSharing(
           if (error) throw error;
           refresh(groupId);
         };
-        await publish(await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+        const initialPosition = await Promise.race([
+          Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).catch(() => null),
+          new Promise<null>(resolve => setTimeout(() => resolve(null), 8000)),
+        ]) || await Location.getLastKnownPositionAsync().catch(() => null);
+        if (initialPosition) await publish(initialPosition);
         if (await TaskManager.isAvailableAsync()) {
-          const backgroundPermission = await Location.requestBackgroundPermissionsAsync();
+          const backgroundPermission = await Location.requestBackgroundPermissionsAsync().catch(() => ({ status: 'denied' as const }));
           if (backgroundPermission.status === 'granted') {
             localStorage.setItem(TRACKING_GROUP_KEY, groupId);
             try {
               await Location.startLocationUpdatesAsync(LOCATION_TASK, {
-                accuracy: Location.Accuracy.Balanced, timeInterval: 15000, distanceInterval: 30,
+                accuracy: Location.Accuracy.High, timeInterval: 8000, distanceInterval: 15,
                 foregroundService: { notificationTitle: 'SoulMaps is sharing your location', notificationBody: 'Open the app to pause sharing.' },
               });
               setBackgroundSharing(true);
-            } catch (error) { localStorage.removeItem(TRACKING_GROUP_KEY); throw error; }
+            } catch {
+              localStorage.removeItem(TRACKING_GROUP_KEY);
+            }
           }
         }
         if (!localStorage.getItem(TRACKING_GROUP_KEY)) {
-          watcher.current = await Location.watchPositionAsync({ accuracy: Location.Accuracy.Balanced, timeInterval: 15000, distanceInterval: 30 }, position => {
+          watcher.current = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, timeInterval: 8000, distanceInterval: 15 }, position => {
             publish(position).catch(error => showError(String(error)));
           });
         }
         setSharing(true);
-      } catch (error) { showError(String(error)); }
-    } else {
-      watcher.current?.remove(); watcher.current = null;
-      try {
+      } else {
+        watcher.current?.remove(); watcher.current = null;
         if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) await Location.stopLocationUpdatesAsync(LOCATION_TASK);
-      } catch (error) { setTrackingBusy(false); return showError(String(error)); }
-      localStorage.removeItem(TRACKING_GROUP_KEY);
-      setSharing(false); setBackgroundSharing(false);
-      const { error } = await supabase.from('locations').delete().eq('group_id', selected.id).eq('user_id', session.user.id);
-      if (error) showError(`Pelacakan berhenti, tetapi lokasi terakhir belum terhapus dari server: ${error.message}`);
-      const { error: historyError } = await supabase.from('location_history').delete().eq('group_id', selected.id).eq('user_id', session.user.id);
-      if (historyError) showError(`Riwayat lokasimu belum terhapus dari server: ${historyError.message}`);
-      clearOwnRoute();
-      await refresh(selected.id);
+        localStorage.removeItem(TRACKING_GROUP_KEY);
+        setSharing(false); setBackgroundSharing(false);
+        const { error } = await supabase.from('locations').delete().eq('group_id', selected.id).eq('user_id', session.user.id);
+        if (error) showError(`Pelacakan berhenti, tetapi lokasi terakhir belum terhapus dari server: ${error.message}`);
+        const { error: historyError } = await supabase.from('location_history').delete().eq('group_id', selected.id).eq('user_id', session.user.id);
+        if (historyError) showError(`Riwayat lokasimu belum terhapus dari server: ${historyError.message}`);
+        clearOwnRoute();
+        await refresh(selected.id);
+      }
+    } catch (error) {
+      showError(String(error));
+    } finally {
+      setTrackingBusy(false);
     }
-    setTrackingBusy(false);
   }
 
   return { sharing, backgroundSharing, trackingBusy, toggleSharing };

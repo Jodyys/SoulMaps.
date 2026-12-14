@@ -18,7 +18,7 @@ function OverviewRow({ icon, title, detail, onPress, value, onChange, disabled }
   return <Pressable accessibilityRole={onChange ? 'switch' : 'button'} accessibilityState={onChange ? { checked: value } : undefined} disabled={disabled || (!onPress && !onChange)} onPress={onPress || (onChange ? () => onChange(!value) : undefined)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 62 }, pressed && { backgroundColor: palette.soft }]}>
     <View style={{ width: 39, height: 39, borderRadius: 11, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center' }}><AppIcon name={icon} size={20} color={palette.deep} /></View>
     <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14, fontWeight: '800' }}>{title}</Text>{detail && <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 11.5, marginTop: 3 }}>{detail}</Text>}</View>
-    {onChange ? <Switch pointerEvents="none" value={Boolean(value)} trackColor={{ false: '#D4DFDD', true: '#78CFC6' }} thumbColor={value ? palette.deep : palette.white} /> : <AppIcon name="chevron-forward" size={17} color={palette.muted} />}
+    {onChange ? <Switch value={Boolean(value)} disabled={disabled} onValueChange={onChange} trackColor={{ false: '#D4DFDD', true: '#78CFC6' }} thumbColor={value ? palette.deep : palette.white} /> : <AppIcon name="chevron-forward" size={17} color={palette.muted} />}
   </Pressable>;
 }
 

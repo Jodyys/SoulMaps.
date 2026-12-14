@@ -119,7 +119,24 @@ export function groupRouteByDay(points: RoutePoint[], places: Place[], lang: 'en
       }
       flush();
 
-      const reversedTrips = trips.reverse();
+      const merged: TripSegment[] = [];
+      for (const seg of trips) {
+        const prev = merged[merged.length - 1];
+        const bothStays = prev && prev.distanceKm < 0.1 && seg.distanceKm < 0.1;
+        const sameSpot = bothStays && (
+          prev.endLabel === seg.endLabel ||
+          distanceMeters(prev.points[prev.points.length - 1], seg.points[0]) <= 180
+        );
+        if (sameSpot) {
+          prev.endTime = seg.endTime;
+          prev.durationMin = Math.max(1, Math.round((Date.parse(prev.endTime) - Date.parse(prev.startTime)) / 60_000));
+          prev.points = [...prev.points, ...seg.points];
+        } else {
+          merged.push(seg);
+        }
+      }
+
+      const reversedTrips = merged.reverse();
       const totalKm = reversedTrips.reduce((sum, trip) => sum + trip.distanceKm, 0);
       return { dateKey, label: dayLabel(dateKey, lang), totalKm, trips: reversedTrips, points: dayPoints };
     });

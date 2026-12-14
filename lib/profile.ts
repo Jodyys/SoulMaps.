@@ -2,14 +2,17 @@ import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
 import { supabase } from './supabase';
 
-const extensions: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const extensions: Record<string, string> = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+const uriMime: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
 export async function chooseAndUploadAvatar(userId: string): Promise<string | null> {
   const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.75 });
   if (picked.canceled) return null;
   const asset = picked.assets[0];
   const file = new File(asset.uri);
-  const mime = asset.mimeType || file.type;
+  const uriExt = asset.uri.split('?')[0].split('.').pop()?.toLowerCase() || '';
+  const rawMime = (asset.mimeType || file.type || uriMime[uriExt] || 'image/jpeg').toLowerCase();
+  const mime = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
   const extension = extensions[mime];
   const bytes = await file.bytes();
   if (!extension || !bytes.byteLength || bytes.byteLength > 2 * 1024 * 1024) throw new Error('Choose a JPG, PNG, or WebP image under 2 MB.');
