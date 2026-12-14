@@ -9,7 +9,7 @@ export type SheetProps = {
   localAlerts: boolean; pushEnabled: boolean; pushAvailable: boolean; busy: boolean;
   draftPlace: { latitude: number; longitude: number } | null; placeName: string; placeRadius: number;
   onStartPlace: () => void;
-  onPlaceNameChange: (value: string) => void; onPlaceRadiusChange: (value: number) => void; onSavePlace: () => void; onRemovePlace: (place: Place) => void;
+  onPlaceNameChange: (value: string) => void; onPlaceRadiusChange: (value: number) => void; onSavePlace: () => void; onUpdatePlace: (place: Place, name: string, radius: number) => Promise<boolean>; onRemovePlace: (place: Place) => void;
   onRouteChange: (userId: string) => void; onSharingChange: (value: boolean) => void;
   onLocalAlertsChange: (value: boolean) => void; onPushChange: (value: boolean) => void;
   onRotateCode: () => void; onLeaveGroup: () => void; onSignOut: () => void;

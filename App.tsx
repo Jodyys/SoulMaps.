@@ -452,6 +452,22 @@ export default function App() {
     else refresh(selected.id);
   }
 
+  async function updatePlace(place: Place, name: string, radius: number): Promise<boolean> {
+    if (!selected || !session || place.created_by !== session.user.id) return false;
+    const cleanName = name.trim();
+    if (!cleanName || cleanName.length > 60 || ![100, 150, 300, 500].includes(radius)) return false;
+    setBusy(true);
+    const { data, error } = await supabase.from('places').update({ name: cleanName, radius_m: radius })
+      .eq('id', place.id).eq('group_id', selected.id).eq('created_by', session.user.id).select('id').single();
+    setBusy(false);
+    if (error || !data) {
+      showError(error?.code === '42501' || error?.code === 'PGRST116' ? 'Izin edit tempat belum aktif. Jalankan supabase/place-edit.sql di Supabase SQL Editor.' : error?.message || 'Tempat gagal disimpan.');
+      return false;
+    }
+    setPlaces(current => current.map(item => item.id === place.id ? { ...item, name: cleanName, radius_m: radius } : item));
+    return true;
+  }
+
   async function authenticate(signUp: boolean) {
     if (!email.trim() || !password) return showError('Isi email dan kata sandi.');
     if (signUp && !nickname.trim()) return showError('Isi nama kamu untuk daftar akun.');
@@ -514,7 +530,7 @@ export default function App() {
       onChangeAvatar={changeAvatar} onRenameMember={renameMember} onSaveContactPhone={saveContactPhone} profileEmail={session.user.email || ''} onTestLocalNotification={testLocalNotification} onSendPing={sendPing}
       onSharingChange={toggleSharing} onLocalAlertsChange={toggleLocalAlerts} onPushChange={togglePush}
       onDraftPlaceChange={setDraftPlace} onStartPlace={startPlace} onPlaceNameChange={setPlaceName} onPlaceRadiusChange={setPlaceRadius}
-      onSavePlace={savePlace} onRemovePlace={removePlace}
+      onSavePlace={savePlace} onUpdatePlace={updatePlace} onRemovePlace={removePlace}
       onRouteChange={userId => setRouteUser(current => current === userId ? null : userId)}
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}
       onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}

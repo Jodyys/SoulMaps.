@@ -103,6 +103,9 @@ create policy "members add places" on public.places for insert to authenticated
 with check (created_by = (select auth.uid()) and public.is_member(group_id));
 create policy "creators remove places" on public.places for delete to authenticated
 using (created_by = (select auth.uid()) and public.is_member(group_id));
+create policy "creators edit places" on public.places for update to authenticated
+using (created_by = (select auth.uid()) and public.is_member(group_id))
+with check (created_by = (select auth.uid()) and public.is_member(group_id));
 create policy "members see place events" on public.place_events for select to authenticated
 using (public.is_member(group_id));
 
@@ -346,6 +349,7 @@ grant usage on schema public to authenticated;
 grant select on public.groups, public.members, public.place_events to authenticated;
 grant select, insert, update, delete on public.locations to authenticated;
 grant select, insert, delete on public.places to authenticated;
+grant update (name, radius_m) on public.places to authenticated;
 grant select, delete on public.location_history to authenticated;
 grant select, insert on public.safety_events to authenticated;
 grant update (resolved_at) on public.safety_events to authenticated;

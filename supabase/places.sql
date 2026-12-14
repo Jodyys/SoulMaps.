@@ -28,6 +28,9 @@ create policy "members add places" on public.places for insert to authenticated
 with check (created_by = (select auth.uid()) and public.is_member(group_id));
 create policy "creators remove places" on public.places for delete to authenticated
 using (created_by = (select auth.uid()) and public.is_member(group_id));
+create policy "creators edit places" on public.places for update to authenticated
+using (created_by = (select auth.uid()) and public.is_member(group_id))
+with check (created_by = (select auth.uid()) and public.is_member(group_id));
 create policy "members see place events" on public.place_events for select to authenticated
 using (public.is_member(group_id));
 

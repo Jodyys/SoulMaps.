@@ -52,6 +52,7 @@ export default function Preview() {
       onLeaveGroup={() => {}} onSharingChange={setSharing} onLocalAlertsChange={() => {}} onPushChange={() => {}}
       onDraftPlaceChange={setDraftPlace} onStartPlace={() => setDraftPlace({ latitude: positions[0].latitude, longitude: positions[0].longitude })} onPlaceNameChange={setPlaceName} onPlaceRadiusChange={() => {}}
       onSavePlace={() => { if (draftPlace && placeName.trim()) { setPlaces(current => [...current, { id: String(Date.now()), name: placeName.trim(), ...draftPlace, radius_m: 150, created_by: me }]); setDraftPlace(null); setPlaceName(''); } }}
+      onUpdatePlace={async (place, name, radius) => { setPlaces(current => current.map(item => item.id === place.id ? { ...item, name: name.trim(), radius_m: radius } : item)); return true; }}
       onRemovePlace={place => setPlaces(current => current.filter(item => item.id !== place.id))}
       onRouteChange={userId => setRouteUser(current => current === userId ? null : userId)}
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}

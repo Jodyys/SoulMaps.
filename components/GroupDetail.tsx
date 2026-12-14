@@ -21,7 +21,7 @@ type Props = {
   onLocalAlertsChange: (value: boolean) => void; onPushChange: (value: boolean) => void;
   onDraftPlaceChange: (value: { latitude: number; longitude: number }) => void;
   onStartPlace: () => void;
-  onPlaceNameChange: (value: string) => void; onPlaceRadiusChange: (value: number) => void; onSavePlace: () => void; onRemovePlace: (place: Place) => void;
+  onPlaceNameChange: (value: string) => void; onPlaceRadiusChange: (value: number) => void; onSavePlace: () => void; onUpdatePlace: (place: Place, name: string, radius: number) => Promise<boolean>; onRemovePlace: (place: Place) => void;
   onRouteChange: (userId: string) => void; onSignOut: () => void;
   nickname: string; groupName: string; inviteCode: string;
   onNicknameChange: (value: string) => void; onGroupNameChange: (value: string) => void;
