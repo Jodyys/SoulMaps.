@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Animated, Image, PanResponder, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Group, Journey, Member, Ping, Place, PlaceEvent, Position, RoutePoint } from './types';
 import { PremiumSheet, type SheetTab } from './sheet/PremiumSheet';
 import { GroupPicker } from './GroupPicker';
@@ -65,6 +66,8 @@ export function GroupDetail(props: Props) {
   const showDialog = useAppDialog();
   const { t } = useLanguage();
   const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const tabBarHeight = TAB_BAR_HEIGHT + insets.bottom;
   const [tab, setTab] = useState<SheetTab>('people');
   const [expanded, setExpanded] = useState(false);
   const [minimized, setMinimized] = useState(false);
@@ -105,7 +108,7 @@ export function GroupDetail(props: Props) {
   const collapsedHeight = Math.min(height * 0.52, 390);
   const expandedHeight = Math.min(height * 0.87, 760);
   const maxTranslate = Math.max(0, expandedHeight - collapsedHeight);
-  const peekTranslate = Math.max(maxTranslate, expandedHeight - TAB_BAR_HEIGHT - 112);
+  const peekTranslate = Math.max(maxTranslate, expandedHeight - tabBarHeight - 112);
 
   // 0 = expanded, maxTranslate = collapsed (runs 100% on native UI thread via translateY)
   const translateY = useRef(new Animated.Value(maxTranslate)).current;
@@ -286,7 +289,7 @@ export function GroupDetail(props: Props) {
       </View>
     </Animated.View>}
 
-    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: colors.canvas, borderTopLeftRadius: 20, borderTopRightRadius: 20, elevation: 14, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: -4 }, overflow: 'hidden' }}>
+    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: tabBarHeight, height: expandedHeight - tabBarHeight, transform: [{ translateY }], backgroundColor: colors.canvas, borderTopLeftRadius: 20, borderTopRightRadius: 20, elevation: 14, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: -4 }, overflow: 'hidden' }}>
       {minimized ? <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 112, backgroundColor: colors.canvas, paddingHorizontal: 20, alignItems: 'center' }}>
         <View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: '#C7C7CC', marginTop: 8 }} />
         <Text numberOfLines={1} style={{ alignSelf: 'flex-start', color: colors.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5, marginTop: 14 }}>{tab === 'people' ? props.group.name : tab === 'routes' ? t('Routes', 'Rute') : tab === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
@@ -308,7 +311,7 @@ export function GroupDetail(props: Props) {
       <View style={{ flex: 1 }}><Text style={{ color: colors.ink, fontSize: 13, fontWeight: '800' }}>{props.members.find(member => member.user_id === reaction.senderId)?.nickname || 'Anggota'}</Text><Text numberOfLines={1} style={{ color: colors.muted, fontSize: 12 }}>{reaction.message}</Text></View>
     </Animated.View>}
 
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.lineStrong, backgroundColor: 'rgba(255,255,255,0.98)', paddingHorizontal: 8, paddingBottom: 8, elevation: 10 }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: tabBarHeight, flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.lineStrong, backgroundColor: '#FFFFFF', paddingHorizontal: 8, paddingBottom: Math.max(8, insets.bottom + 4), elevation: 16 }}>
       {tabs.map(item => {
         const active = tab === item.key;
         return <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingTop: 6 }, pressed && { opacity: 0.65 }]}>

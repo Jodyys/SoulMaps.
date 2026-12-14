@@ -505,7 +505,7 @@ export default function App() {
   />;
 
   const uiBusy = busy || pushBusy || trackingBusy;
-  return <SafeAreaView style={styles.page}>
+  return <SafeAreaView style={styles.page} edges={selected ? ['top', 'left', 'right'] : undefined}>
     <StatusBar barStyle="dark-content" />
     {!selected && <><View style={styles.header}><View style={styles.brandRow}><Image source={require('./assets/soulmaps-mark.png')} fadeDuration={0} style={{ width: 36, height: 36, borderRadius: 11 }} /><Text style={styles.brandText}>SoulMaps</Text></View><UiButton label="Sign out" secondary compact disabled={uiBusy} onPress={signOut} /></View><GroupControls
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}
