@@ -91,11 +91,14 @@ export function groupRouteByDay(points: RoutePoint[], places: Place[], lang: 'en
       const flush = () => {
         if (!bucket.length) return;
         let meters = 0;
+        let extent = 0;
         for (let i = 1; i < bucket.length; i++) meters += distanceMeters(bucket[i - 1], bucket[i]);
         const start = bucket[0];
+        for (const point of bucket) extent = Math.max(extent, distanceMeters(start, point));
         const end = bucket[bucket.length - 1];
         const durationMin = Math.max(1, Math.round((Date.parse(end.recorded_at) - Date.parse(start.recorded_at)) / 60_000));
-        const distanceKm = meters / 1000;
+        // A stationary phone can trace many kilometres of GPS zigzags.
+        const distanceKm = extent >= 750 ? meters / 1000 : 0;
         const avgSpeedKmh = distanceKm >= 0.1 ? Math.min(180, Math.round(distanceKm / (durationMin / 60))) : 0;
         trips.push({
           id: `${dateKey}-${start.recorded_at}`,
@@ -106,7 +109,7 @@ export function groupRouteByDay(points: RoutePoint[], places: Place[], lang: 'en
           avgSpeedKmh,
           startLabel: labelForPoint(start, places),
           endLabel: labelForPoint(end, places),
-          points: bucket,
+          points: distanceKm > 0 ? bucket : [start, end],
         });
         bucket = [];
       };

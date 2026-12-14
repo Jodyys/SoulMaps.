@@ -7,6 +7,7 @@ import { GroupFormScreen } from './GroupFormScreen';
 import { colors, styles } from './styles';
 import { AppIcon, type IconName } from './AppIcon';
 import { stayLabel } from '../lib/stayDuration';
+import { groupRouteByDay } from '../lib/routeTimeline';
 import { LeafletMap, type LeafletMapRef } from './LeafletMap';
 import { useAppDialog } from './AppDialog';
 import { useLanguage } from '../lib/i18n';
@@ -199,13 +200,8 @@ export function GroupDetail(props: Props) {
 
   const latestDayRoute = useMemo(() => {
     if (tab !== 'routes' || !props.route.length) return [];
-    const last = new Date(props.route[props.route.length - 1].recorded_at);
-    const key = `${last.getFullYear()}-${last.getMonth()}-${last.getDate()}`;
-    return props.route.filter(p => {
-      const d = new Date(p.recorded_at);
-      return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` === key;
-    });
-  }, [tab, props.route]);
+    return groupRouteByDay(props.route, props.places, 'id')[0]?.trips.find(trip => trip.distanceKm >= 1)?.points || [];
+  }, [tab, props.route, props.places]);
 
   return <View style={[styles.flex, { backgroundColor: '#FAFAF7' }]}>
     <LeafletMap

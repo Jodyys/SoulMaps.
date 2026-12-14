@@ -65,6 +65,7 @@ export function useLocationSharing(
         const groupId = selected.id;
         const userId = session.user.id;
         const publish = async (position: Location.LocationObject) => {
+          if (position.coords.accuracy !== null && position.coords.accuracy > 50) return;
           const { battery_pct, battery_charging } = await currentBatteryInfo();
           const speed_kmh = position.coords.speed !== null && position.coords.speed >= 0 ? Math.round(position.coords.speed * 3.6) : null;
           const payload = {
@@ -82,7 +83,7 @@ export function useLocationSharing(
           Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).catch(() => null),
           new Promise<null>(resolve => setTimeout(() => resolve(null), 8000)),
         ]) || await Location.getLastKnownPositionAsync().catch(() => null);
-        if (initialPosition) await publish(initialPosition);
+        if (initialPosition && Date.now() - initialPosition.timestamp < 60_000) await publish(initialPosition);
         if (await TaskManager.isAvailableAsync()) {
           const backgroundPermission = silent
             ? await Location.getBackgroundPermissionsAsync().catch(() => ({ status: 'denied' as const }))

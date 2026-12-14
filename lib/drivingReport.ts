@@ -44,9 +44,11 @@ export function summarizeDriving(points: DrivingPoint[], userIds: string[]): Dri
     let tripDistance = 0;
     let tripTopSpeed = 0;
     let movingSamples = 0;
+    let tripExtent = 0;
+    let tripOrigin: DrivingPoint | null = null;
 
     const finish = () => {
-      if (movingSamples >= 2 && tripDistance >= 0.7 && lastMove - tripStart >= 2 * 60_000) {
+      if (movingSamples >= 3 && tripDistance >= 1 && tripExtent >= 0.75 && lastMove - tripStart >= 3 * 60_000) {
         drives++;
         distance += tripDistance;
         topSpeed = Math.max(topSpeed, tripTopSpeed);
@@ -57,6 +59,8 @@ export function summarizeDriving(points: DrivingPoint[], userIds: string[]): Dri
       tripDistance = 0;
       tripTopSpeed = 0;
       movingSamples = 0;
+      tripExtent = 0;
+      tripOrigin = null;
     };
 
     for (let i = 1; i < own.length; i++) {
@@ -73,9 +77,10 @@ export function summarizeDriving(points: DrivingPoint[], userIds: string[]): Dri
         continue;
       }
       if (lastMove && currentTime - lastMove > 10 * 60_000) finish();
-      if (!movingSamples) tripStart = Date.parse(previous.recorded_at);
+      if (!movingSamples) { tripStart = Date.parse(previous.recorded_at); tripOrigin = previous; }
       lastMove = currentTime;
       tripDistance += segmentKm;
+      if (tripOrigin) tripExtent = Math.max(tripExtent, distanceKm(tripOrigin, current));
       tripTopSpeed = Math.max(tripTopSpeed, speed);
       movingSamples++;
     }
