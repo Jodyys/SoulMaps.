@@ -57,8 +57,9 @@ export function CirclePanel(props: SheetProps) {
     const phone = props.phones[memberId];
     if (kind === 'route' && !point) return alert('Lokasi belum tersedia', (member?.nickname || 'Anggota') + ' belum membagikan lokasi.');
     if (kind !== 'route' && !phone) return alert('Nomor belum ada', 'Minta ' + (member?.nickname || 'anggota') + ' mengisi nomor di profil.');
+    const freshOwn = own && Date.now() - Date.parse(own.updated_at) < 10 * 60_000 ? own : null;
     const url = kind === 'route'
-      ? 'https://www.google.com/maps/dir/?api=1&destination=' + point!.latitude + ',' + point!.longitude + '&travelmode=driving'
+      ? `https://www.google.com/maps/dir/?api=1${freshOwn ? `&origin=${freshOwn.latitude},${freshOwn.longitude}` : ''}&destination=${point!.latitude},${point!.longitude}&travelmode=driving`
       : kind === 'call' ? 'tel:' + phone : whatsAppUrl(phone!);
     Linking.openURL(url).catch(() => alert('Aplikasi tidak terbuka', 'Periksa aplikasi tujuan di ponselmu.'));
   }
