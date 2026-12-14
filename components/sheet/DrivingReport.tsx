@@ -66,7 +66,6 @@ export function DrivingReport(props: SheetProps) {
 
   return <View style={s.section}>
     <View style={s.head}>
-      <Text style={s.eyebrow}>{t('DRIVING INSIGHTS', 'RINGKASAN BERKENDARA')}</Text>
       <Text style={s.heading}>{t('Weekly driving report', 'Laporan berkendara mingguan')}</Text>
       <Text style={s.period}>{weekLabel}</Text>
     </View>
@@ -111,10 +110,10 @@ const s = StyleSheet.create({
   section: { gap: 13, paddingBottom: 8 },
   head: { paddingTop: 4, gap: 3 },
   eyebrow: { color: palette.teal, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 },
-  heading: { color: palette.ink, fontSize: 23, lineHeight: 27, fontWeight: '900', letterSpacing: -0.9 },
+  heading: { color: palette.ink, fontSize: 23, lineHeight: 28, fontWeight: '700', letterSpacing: -0.7 },
   period: { color: palette.muted, fontSize: 12, fontWeight: '600' },
   periods: { flexDirection: 'row', gap: 7 },
-  periodButton: { flex: 1, minHeight: 37, borderRadius: 11, backgroundColor: '#EDF2F0', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  periodButton: { flex: 1, minHeight: 37, borderRadius: 10, backgroundColor: palette.soft, borderWidth: 1, borderColor: palette.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
   periodButtonActive: { backgroundColor: palette.deep },
   periodText: { color: palette.muted, fontSize: 11, fontWeight: '800' },
   periodTextActive: { color: palette.white },
@@ -122,17 +121,17 @@ const s = StyleSheet.create({
   stateText: { color: palette.muted, fontSize: 13, textAlign: 'center' },
   errorText: { color: palette.coral, fontSize: 11, textAlign: 'center' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  metric: { width: '48.5%', minHeight: 94, borderRadius: 16, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, padding: 12, justifyContent: 'space-between' },
+  metric: { width: '48.5%', minHeight: 94, borderRadius: 12, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, padding: 12, justifyContent: 'space-between' },
   metricIcon: { width: 26, height: 26, borderRadius: 8, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center' },
-  metricValue: { color: palette.ink, fontSize: 19, fontWeight: '900', fontVariant: ['tabular-nums'], letterSpacing: -0.4 },
+  metricValue: { color: palette.ink, fontSize: 19, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -0.4 },
   metricLabel: { color: palette.muted, fontSize: 11, fontWeight: '700' },
-  listTitle: { color: palette.ink, fontSize: 15, fontWeight: '900', marginTop: 6 },
+  listTitle: { color: palette.ink, fontSize: 15, fontWeight: '700', marginTop: 6 },
   membersCard: { borderRadius: 17, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, overflow: 'hidden' },
   memberCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 12, backgroundColor: palette.white },
   memberDivider: { borderTopWidth: 1, borderTopColor: palette.line },
   memberCardSelected: { backgroundColor: '#F9FDFC' },
   memberCopy: { flex: 1, minWidth: 0, gap: 2 },
-  memberName: { color: palette.ink, fontSize: 15, fontWeight: '900' },
+  memberName: { color: palette.ink, fontSize: 15, fontWeight: '700' },
   memberStats: { color: palette.muted, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
   memberSub: { color: palette.teal, fontSize: 11, fontWeight: '700' },
   note: { flexDirection: 'row', gap: 8, padding: 12, borderRadius: 13, backgroundColor: palette.mint, alignItems: 'flex-start' },

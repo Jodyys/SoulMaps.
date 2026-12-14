@@ -50,11 +50,11 @@ export function PeoplePanel(props: SheetProps) {
     Linking.openURL(whatsAppUrl(phone)).catch(() => showDialog({ title: 'WhatsApp tidak terbuka', message: 'Periksa aplikasi WhatsApp atau browser di ponselmu.', tone: 'warning' }));
   };
 
-  return <View style={{ gap: 18 }}>
-    <View style={{ paddingHorizontal: 3, paddingTop: 2, gap: 8 }}>
+  return <View style={{ gap: 22 }}>
+    <View style={{ paddingHorizontal: 2, paddingTop: 2 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 25, fontWeight: '900', letterSpacing: -0.8 }}>{props.group.name}</Text>
+          <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 24, fontWeight: '700', letterSpacing: -0.7 }}>{props.group.name}</Text>
           <Text style={{ color: palette.muted, fontSize: 12, marginTop: 3 }}>{props.members.length} {t('members', 'anggota')} · {current} {t('live now', 'aktif sekarang')}</Text>
         </View>
       </View>
@@ -166,16 +166,16 @@ export function PeoplePanel(props: SheetProps) {
 
     {partner && <View>
       <SectionTitle title={t('Send a note', 'Kirim kabar')} aside={t('To the circle', 'Ke seluruh grup')} />
-      <Card>
+      <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line, paddingVertical: 16 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingRight: 8 }}>
-          {quickPings.map(item => <Pressable key={item.label} accessibilityRole="button" accessibilityLabel={t(`Send ${item.label}`, `Kirim ${item.label}`)} disabled={props.busy} onPress={() => props.onSendPing(item.message)} style={({ pressed }) => [{ minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14, backgroundColor: palette.soft, borderRadius: 23, borderWidth: 1, borderColor: palette.line, opacity: pressed || props.busy ? 0.65 : 1 }]}><Text style={{ fontSize: 17 }}>{item.emoji}</Text><Text style={{ color: palette.ink, fontSize: 12, fontWeight: '800' }}>{item.label}</Text></Pressable>)}
+          {quickPings.map(item => <Pressable key={item.label} accessibilityRole="button" accessibilityLabel={t(`Send ${item.label}`, `Kirim ${item.label}`)} disabled={props.busy} onPress={() => props.onSendPing(item.message)} style={({ pressed }) => [{ minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 13, backgroundColor: palette.white, borderRadius: 13, borderWidth: 1, borderColor: palette.line, opacity: pressed || props.busy ? 0.65 : 1 }]}><Text style={{ fontSize: 16 }}>{item.emoji}</Text><Text style={{ color: palette.ink, fontSize: 12, fontWeight: '700' }}>{item.label}</Text></Pressable>)}
         </ScrollView>
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 15 }}>
           <TextInput style={{ flex: 1, minHeight: 48, borderRadius: 24, borderWidth: 1, borderColor: palette.lineStrong, backgroundColor: palette.white, paddingHorizontal: 16, color: palette.ink, fontSize: 13 }} placeholder={t('Write a short message…', 'Tulis pesan singkat…')} placeholderTextColor={palette.muted} maxLength={100} value={customPing} onChangeText={setCustomPing} returnKeyType="send" onSubmitEditing={sendNote} />
           <Pressable accessibilityRole="button" accessibilityLabel={t('Send note', 'Kirim kabar')} disabled={props.busy || !noteText} onPress={sendNote} style={({ pressed }) => [{ width: 48, height: 48, borderRadius: 14, backgroundColor: noteText ? palette.deep : palette.lineStrong, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.78 : 1 }]}><AppIcon name="send" size={19} color={palette.white} /></Pressable>
         </View>
         <Pressable accessibilityRole="button" onPress={openWhatsApp} style={({ pressed }) => [{ alignSelf: 'flex-start', minHeight: 36, marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 7, opacity: pressed ? 0.65 : 1 }]}><AppIcon name="logo-whatsapp" size={17} color={palette.teal} /><Text style={{ color: palette.teal, fontSize: 12, fontWeight: '800' }}>{t('Chat on WhatsApp', `Chat ${partner.nickname} di WhatsApp`)}</Text><AppIcon name="chevron-forward" size={13} color={palette.teal} /></Pressable>
-      </Card>
+      </View>
     </View>}
 
     {(latestPing || recent) && <View>

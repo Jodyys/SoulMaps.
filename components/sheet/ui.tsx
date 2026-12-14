@@ -20,7 +20,7 @@ export const palette = {
 export function SectionTitle({ eyebrow, title, aside }: { eyebrow?: string; title: string; aside?: string }) {
   return <View style={u.sectionHead}>
     <View style={{ flex: 1 }}>
-      {eyebrow && <Text style={u.eyebrow}>{eyebrow.charAt(0) + eyebrow.slice(1).toLocaleLowerCase()}</Text>}
+      {eyebrow && <Text style={u.eyebrow}>{eyebrow.charAt(0).toUpperCase() + eyebrow.slice(1).toLocaleLowerCase()}</Text>}
       <Text style={u.title}>{title}</Text>
     </View>
     {aside && <Text style={u.aside}>{aside}</Text>}
@@ -104,9 +104,9 @@ export function formatWhen(value: string) {
 }
 
 export const u = StyleSheet.create({
-  sectionHead: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginBottom: 13 },
-  eyebrow: { color: palette.muted, fontSize: 11, fontWeight: '600', marginBottom: 4 },
-  title: { color: palette.ink, fontSize: 21, fontWeight: '700', letterSpacing: -0.4 },
+  sectionHead: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, marginBottom: 10 },
+  eyebrow: { color: palette.muted, fontSize: 12, fontWeight: '500', marginBottom: 3 },
+  title: { color: palette.ink, fontSize: 20, fontWeight: '700', letterSpacing: -0.5 },
   aside: { color: palette.muted, fontSize: 12, fontWeight: '500', paddingBottom: 3, fontVariant: ['tabular-nums'] },
   card: {
     backgroundColor: palette.white, borderRadius: 16, borderWidth: 1, borderColor: palette.line,
@@ -114,7 +114,7 @@ export const u = StyleSheet.create({
   },
   softCard: { backgroundColor: palette.soft, shadowOpacity: 0, elevation: 0 },
   tealCard: { backgroundColor: palette.deep, borderColor: palette.deep },
-  iconTile: { width: 40, height: 40, borderRadius: 11, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
+  iconTile: { width: 40, height: 40, borderRadius: 12, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { color: palette.ink, fontSize: 14, fontWeight: '700', letterSpacing: -0.15 },
   detail: { color: palette.muted, fontSize: 12, lineHeight: 18, marginTop: 3 },
   settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },

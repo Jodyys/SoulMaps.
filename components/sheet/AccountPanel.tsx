@@ -16,14 +16,14 @@ const field = {
 
 function OverviewRow({ icon, title, detail, onPress, value, onChange, disabled }: { icon: IconName; title: string; detail?: string; onPress?: () => void; value?: boolean; onChange?: (value: boolean) => void; disabled?: boolean }) {
   return <Pressable accessibilityRole={onChange ? 'switch' : 'button'} accessibilityState={onChange ? { checked: value } : undefined} disabled={disabled || (!onPress && !onChange)} onPress={onPress || (onChange ? () => onChange(!value) : undefined)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 62 }, pressed && { backgroundColor: palette.soft }]}>
-    <View style={{ width: 39, height: 39, borderRadius: 11, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center' }}><AppIcon name={icon} size={20} color={palette.deep} /></View>
-    <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14, fontWeight: '800' }}>{title}</Text>{detail && <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 11.5, marginTop: 3 }}>{detail}</Text>}</View>
+    <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' }}><AppIcon name={icon} size={19} color={palette.deep} /></View>
+    <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14, fontWeight: '700' }}>{title}</Text>{detail && <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, marginTop: 3 }}>{detail}</Text>}</View>
     {onChange ? <Switch value={Boolean(value)} disabled={disabled} onValueChange={onChange} trackColor={{ false: '#D4DFDD', true: '#78CFC6' }} thumbColor={value ? palette.deep : palette.white} /> : <AppIcon name="chevron-forward" size={17} color={palette.muted} />}
   </Pressable>;
 }
 
 function OverviewCard({ title, children }: { title: string; children: ReactNode }) {
-  return <View style={{ backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.line, overflow: 'hidden' }}><Text style={{ color: palette.teal, fontSize: 10, fontWeight: '900', letterSpacing: 1.5, marginHorizontal: 15, marginTop: 15 }}>{title}</Text>{children}</View>;
+  return <View style={{ borderTopWidth: 1, borderColor: palette.line, paddingTop: 13 }}><Text style={{ color: palette.muted, fontSize: 12, fontWeight: '700', marginHorizontal: 14, marginBottom: 4 }}>{title.charAt(0) + title.slice(1).toLocaleLowerCase()}</Text>{children}</View>;
 }
 
 export function AccountPanel(props: SheetProps) {
@@ -46,8 +46,8 @@ export function AccountPanel(props: SheetProps) {
     setTimeout(() => setCopied(false), 1800);
   }
 
-  if (view === 'home') return <View style={{ gap: 14, paddingTop: 8 }}>
-    <Text style={{ color: palette.ink, fontSize: 28, fontWeight: '900', letterSpacing: -0.8 }}>{t('Account', 'Akun')}</Text>
+  if (view === 'home') return <View style={{ gap: 18, paddingTop: 4 }}>
+    <Text style={{ color: palette.ink, fontSize: 24, fontWeight: '700', letterSpacing: -0.7 }}>{t('Account', 'Akun')}</Text>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13 }}>
       <Avatar member={me || { user_id: props.userId, nickname: t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={62} />
       <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: palette.ink, fontSize: 18, fontWeight: '900' }}>{me?.nickname || t('You', 'Kamu')}</Text><Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, marginTop: 3 }}>{t('Profile and privacy', 'Profil dan privasi')}</Text></View>
