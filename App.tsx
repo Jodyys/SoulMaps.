@@ -281,7 +281,7 @@ export default function App() {
 
 
   async function signOut() {
-    if (sharing) await toggleSharing(false);
+    if (sharing) await toggleSharing(false, { manual: false });
     try {
       if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) await Location.stopLocationUpdatesAsync(LOCATION_TASK);
     } catch (error) { return showError(`Pelacakan belum berhenti: ${String(error)}`); }
@@ -418,7 +418,7 @@ export default function App() {
 
   async function deleteGroup() {
     if (!selected) return;
-    if (sharing || localStorage.getItem(TRACKING_GROUP_KEY) === selected.id) await toggleSharing(false);
+    if (sharing || localStorage.getItem(TRACKING_GROUP_KEY) === selected.id) await toggleSharing(false, { manual: false });
     try {
       if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) return showError('Berhenti berbagi lokasi dulu sebelum menghapus grup.');
     } catch (error) { return showError(String(error)); }
@@ -434,7 +434,7 @@ export default function App() {
 
   async function leaveGroup() {
     if (!selected || !session) return;
-    if (sharing || localStorage.getItem(TRACKING_GROUP_KEY) === selected.id) await toggleSharing(false);
+    if (sharing || localStorage.getItem(TRACKING_GROUP_KEY) === selected.id) await toggleSharing(false, { manual: false });
     try {
       if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) return showError('Berhenti berbagi lokasi dulu sebelum keluar grup.');
     } catch (error) { return showError(String(error)); }
@@ -466,7 +466,7 @@ export default function App() {
 
   async function changeGroup(create: boolean) {
     if (!nickname.trim() || (create ? !groupName.trim() : !inviteCode.trim())) return showError('Isi nama kamu dan nama grup atau kode undangan.');
-    if (sharing) await toggleSharing(false);
+    if (sharing) await toggleSharing(false, { manual: false });
     setBusy(true);
     const { data, error } = create
       ? await supabase.rpc('create_group', { group_name: groupName.trim(), display_name: nickname.trim() })
@@ -502,7 +502,7 @@ export default function App() {
       groups={groups} busy={uiBusy}
       onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}
       onChangeGroup={changeGroup}
-      onSelectGroup={async group => { if (sharing) await toggleSharing(false); setSelected(group); }}
+      onSelectGroup={async group => { if (sharing) await toggleSharing(false, { manual: false }); setSelected(group); }}
     /></>}
     {selected ? <GroupDetail
       group={selected} groups={groups} userId={session.user.id} members={members} avatars={avatars} phones={phones} positions={positions} stays={stays} journeys={journeys}

@@ -7,6 +7,8 @@ import type { Group } from '../components/types';
 import { supabase } from './supabase';
 import { currentBatteryInfo, LOCATION_TASK, TRACKING_GROUP_KEY } from './tracking';
 
+const PAUSED_KEY_PREFIX = 'soulmaps-sharing-paused:';
+
 export function useLocationSharing(
   selected: Group | null,
   session: Session | null,
@@ -18,27 +20,48 @@ export function useLocationSharing(
   const [backgroundSharing, setBackgroundSharing] = useState(false);
   const [trackingBusy, setTrackingBusy] = useState(false);
   const watcher = useRef<LocationSubscription | null>(null);
+  const autoTried = useRef<string | null>(null);
 
   useEffect(() => {
+    let alive = true;
     watcher.current?.remove(); watcher.current = null;
     setSharing(false); setBackgroundSharing(false);
-    if (selected && localStorage.getItem(TRACKING_GROUP_KEY) === selected.id) {
-      Location.hasStartedLocationUpdatesAsync(LOCATION_TASK).then(active => {
-        setSharing(active); setBackgroundSharing(active);
-      }).catch(() => {});
-    }
-    return () => { watcher.current?.remove(); watcher.current = null; };
-  }, [selected?.id]);
+    if (!selected || !session) return () => { alive = false; };
+    const groupId = selected.id;
+    (async () => {
+      const active = localStorage.getItem(TRACKING_GROUP_KEY) === groupId
+        && await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK).catch(() => false);
+      if (!alive) return;
+      if (active) {
+        setSharing(true); setBackgroundSharing(true);
+        return;
+      }
+      if (autoTried.current === groupId || localStorage.getItem(PAUSED_KEY_PREFIX + groupId) === '1') return;
+      autoTried.current = groupId;
+      const [perm, servicesOn] = await Promise.all([
+        Location.getForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const })),
+        Location.hasServicesEnabledAsync().catch(() => false),
+      ]);
+      if (!alive || perm.status !== 'granted' || !servicesOn) return;
+      await toggleSharing(true, { silent: true });
+    })();
+    return () => { alive = false; watcher.current?.remove(); watcher.current = null; };
+  }, [selected?.id, session?.user.id]);
 
-  async function toggleSharing(enabled: boolean) {
+  async function toggleSharing(enabled: boolean, options?: { manual?: boolean; silent?: boolean }) {
     if (!selected || !session) return;
+    const manual = options?.manual ?? true;
+    const silent = options?.silent ?? false;
     setTrackingBusy(true);
     try {
       if (enabled) {
         const servicesOn = await Location.hasServicesEnabledAsync().catch(() => true);
-        if (!servicesOn) return showError('Aktifkan GPS / Layanan Lokasi di pengaturan HP terlebih dahulu.');
-        const permission = await Location.requestForegroundPermissionsAsync();
-        if (permission.status !== 'granted') return showError('Izin lokasi diperlukan untuk mulai berbagi. Buka Izin lokasi di bawah untuk mengaktifkan.');
+        if (!servicesOn) { if (!silent) showError('Aktifkan GPS / Layanan Lokasi di pengaturan HP terlebih dahulu.'); return; }
+        const permission = silent
+          ? await Location.getForegroundPermissionsAsync()
+          : await Location.requestForegroundPermissionsAsync();
+        if (permission.status !== 'granted') { if (!silent) showError('Izin lokasi diperlukan untuk mulai berbagi. Buka Izin lokasi di bawah untuk mengaktifkan.'); return; }
+        localStorage.removeItem(PAUSED_KEY_PREFIX + selected.id);
         const groupId = selected.id;
         const userId = session.user.id;
         const publish = async (position: Location.LocationObject) => {
@@ -61,7 +84,9 @@ export function useLocationSharing(
         ]) || await Location.getLastKnownPositionAsync().catch(() => null);
         if (initialPosition) await publish(initialPosition);
         if (await TaskManager.isAvailableAsync()) {
-          const backgroundPermission = await Location.requestBackgroundPermissionsAsync().catch(() => ({ status: 'denied' as const }));
+          const backgroundPermission = silent
+            ? await Location.getBackgroundPermissionsAsync().catch(() => ({ status: 'denied' as const }))
+            : await Location.requestBackgroundPermissionsAsync().catch(() => ({ status: 'denied' as const }));
           if (backgroundPermission.status === 'granted') {
             localStorage.setItem(TRACKING_GROUP_KEY, groupId);
             try {
@@ -77,11 +102,12 @@ export function useLocationSharing(
         }
         if (!localStorage.getItem(TRACKING_GROUP_KEY)) {
           watcher.current = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, timeInterval: 8000, distanceInterval: 15 }, position => {
-            publish(position).catch(error => showError(String(error)));
+            publish(position).catch(error => { if (!silent) showError(String(error)); });
           });
         }
         setSharing(true);
       } else {
+        if (manual) localStorage.setItem(PAUSED_KEY_PREFIX + selected.id, '1');
         watcher.current?.remove(); watcher.current = null;
         if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) await Location.stopLocationUpdatesAsync(LOCATION_TASK);
         localStorage.removeItem(TRACKING_GROUP_KEY);
@@ -94,7 +120,7 @@ export function useLocationSharing(
         await refresh(selected.id);
       }
     } catch (error) {
-      showError(String(error));
+      if (!silent) showError(String(error));
     } finally {
       setTrackingBusy(false);
     }
