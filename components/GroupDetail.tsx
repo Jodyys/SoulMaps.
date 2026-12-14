@@ -34,12 +34,6 @@ type Props = {
 };
 
 const TAB_BAR_HEIGHT = 74;
-const reactionBurst = [
-  { x: -125, y: -125, size: 66 }, { x: -35, y: -205, size: 100 },
-  { x: 105, y: -115, size: 62 }, { x: -108, y: 28, size: 52 },
-  { x: 58, y: 28, size: 88 }, { x: -20, y: -12, size: 76 },
-  { x: 130, y: 110, size: 42 }, { x: -150, y: 120, size: 34 },
-];
 
 const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName; label: string }[] = [
   { key: 'people', icon: 'people-outline', activeIcon: 'people', label: 'Circle' },
@@ -75,8 +69,8 @@ export function GroupDetail(props: Props) {
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
   const [sosOpen, setSosOpen] = useState(false);
-  const [reaction, setReaction] = useState<{ kind: 'love' | 'safe' | 'way' | 'call' | 'note'; emoji: string; message: string; senderId?: string } | null>(null);
-  const reactionFlight = useRef(new Animated.Value(0)).current;
+  const [reaction, setReaction] = useState<{ message: string; senderId?: string } | null>(null);
+  const reactionSlide = useRef(new Animated.Value(-16)).current;
   const reactionOpacity = useRef(new Animated.Value(0)).current;
   const lastSeenPing = useRef<number | null>(null);
   const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -85,16 +79,19 @@ export function GroupDetail(props: Props) {
     const isLove = message.includes('Sayang') || message.includes('Love');
     const isSafe = message.includes('Hati-hati') || message.includes('Safe');
     const kind = isLove ? 'love' : isSafe ? 'safe' : message.includes('sana') ? 'way' : message.includes('Telepon') || message.includes('Call') ? 'call' : 'note';
-    setReaction({ kind, emoji: kind === 'love' ? '❤️' : kind === 'safe' ? '🛡️' : kind === 'way' ? '🚗' : kind === 'call' ? '📞' : '💬', message, senderId });
+    setReaction({ message, senderId });
     props.mapRef.current?.playReactionSound(kind);
     if (reactionTimer.current) clearTimeout(reactionTimer.current);
-    reactionFlight.setValue(0);
+    reactionSlide.setValue(-14);
     reactionOpacity.setValue(0);
     Animated.parallel([
-      Animated.timing(reactionFlight, { toValue: 1, duration: 1550, useNativeDriver: true }),
-      Animated.timing(reactionOpacity, { toValue: 1, duration: 210, useNativeDriver: true }),
+      Animated.timing(reactionSlide, { toValue: 0, duration: 220, useNativeDriver: true }),
+      Animated.timing(reactionOpacity, { toValue: 1, duration: 200, useNativeDriver: true }),
     ]).start();
-    reactionTimer.current = setTimeout(() => Animated.timing(reactionOpacity, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => setReaction(null)), 1550);
+    reactionTimer.current = setTimeout(() => Animated.parallel([
+      Animated.timing(reactionSlide, { toValue: -10, duration: 180, useNativeDriver: true }),
+      Animated.timing(reactionOpacity, { toValue: 0, duration: 180, useNativeDriver: true }),
+    ]).start(() => setReaction(null)), 2200);
   };
   useEffect(() => {
     const latest = props.pings[0];
@@ -299,16 +296,16 @@ export function GroupDetail(props: Props) {
       </>}
     </Animated.View>
 
-    {reaction && <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      {reactionBurst.slice(0, reaction.kind === 'love' ? 8 : 5).map((item, index) => <Animated.Text key={index} style={{ position: 'absolute', left: '50%', top: '39%', fontSize: item.size, opacity: reactionOpacity, transform: [
-        { translateX: item.x - item.size / 2 },
-        { translateY: reactionFlight.interpolate({ inputRange: [0, 1], outputRange: [45, item.y] }) },
-        { scale: reactionFlight.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0.25, 1.15, 0.95] }) },
-      ] }}>{reaction.emoji}</Animated.Text>)}
-    </View>}
-    {reaction?.senderId && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 68, left: 18, right: 18, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 17, backgroundColor: colors.white, elevation: 12, shadowColor: '#062D30', shadowOpacity: 0.15, shadowRadius: 12, opacity: reactionOpacity }}>
-      {props.avatars[reaction.senderId] ? <Image source={{ uri: props.avatars[reaction.senderId] }} style={{ width: 38, height: 38, borderRadius: 19 }} /> : <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="person" size={19} color={colors.deep} /></View>}
-      <View style={{ flex: 1 }}><Text style={{ color: colors.ink, fontSize: 13, fontWeight: '800' }}>{props.members.find(member => member.user_id === reaction.senderId)?.nickname || 'Anggota'}</Text><Text numberOfLines={1} style={{ color: colors.muted, fontSize: 12 }}>{reaction.message}</Text></View>
+    {reaction && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 68, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 16, backgroundColor: '#FFFFFF', elevation: 10, shadowColor: '#000000', shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, opacity: reactionOpacity, transform: [{ translateY: reactionSlide }] }}>
+      {reaction.senderId && props.avatars[reaction.senderId]
+        ? <Image source={{ uri: props.avatars[reaction.senderId] }} style={{ width: 34, height: 34, borderRadius: 17 }} />
+        : <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="send-outline" size={16} color={colors.teal} /></View>}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text numberOfLines={1} style={{ color: colors.ink, fontSize: 13.5, fontWeight: '600' }}>
+          {reaction.senderId ? (props.members.find(member => member.user_id === reaction.senderId)?.nickname || t('Member', 'Anggota')) : t('Note sent', 'Kabar terkirim')}
+        </Text>
+        <Text numberOfLines={1} style={{ color: colors.muted, fontSize: 12.5 }}>{reaction.message}</Text>
+      </View>
     </Animated.View>}
 
     <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: tabBarHeight, flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.lineStrong, backgroundColor: '#FFFFFF', paddingHorizontal: 8, paddingBottom: Math.max(8, insets.bottom + 4), elevation: 16 }}>

@@ -62,47 +62,46 @@ const HTML = `<!DOCTYPE html>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
   <style>
-    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #F5F7F7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .leaflet-control-attribution { font-size: 9px !important; opacity: 0.65; }
-    .pin-wrap { position: relative; width: 64px; height: 70px; }
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .leaflet-control-attribution { font-size: 9px !important; opacity: 0.55; }
+    .pin-wrap { position: relative; width: 60px; height: 68px; }
     .pin-circle {
-      width: 54px; height: 54px; border-radius: 27px; border: 3.5px solid #0F9D9C;
+      width: 50px; height: 50px; border-radius: 25px; border: 3px solid #FFFFFF;
       overflow: hidden; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 0 2px #FFFFFF, 0 6px 14px rgba(14,58,60,0.25); position: relative; z-index: 2;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22); position: relative; z-index: 2;
     }
     .pin-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .pin-initial { color: #FFFFFF; font-weight: 900; font-size: 19px; }
+    .pin-initial { color: #FFFFFF; font-weight: 700; font-size: 18px; }
     .pin-tip {
-      width: 12px; height: 12px; background: #FFFFFF; transform: rotate(45deg);
-      position: absolute; left: 21px; top: 47px; z-index: 1;
-      box-shadow: 0 3px 6px rgba(14,58,60,0.18);
+      width: 11px; height: 11px; background: #FFFFFF; transform: rotate(45deg);
+      position: absolute; left: 19.5px; top: 44px; z-index: 1;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.16);
     }
     .pin-pill {
-      position: absolute; left: 46px; top: -4px; z-index: 3;
-      background: #FFFFFF; border: 1px solid rgba(14,75,78,0.1);
-      border-radius: 12px; padding: 5px 9px; white-space: nowrap;
-      display: inline-flex; align-items: center; gap: 4px;
-      box-shadow: 0 4px 12px rgba(14,58,60,0.18);
-      color: #13383C; font-size: 11px; font-weight: 800;
+      position: absolute; left: 44px; top: -2px; z-index: 3;
+      background: rgba(255,255,255,0.96);
+      border-radius: 99px; padding: 4px 9px; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+      color: #000000; font-size: 11px; font-weight: 600; letter-spacing: -0.1px;
     }
-    .pin-dot { width: 7px; height: 7px; border-radius: 4px; background: #0F9D9C; flex-shrink: 0; }
+    .pin-dot { width: 6px; height: 6px; border-radius: 3px; background: #0D9488; flex-shrink: 0; }
     .pin-battery {
-      position: absolute; left: -5px; top: 37px; z-index: 4;
+      position: absolute; left: -4px; top: 34px; z-index: 4;
       display: flex; align-items: center; justify-content: center;
-      width: 23px; height: 27px; box-sizing: border-box;
-      border-radius: 9px; background: #FFFFFF;
-      border: 1.5px solid #FFFFFF;
-      box-shadow: 0 2px 6px rgba(14,58,60,0.3);
+      width: 22px; height: 26px; box-sizing: border-box;
+      border-radius: 8px; background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
     }
-    .pin-battery-icon { width: 12px; height: 16px; border: 1.5px solid #17383A; border-radius: 3px; position: relative; box-sizing: border-box; background: #FFFFFF; }
-    .pin-battery-icon:before { content: ''; position: absolute; left: 1px; right: 1px; bottom: 1px; height: var(--battery-fill); max-height: calc(100% - 2px); background: #36DDB0; border-radius: 1px; }
-    .pin-battery.low .pin-battery-icon:before { background: #E56B59; }
-    .pin-battery-icon:after { content: ''; position: absolute; left: 3px; top: -4px; width: 4px; height: 2px; background: #17383A; border-radius: 1px 1px 0 0; }
-    .place-label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 14px; background: #FFFFFF; color: #123D40; font-size: 12px; font-weight: 800; white-space: nowrap; border: 1px solid rgba(18,61,64,.1); box-shadow: 0 4px 12px rgba(14,58,60,.17); }
-    .place-label-dot { width: 10px; height: 10px; border-radius: 10px 10px 10px 2px; transform: rotate(-45deg); background: #087F7D; flex-shrink: 0; }
+    .pin-battery-icon { width: 11px; height: 15px; border: 1.5px solid #1C1C1E; border-radius: 3px; position: relative; box-sizing: border-box; background: #FFFFFF; }
+    .pin-battery-icon:before { content: ''; position: absolute; left: 1px; right: 1px; bottom: 1px; height: var(--battery-fill); max-height: calc(100% - 2px); background: #34C759; border-radius: 1px; }
+    .pin-battery.low .pin-battery-icon:before { background: #FF3B30; }
+    .pin-battery-icon:after { content: ''; position: absolute; left: 3px; top: -3.5px; width: 4px; height: 2px; background: #1C1C1E; border-radius: 1px 1px 0 0; }
+    .place-label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: #FFFFFF; color: #000000; font-size: 12px; font-weight: 600; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.14); }
+    .place-label-dot { width: 8px; height: 8px; border-radius: 4px; background: #0D9488; flex-shrink: 0; }
     .draft-pin {
-      width: 20px; height: 20px; border-radius: 10px; background: #E88E73;
-      border: 3px solid #FFFFFF; box-shadow: 0 4px 10px rgba(14,58,60,0.28);
+      width: 18px; height: 18px; border-radius: 9px; background: #0D9488;
+      border: 3px solid #FFFFFF; box-shadow: 0 3px 10px rgba(0,0,0,0.24);
     }
   </style>
 </head>
@@ -187,10 +186,10 @@ const HTML = `<!DOCTYPE html>
       (payload.circles || []).forEach(function(c) {
         L.circle([c.latitude, c.longitude], {
           radius: c.radius_m,
-          color: '#0F9D9C',
-          weight: 2,
-          fillColor: '#0F9D9C',
-          fillOpacity: 0.14
+          color: '#0D9488',
+          weight: 1.5,
+          fillColor: '#0D9488',
+          fillOpacity: 0.12
         }).addTo(layerGroup);
         if (payload.showPlaceLabels && c.name) {
           L.marker([c.latitude, c.longitude], {
@@ -204,7 +203,7 @@ const HTML = `<!DOCTYPE html>
         var roadBounds = [];
         payload.roadSegments.forEach(function(segment) {
           var line = segment.map(function(p) { return [p.latitude, p.longitude]; });
-          L.polyline(line, { color: '#0F9D9C', weight: 4, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(layerGroup);
+          L.polyline(line, { color: '#0D9488', weight: 4, opacity: 0.92, lineCap: 'round', lineJoin: 'round' }).addTo(layerGroup);
           roadBounds = roadBounds.concat(line);
         });
         if (roadBounds.length > 1 && payload.interactive && lastRoadKey !== payload.roadKey) {
@@ -235,14 +234,14 @@ const HTML = `<!DOCTYPE html>
         var allLatLngs = [];
         segments.forEach(function(seg) {
           var pts = seg.map(function(p) { return [p.latitude, p.longitude]; });
-          L.polyline(pts, { color: '#0F9D9C', weight: payload.matchRoads ? 2.5 : 4, opacity: payload.matchRoads ? 0.58 : 0.9, dashArray: payload.matchRoads ? '5 7' : null, lineCap: 'round', lineJoin: 'round' }).addTo(layerGroup);
-          L.circleMarker(pts[0], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#0F9D9C', fillOpacity: 1 }).addTo(layerGroup);
-          L.circleMarker(pts[pts.length - 1], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#E88E73', fillOpacity: 1 }).addTo(layerGroup);
+          L.polyline(pts, { color: '#0D9488', weight: payload.matchRoads ? 2.5 : 4, opacity: payload.matchRoads ? 0.58 : 0.92, dashArray: payload.matchRoads ? '5 7' : null, lineCap: 'round', lineJoin: 'round' }).addTo(layerGroup);
+          L.circleMarker(pts[0], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#0D9488', fillOpacity: 1 }).addTo(layerGroup);
+          L.circleMarker(pts[pts.length - 1], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#FF3B30', fillOpacity: 1 }).addTo(layerGroup);
           allLatLngs = allLatLngs.concat(pts);
         });
         if (payload.matchRoads) {
           payload.route.filter(function(_, i) { return i % Math.max(1, Math.ceil(payload.route.length / 180)) === 0; }).forEach(function(p) {
-            L.circleMarker([p.latitude, p.longitude], { radius: 2.5, color: '#FFFFFF', weight: 1, fillColor: '#0F9D9C', fillOpacity: 0.9, interactive: false }).addTo(layerGroup);
+            L.circleMarker([p.latitude, p.longitude], { radius: 2.5, color: '#FFFFFF', weight: 1, fillColor: '#0D9488', fillOpacity: 0.9, interactive: false }).addTo(layerGroup);
           });
         }
         if (allLatLngs.length > 1 && (!payload.matchRoads || lastFallbackKey !== payload.roadKey)) {
@@ -251,7 +250,7 @@ const HTML = `<!DOCTYPE html>
         }
       }
       if (payload.matchRoads && payload.route && payload.route.length === 1) {
-        L.circleMarker([payload.route[0].latitude, payload.route[0].longitude], { radius: 5, color: '#FFFFFF', weight: 2, fillColor: '#0F9D9C', fillOpacity: 1 }).addTo(layerGroup);
+        L.circleMarker([payload.route[0].latitude, payload.route[0].longitude], { radius: 5, color: '#FFFFFF', weight: 2, fillColor: '#0D9488', fillOpacity: 1 }).addTo(layerGroup);
       }
 
       if (payload.draftPlace) {
@@ -273,7 +272,7 @@ const HTML = `<!DOCTYPE html>
             existing.marker.setIcon(buildPinIcon(m));
           }
         } else {
-          var halo = L.circle([m.latitude, m.longitude], { radius: 65, color: '#0F9D9C', weight: 1.5, opacity: 0.48, fillColor: '#14A99E', fillOpacity: 0.16, interactive: false }).addTo(markerGroup);
+          var halo = L.circle([m.latitude, m.longitude], { radius: 55, color: '#0D9488', weight: 1, opacity: 0.28, fillColor: '#0D9488', fillOpacity: 0.10, interactive: false }).addTo(markerGroup);
           var mk = L.marker([m.latitude, m.longitude], { icon: buildPinIcon(m) }).addTo(markerGroup);
           mk.on('click', function() { map.flyTo([m.latitude, m.longitude], 16, { duration: 0.5 }); });
           markersById[m.id] = { marker: mk, halo: halo, sig: sig };
