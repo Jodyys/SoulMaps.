@@ -48,11 +48,11 @@ export function AccountPanel(props: SheetProps) {
 
   if (view === 'home') return <View style={{ gap: 18, paddingTop: 4 }}>
     <Text style={{ color: palette.ink, fontSize: 24, fontWeight: '700', letterSpacing: -0.7 }}>{t('Account', 'Akun')}</Text>
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13 }}>
+    <Pressable accessibilityRole="button" onPress={() => setView('profile')} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line, backgroundColor: pressed ? palette.soft : palette.white }]}>
       <Avatar member={me || { user_id: props.userId, nickname: t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={62} />
-      <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: palette.ink, fontSize: 18, fontWeight: '900' }}>{me?.nickname || t('You', 'Kamu')}</Text><Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, marginTop: 3 }}>{t('Profile and privacy', 'Profil dan privasi')}</Text></View>
-      <Pressable accessibilityRole="button" onPress={() => setView('profile')} style={({ pressed }) => [{ paddingHorizontal: 12, minHeight: 38, borderWidth: 1.5, borderColor: palette.teal, borderRadius: 11, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}><Text style={{ color: palette.deep, fontSize: 12, fontWeight: '800' }}>{t('Edit profile', 'Edit profil')}</Text></Pressable>
-    </View>
+      <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: palette.ink, fontSize: 18, fontWeight: '700' }}>{me?.nickname || t('You', 'Kamu')}</Text><Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, marginTop: 4 }}>{t('Edit profile', 'Edit profil')}</Text></View>
+      <AppIcon name="chevron-forward" size={18} color={palette.muted} />
+    </Pressable>
 
     <OverviewCard title={t('LOCATION SHARING', 'BERBAGI LOKASI')}>
       <OverviewRow icon="navigate-outline" title={t('Share my location', 'Bagikan lokasiku')} detail={props.sharing ? props.backgroundSharing ? t('Active in background', `Hanya untuk anggota ${props.group.name}`) : t('While app is open', 'Saat aplikasi terbuka') : t('Paused', 'Dijeda')} value={props.sharing} onChange={props.onSharingChange} disabled={props.busy} />

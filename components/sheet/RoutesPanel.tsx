@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { SheetProps } from './types';
-import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
+import { Avatar, Card, EmptyState, formatWhen, palette } from './ui';
 import { AppIcon } from '../AppIcon';
 import { LeafletMap } from '../LeafletMap';
 import { useLanguage } from '../../lib/i18n';
@@ -72,9 +72,12 @@ export function RoutesPanel(props: SheetProps) {
   const movingTrips = activeDay ? activeDay.trips.filter(trip => trip.distanceKm >= 0.1).length : 0;
   const totalMinutes = activeDay ? activeDay.trips.reduce((sum, trip) => sum + trip.durationMin, 0) : 0;
 
-  return <View style={{ gap: 14 }}>
+  return <View style={{ gap: 18 }}>
     <DrivingReport {...props} />
-    <SectionTitle title={t('Route history', 'Riwayat rute')} aside={t('Last 30 days', '30 hari')} />
+    <View style={{ paddingTop: 5 }}>
+      <Text style={{ color: palette.ink, fontSize: 20, fontWeight: '700', letterSpacing: -0.4 }}>{t('Route history', 'Riwayat rute')}</Text>
+      <Text style={{ color: palette.muted, fontSize: 12, marginTop: 4 }}>{t('Choose a person and day to see where they went.', 'Pilih anggota dan hari untuk melihat perjalanannya.')}</Text>
+    </View>
     {props.members.length > 0 && <View style={{ gap: 8 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {props.members.map(member => {
@@ -88,17 +91,17 @@ export function RoutesPanel(props: SheetProps) {
             style={({ pressed }) => [{
               flexDirection: 'row', alignItems: 'center', gap: 8,
               paddingVertical: 6, paddingLeft: 6, paddingRight: 14,
-              borderRadius: 10,
-              backgroundColor: active ? palette.mint : palette.white,
+              borderRadius: 24,
+              backgroundColor: active ? palette.deep : palette.white,
               borderWidth: 1,
-              borderColor: active ? palette.mint : palette.line,
+              borderColor: active ? palette.deep : palette.line,
             }, pressed && { opacity: 0.78 }]}
           >
             <View>
               <Avatar member={member} uri={props.avatars[member.user_id]} size={28} />
               {fresh && <View style={{ position: 'absolute', right: -1, bottom: -1, width: 9, height: 9, borderRadius: 5, backgroundColor: '#1FB28A', borderWidth: 1.5, borderColor: palette.white }} />}
             </View>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 13, fontWeight: active ? '700' : '500' }}>{member.nickname}</Text>
+            <Text numberOfLines={1} style={{ color: active ? palette.white : palette.ink, fontSize: 13, fontWeight: active ? '700' : '500' }}>{member.nickname}</Text>
           </Pressable>;
         })}
       </ScrollView>
@@ -107,9 +110,7 @@ export function RoutesPanel(props: SheetProps) {
         <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>
           {activePoint ? `${t('Updated', 'Diperbarui')} ${formatWhen(activePoint.updated_at)}` : t('No recent update', 'Belum ada pembaruan')}
         </Text>
-        <Text style={{ color: palette.muted, fontSize: 11, fontWeight: '700' }}>
-          {t('30-day history', 'Riwayat 30 hari')}
-        </Text>
+        <Text style={{ color: palette.muted, fontSize: 11 }}>{t('30 days', '30 hari')}</Text>
       </View>}
     </View>}
 
@@ -124,15 +125,15 @@ export function RoutesPanel(props: SheetProps) {
             accessibilityState={{ selected: active }}
             onPress={() => setSelectedDay(day.dateKey)}
             style={({ pressed }) => [{
-              minWidth: 64, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10,
+              minWidth: 58, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12,
               alignItems: 'center', justifyContent: 'center', gap: 2,
-              backgroundColor: active ? palette.mint : palette.white,
+              backgroundColor: active ? palette.deep : palette.white,
               borderWidth: 1,
-              borderColor: active ? palette.mint : palette.line,
+              borderColor: active ? palette.deep : palette.line,
             }, pressed && { opacity: 0.78 }]}
           >
-            <Text style={{ color: active ? palette.deep : palette.muted, fontSize: 10, fontWeight: '600', letterSpacing: 0.2 }}>{top}</Text>
-            <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{num}</Text>
+            <Text style={{ color: active ? '#BCE9E3' : palette.muted, fontSize: 10, fontWeight: '600', letterSpacing: 0.2 }}>{top}</Text>
+            <Text style={{ color: active ? palette.white : palette.ink, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{num}</Text>
             <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 2, backgroundColor: active ? '#5CE1C6' : (day.totalKm >= 0.1 ? palette.teal : '#CBD7D5') }} />
           </Pressable>;
         })}
