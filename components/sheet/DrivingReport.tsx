@@ -3,18 +3,17 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { supabase } from '../../lib/supabase';
 import { summarizeDriving, weekBounds, type DrivingPoint } from '../../lib/drivingReport';
 import { useLanguage } from '../../lib/i18n';
-import { AppIcon, type IconName } from '../AppIcon';
+import { AppIcon } from '../AppIcon';
 import type { SheetProps } from './types';
 import { Avatar, palette } from './ui';
 
 const MAX_POINTS = 10000;
 const PAGE_SIZE = 1000;
 
-function Metric({ icon, label, value }: { icon: IconName; label: string; value: string }) {
+function Metric({ label, value }: { label: string; value: string }) {
   return <View style={s.metric}>
-    <View style={s.metricIcon}><AppIcon name={icon} size={18} color={palette.teal} /></View>
-    <Text style={s.metricValue}>{value}</Text>
     <Text style={s.metricLabel}>{label}</Text>
+    <Text style={s.metricValue}>{value}</Text>
   </View>;
 }
 
@@ -80,10 +79,10 @@ export function DrivingReport(props: SheetProps) {
       : error ? <View style={s.state}><Text style={s.stateText}>{t('Could not load driving history.', 'Riwayat berkendara belum bisa dimuat.')}</Text><Text style={s.errorText}>{error}</Text></View>
         : <>
           <View style={s.metrics}>
-            <Metric icon="car-outline" label={t('Drives', 'Perjalanan')} value={String(totals.drives)} />
-            <Metric icon="navigate-outline" label={t('Distance', 'Jarak')} value={`${totals.distanceKm.toFixed(1)} km`} />
-            <Metric icon="speedometer-outline" label={t('Top speed', 'Tertinggi')} value={`${totals.topSpeedKmh} km/j`} />
-            <Metric icon="time-outline" label={t('On the road', 'Di jalan')} value={`${totals.minutes} mnt`} />
+            <Metric label={t('Drives', 'Perjalanan')} value={String(totals.drives)} />
+            <Metric label={t('Distance', 'Jarak')} value={`${totals.distanceKm.toFixed(1)} km`} />
+            <Metric label={t('Top speed', 'Tertinggi')} value={`${totals.topSpeedKmh} km/j`} />
+            <Metric label={t('On the road', 'Di jalan')} value={`${totals.minutes} mnt`} />
           </View>
 
           <Text style={s.listTitle}>{t('People in this circle', 'Anggota lingkaran')}</Text>
@@ -120,20 +119,19 @@ const s = StyleSheet.create({
   state: { minHeight: 104, alignItems: 'center', justifyContent: 'center', gap: 8 },
   stateText: { color: palette.muted, fontSize: 13, textAlign: 'center' },
   errorText: { color: palette.coral, fontSize: 11, textAlign: 'center' },
-  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  metric: { width: '48.5%', minHeight: 94, borderRadius: 12, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, padding: 12, justifyContent: 'space-between' },
-  metricIcon: { width: 26, height: 26, borderRadius: 8, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center' },
-  metricValue: { color: palette.ink, fontSize: 19, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -0.4 },
-  metricLabel: { color: palette.muted, fontSize: 11, fontWeight: '700' },
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line },
+  metric: { width: '50%', minHeight: 74, paddingVertical: 12, paddingHorizontal: 12, justifyContent: 'center', gap: 4 },
+  metricValue: { color: palette.ink, fontSize: 20, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -0.4 },
+  metricLabel: { color: palette.muted, fontSize: 12, fontWeight: '500' },
   listTitle: { color: palette.ink, fontSize: 15, fontWeight: '700', marginTop: 6 },
-  membersCard: { borderRadius: 17, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, overflow: 'hidden' },
+  membersCard: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line, backgroundColor: palette.white },
   memberCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 12, backgroundColor: palette.white },
   memberDivider: { borderTopWidth: 1, borderTopColor: palette.line },
-  memberCardSelected: { backgroundColor: '#F9FDFC' },
+  memberCardSelected: { backgroundColor: palette.soft },
   memberCopy: { flex: 1, minWidth: 0, gap: 2 },
   memberName: { color: palette.ink, fontSize: 15, fontWeight: '700' },
   memberStats: { color: palette.muted, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
   memberSub: { color: palette.teal, fontSize: 11, fontWeight: '700' },
-  note: { flexDirection: 'row', gap: 8, padding: 12, borderRadius: 13, backgroundColor: palette.mint, alignItems: 'flex-start' },
+  note: { flexDirection: 'row', gap: 8, paddingVertical: 10, alignItems: 'flex-start' },
   noteText: { flex: 1, color: palette.muted, fontSize: 11, lineHeight: 16 },
 });

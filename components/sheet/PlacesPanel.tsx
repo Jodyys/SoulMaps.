@@ -43,12 +43,11 @@ export function PlacesPanel(props: SheetProps) {
     {props.events.length > 0 && <View style={{ gap: 10 }}><Text style={{ color: palette.ink, fontSize: 19, fontWeight: '900' }}>{t('Recent activity', 'Aktivitas terbaru')}</Text><Card flush>{props.events.slice(0, 5).map((event, index) => <View key={event.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 14, borderTopWidth: index ? 1 : 0, borderTopColor: palette.line }}><IconTile name={event.kind === 'arrived' ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} size={36} /><View style={{ flex: 1 }}><Text style={u.rowTitle}>{props.members.find(member => member.user_id === event.user_id)?.nickname || t('Member', 'Anggota')} {event.kind === 'arrived' ? t('arrived at', 'tiba di') : t('left', 'pergi dari')} {props.places.find(place => place.id === event.place_id)?.name || t('a place', 'tempat')}</Text><Text style={u.detail}>{formatWhen(event.occurred_at)}</Text></View></View>)}</Card></View>}
   </View>;
 
-  return <View style={{ gap: 16 }}>
-    <Pressable accessibilityRole="button" onPress={() => setPage('overview')} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, paddingVertical: 5 }}><AppIcon name="arrow-back" size={20} color={palette.deep} /><Text style={{ color: palette.ink, fontSize: 20, fontWeight: '900' }}>{t('Manage places', 'Kelola tempat')}</Text></Pressable>
-    <Pressable accessibilityRole="button" onPress={props.onStartPlace} style={({ pressed }) => [{ minHeight: 62, borderRadius: 15, backgroundColor: palette.mint, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 12 }, pressed && { opacity: 0.75 }]}><View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="add" size={20} color={palette.white} /></View><Text style={{ color: palette.deep, fontSize: 15, fontWeight: '900' }}>{t('Add a new place', 'Tambah tempat baru')}</Text></Pressable>
+  return <View style={{ gap: 18 }}>
+    <Pressable accessibilityRole="button" onPress={() => setPage('overview')} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, paddingVertical: 5 }}><AppIcon name="arrow-back" size={20} color={palette.deep} /><Text style={{ color: palette.ink, fontSize: 20, fontWeight: '700' }}>{t('Manage places', 'Kelola tempat')}</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={props.onStartPlace} style={({ pressed }) => [{ minHeight: 52, borderRadius: 12, backgroundColor: palette.deep, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, gap: 9 }, pressed && { opacity: 0.75 }]}><AppIcon name="add" size={20} color={palette.white} /><Text style={{ color: palette.white, fontSize: 14, fontWeight: '700' }}>{t('Add a new place', 'Tambah tempat baru')}</Text></Pressable>
     <View style={{ paddingHorizontal: 3, gap: 3 }}>
-      <Text style={{ color: palette.teal, fontSize: 10, fontWeight: '900', letterSpacing: 1.5 }}>{t('IMPORTANT PLACES', 'TEMPAT PENTING')}</Text>
-      <Text style={{ color: palette.ink, fontSize: 23, fontWeight: '900', letterSpacing: -0.7 }}>{t('Saved places', 'Tempat tersimpan')}</Text>
+      <Text style={{ color: palette.ink, fontSize: 20, fontWeight: '700', letterSpacing: -0.5 }}>{t('Saved places', 'Tempat tersimpan')}</Text>
       <Text style={{ color: palette.muted, fontSize: 12 }}>{props.places.length} {t('places', 'tempat')} · {t('Arrival and departure alerts', 'Kabar saat anggota tiba atau pergi')}</Text>
     </View>
 
@@ -97,7 +96,7 @@ export function PlacesPanel(props: SheetProps) {
       <Action label={t('Save place', 'Simpan tempat')} icon="checkmark-circle-outline" disabled={props.busy || !props.placeName.trim()} onPress={props.onSavePlace} />
     </View>}
 
-    {props.places.length ? <Card flush>
+    {props.places.length ? <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line }}>
       {props.places.map((place, index) => <Pressable
         key={place.id}
         accessibilityRole="button"
@@ -116,7 +115,7 @@ export function PlacesPanel(props: SheetProps) {
         <Pressable accessibilityRole="button" accessibilityLabel={t('Delete place', 'Hapus tempat')} onPress={event => { event.stopPropagation(); deletePlace(place); }} style={{ padding: 8 }}><AppIcon name="close" size={18} color={palette.muted} /></Pressable>
         <AppIcon name="chevron-forward" size={17} color={palette.teal} />
       </Pressable>)}
-    </Card> : <Card>
+    </View> : <Card>
       <EmptyState icon="location-outline" title={t('No saved places', 'Belum ada tempat')} detail={t('Add a place from your current location.', 'Tambahkan tempat dari lokasimu saat ini.')} />
     </Card>}
 

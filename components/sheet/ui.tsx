@@ -15,6 +15,9 @@ export const palette = {
   coral: '#D75C4E',
   coralSoft: '#FFF1EE',
   mint: '#EAF4F1',
+  live: '#18A887',
+  offline: '#B6C6C3',
+  journeyLine: '#D1E9E3',
 };
 
 export function SectionTitle({ eyebrow, title, aside }: { eyebrow?: string; title: string; aside?: string }) {
