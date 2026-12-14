@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { colors } from './styles';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -15,7 +16,6 @@ const featherMap: Partial<Record<IconName, FeatherName>> = {
   'settings-outline': 'sliders',
   'person-add-outline': 'user-plus',
   person: 'user',
-  locate: 'crosshair',
   'layers-outline': 'layers',
   'map-outline': 'map',
   add: 'plus',
@@ -54,6 +54,7 @@ const featherMap: Partial<Record<IconName, FeatherName>> = {
 };
 
 export function AppIcon({ name, size = 22, color = colors.ink }: { name: IconName; size?: number; color?: string }) {
+  if (name === 'locate') return <MaterialIcons name="my-location" size={size} color={color} />;
   const feather = featherMap[name];
   if (feather) return <Feather name={feather} size={Math.round(size * 0.92)} color={color} />;
   return <Ionicons name={name} size={size} color={color} />;

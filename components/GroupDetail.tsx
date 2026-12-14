@@ -173,7 +173,6 @@ export function GroupDetail(props: Props) {
     const position = props.positions.find(point => point.user_id === userId);
     if (!position) return showDialog({ title: t('Location unavailable', 'Lokasi belum tersedia'), message: t('This member has not shared a location yet.', 'Anggota ini belum membagikan lokasi.'), tone: 'info' });
     props.mapRef.current?.animateToRegion({ latitude: position.latitude, longitude: position.longitude, latitudeDelta: 0.012, longitudeDelta: 0.012 }, 500);
-    moveSheet('peek');
   };
 
   const markers = useMemo(() => props.positions.map(point => {
