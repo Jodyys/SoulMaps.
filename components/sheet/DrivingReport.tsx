@@ -72,7 +72,7 @@ export function DrivingReport(props: SheetProps) {
       })}
     </View>
 
-    {loading ? <View style={s.state}><ActivityIndicator color={palette.deep} /><Text style={s.stateText}>{t('Calculating...', 'Menghitung...')}</Text></View>
+    {loading ? <View style={s.state}><ActivityIndicator color={palette.teal} /><Text style={s.stateText}>{t('Calculating...', 'Menghitung...')}</Text></View>
       : error ? <View style={s.state}><Text style={s.errorText}>{error}</Text></View>
         : <>
           <Card>
@@ -90,26 +90,28 @@ export function DrivingReport(props: SheetProps) {
           </Card>
 
           <View>
-            <SectionTitle title={t('By member', 'Per anggota')} />
+            <SectionTitle title={t('By Member', 'Per Anggota')} />
             <Card flush>
               {props.members.map((member, index) => {
                 const data = summaries.find(item => item.userId === member.user_id);
                 const selected = props.routeUser === member.user_id;
-                return <Pressable
-                  key={member.user_id}
-                  accessibilityRole="button"
-                  onPress={() => { if (!selected) props.onRouteChange(member.user_id); }}
-                  style={({ pressed }) => [s.memberRow, index > 0 && s.memberDivider, (pressed || selected) && { backgroundColor: '#FAF9F6' }]}
-                >
-                  <Avatar member={member} uri={props.avatars[member.user_id]} size={42} />
-                  <View style={s.memberCopy}>
-                    <Text numberOfLines={1} style={s.memberName}>{member.nickname}</Text>
-                    <Text style={s.memberStats}>
-                      {data?.drives ? `${data.drives} ${t('drives', 'perjalanan')} · ${data.distanceKm.toFixed(1)} km · max ${data.topSpeedKmh} km/h` : t('No drives this week', 'Belum ada perjalanan')}
-                    </Text>
-                  </View>
-                  <AppIcon name="chevron-forward" size={16} color={palette.muted} />
-                </Pressable>;
+                return <View key={member.user_id}>
+                  {index > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 68 }} />}
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => { if (!selected) props.onRouteChange(member.user_id); }}
+                    style={({ pressed }) => [s.memberRow, pressed && { backgroundColor: '#F2F2F7' }]}
+                  >
+                    <Avatar member={member} uri={props.avatars[member.user_id]} size={42} />
+                    <View style={s.memberCopy}>
+                      <Text numberOfLines={1} style={s.memberName}>{member.nickname}</Text>
+                      <Text style={s.memberStats}>
+                        {data?.drives ? `${data.drives} ${t('drives', 'perjalanan')} · ${data.distanceKm.toFixed(1)} km · max ${data.topSpeedKmh} km/h` : t('No drives this week', 'Belum ada perjalanan')}
+                      </Text>
+                    </View>
+                    <AppIcon name="chevron-forward" size={16} color={palette.muted} />
+                  </Pressable>
+                </View>;
               })}
             </Card>
           </View>
@@ -119,26 +121,25 @@ export function DrivingReport(props: SheetProps) {
 
 const s = StyleSheet.create({
   section: { gap: 16, paddingBottom: 8 },
-  period: { color: palette.muted, fontSize: 11.5, fontWeight: '500', fontVariant: ['tabular-nums'] },
+  period: { color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] },
   periods: { flexDirection: 'row', gap: 6 },
-  periodButton: { flex: 1, minHeight: 36, borderRadius: 10, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  periodButtonActive: { backgroundColor: palette.deep, borderColor: palette.deep },
-  periodText: { color: palette.muted, fontSize: 12, fontWeight: '600' },
-  periodTextActive: { color: palette.white },
+  periodButton: { flex: 1, minHeight: 34, borderRadius: 9, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  periodButtonActive: { backgroundColor: palette.teal },
+  periodText: { color: palette.ink, fontSize: 12.5, fontWeight: '500' },
+  periodTextActive: { color: palette.white, fontWeight: '600' },
   state: { minHeight: 110, alignItems: 'center', justifyContent: 'center', gap: 8 },
   stateText: { color: palette.muted, fontSize: 13 },
   errorText: { color: palette.coral, fontSize: 12, textAlign: 'center' },
-  distanceLabel: { color: palette.muted, fontSize: 12, fontWeight: '500' },
+  distanceLabel: { color: palette.muted, fontSize: 13, fontWeight: '500' },
   distanceValue: { color: palette.ink, fontSize: 38, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -1.2, marginTop: 4 },
-  distanceUnit: { color: palette.muted, fontSize: 18, fontWeight: '500' },
-  summaryDivider: { height: 1, backgroundColor: palette.line, marginVertical: 14 },
+  distanceUnit: { color: palette.teal, fontSize: 19, fontWeight: '600' },
+  summaryDivider: { height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginVertical: 14 },
   summaryDetails: { flexDirection: 'row' },
   metric: { flex: 1, gap: 2 },
-  metricValue: { color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  metricLabel: { color: palette.muted, fontSize: 11.5 },
+  metricValue: { color: palette.ink, fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  metricLabel: { color: palette.muted, fontSize: 12 },
   memberRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: palette.white },
-  memberDivider: { borderTopWidth: 1, borderTopColor: palette.line },
   memberCopy: { flex: 1, minWidth: 0, gap: 2 },
-  memberName: { color: palette.ink, fontSize: 14.5, fontWeight: '700' },
-  memberStats: { color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] },
+  memberName: { color: palette.ink, fontSize: 15, fontWeight: '600' },
+  memberStats: { color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] },
 });

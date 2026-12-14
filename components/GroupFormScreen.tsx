@@ -1,7 +1,7 @@
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppIcon } from './AppIcon';
-import { colors, styles } from './styles';
+import { colors } from './styles';
 import { useLanguage } from '../lib/i18n';
 
 type Props = {
@@ -16,22 +16,33 @@ export function GroupFormScreen(props: Props) {
   const create = props.mode === 'create';
   const valid = props.nickname.trim() && (create ? props.groupName.trim() : props.inviteCode.trim().length >= 6);
   return <Modal visible={props.mode !== null} animationType="slide" onRequestClose={props.onClose}>
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.white }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={{ height: 60, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.white, borderBottomWidth: 1, borderColor: colors.line }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={t('Back', 'Kembali')} onPress={props.onClose} style={({ pressed }) => [{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.canvas, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}><AppIcon name="arrow-back" size={20} color={colors.ink} /></Pressable>
-          <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '900', letterSpacing: -0.3 }}>{create ? t('Create circle', 'Buat grup') : t('Join circle', 'Gabung grup')}</Text>
-          <View style={{ width: 38 }} />
+        <View style={{ height: 56, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line }}>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('Close', 'Tutup')} onPress={props.onClose} hitSlop={8} style={({ pressed }) => [{ opacity: pressed ? 0.5 : 1 }]}>
+            <Text style={{ color: colors.teal, fontSize: 16, fontWeight: '500' }}>{t('Cancel', 'Batal')}</Text>
+          </Pressable>
+          <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '600' }}>{create ? t('New Circle', 'Grup Baru') : t('Join Circle', 'Gabung Grup')}</Text>
+          <View style={{ width: 52 }} />
         </View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingTop: 28, paddingBottom: 28 }}>
-          <Text style={{ color: colors.ink, fontSize: 27, fontWeight: '700', letterSpacing: -0.7 }}>{create ? t('Name your circle', 'Nama grup') : t('Join a circle', 'Gabung grup')}</Text>
-          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 8, marginBottom: 26 }}>{create ? t('You can invite people after creating the circle.', 'Kamu bisa mengundang anggota setelah grup dibuat.') : t('Enter the code shared by a circle member.', 'Masukkan kode dari anggota grup.')}</Text>
-          <Text style={{ color: colors.ink, fontSize: 12, fontWeight: '800', marginBottom: 7 }}>{t('Your name', 'Nama kamu')}</Text>
-          <TextInput style={[styles.input, { marginBottom: 18, minHeight: 52 }]} placeholder={t('Name shown in circle', 'Nama yang dilihat di grup')} placeholderTextColor={colors.muted} maxLength={40} value={props.nickname} onChangeText={props.onNicknameChange} />
-          <Text style={{ color: colors.ink, fontSize: 12, fontWeight: '800', marginBottom: 7 }}>{create ? t('Circle name', 'Nama grup') : t('Invite code', 'Kode undangan')}</Text>
-          {create ? <TextInput style={[styles.input, { minHeight: 52 }]} placeholder={t('e.g. Us, Family', 'Contoh: Berdua, Keluarga')} placeholderTextColor={colors.muted} maxLength={80} value={props.groupName} onChangeText={props.onGroupNameChange} /> : <TextInput style={[styles.input, { minHeight: 52, letterSpacing: 1.5, fontWeight: '800' }]} placeholder="SM-123456" placeholderTextColor={colors.muted} autoCapitalize="characters" autoCorrect={false} maxLength={12} value={props.inviteCode} onChangeText={value => props.onInviteCodeChange(value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))} />}
+          <Text style={{ color: colors.ink, fontSize: 28, fontWeight: '700', letterSpacing: -0.7 }}>{create ? t('Name your circle', 'Beri nama grup') : t('Enter invite code', 'Masukkan kode')}</Text>
+          <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 21, marginTop: 6, marginBottom: 26 }}>
+            {create ? t('Invite your person right after creating.', 'Undang pasanganmu setelah grup dibuat.') : t('Ask the circle owner for the code (e.g. SM-123456).', 'Minta kode undangan dari pemilik grup (contoh: SM-123456).')}
+          </Text>
+
+          <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '500', marginBottom: 6 }}>{t('Your Name', 'Nama Kamu')}</Text>
+          <TextInput style={{ minHeight: 50, borderRadius: 12, paddingHorizontal: 14, backgroundColor: colors.canvas, color: colors.ink, fontSize: 16, marginBottom: 18 }} placeholder={t('Name shown in circle', 'Nama yang dilihat di grup')} placeholderTextColor={colors.muted} maxLength={40} value={props.nickname} onChangeText={props.onNicknameChange} />
+
+          <Text style={{ color: colors.muted, fontSize: 13, fontWeight: '500', marginBottom: 6 }}>{create ? t('Circle Name', 'Nama Grup') : t('Invite Code', 'Kode Undangan')}</Text>
+          {create
+            ? <TextInput style={{ minHeight: 50, borderRadius: 12, paddingHorizontal: 14, backgroundColor: colors.canvas, color: colors.ink, fontSize: 16 }} placeholder={t('e.g. Us, Family', 'Contoh: Berdua, Keluarga')} placeholderTextColor={colors.muted} maxLength={80} value={props.groupName} onChangeText={props.onGroupNameChange} />
+            : <TextInput style={{ minHeight: 50, borderRadius: 12, paddingHorizontal: 14, backgroundColor: colors.canvas, color: colors.ink, fontSize: 17, letterSpacing: 1.5, fontWeight: '600' }} placeholder="SM-123456" placeholderTextColor={colors.muted} autoCapitalize="characters" autoCorrect={false} maxLength={12} value={props.inviteCode} onChangeText={value => props.onInviteCodeChange(value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))} />}
+
           <View style={{ flexGrow: 1, minHeight: 24 }} />
-          <Pressable accessibilityRole="button" disabled={!valid || props.busy} onPress={() => props.onSubmit(create)} style={({ pressed }) => [{ height: 54, backgroundColor: colors.deep, borderRadius: 16, alignItems: 'center', justifyContent: 'center', opacity: valid && !props.busy ? (pressed ? 0.78 : 1) : 0.45 }]}><Text style={{ color: colors.white, fontSize: 15, fontWeight: '800' }}>{props.busy ? t('Please wait...', 'Tunggu sebentar...') : create ? t('Create circle', 'Buat grup') : t('Join circle', 'Gabung grup')}</Text></Pressable>
+          <Pressable accessibilityRole="button" disabled={!valid || props.busy} onPress={() => props.onSubmit(create)} style={({ pressed }) => [{ height: 52, backgroundColor: colors.teal, borderRadius: 14, alignItems: 'center', justifyContent: 'center', opacity: valid && !props.busy ? (pressed ? 0.72 : 1) : 0.35 }]}>
+            <Text style={{ color: colors.white, fontSize: 16, fontWeight: '600' }}>{props.busy ? t('Please wait...', 'Tunggu sebentar...') : create ? t('Create Circle', 'Buat Grup') : t('Join Circle', 'Gabung Grup')}</Text>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

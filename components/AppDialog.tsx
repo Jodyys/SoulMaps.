@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { AppIcon, type IconName } from './AppIcon';
 import { palette } from './sheet/ui';
 
 export type DialogTone = 'info' | 'success' | 'warning' | 'danger';
@@ -18,20 +17,12 @@ type ShowDialog = (options: DialogOptions) => void;
 
 const DialogContext = createContext<ShowDialog>(() => {});
 
-const TONES: Record<DialogTone, { icon: IconName; bg: string; color: string }> = {
-  info: { icon: 'information-circle-outline', bg: '#DFF5F0', color: palette.teal },
-  success: { icon: 'checkmark-circle-outline', bg: '#DFF5F0', color: palette.teal },
-  warning: { icon: 'alert-circle-outline', bg: '#FFF4E5', color: '#C97A2B' },
-  danger: { icon: 'warning-outline', bg: '#FFF0EC', color: palette.coral },
-};
-
 export function useAppDialog() {
   return useContext(DialogContext);
 }
 
 export function AppDialogProvider({ children }: { children: ReactNode }) {
   const [dialog, setDialog] = useState<DialogOptions | null>(null);
-  const tone = TONES[dialog?.tone ?? 'info'];
   const isConfirm = Boolean(dialog?.onConfirm);
   const isDanger = dialog?.tone === 'danger';
 
@@ -59,12 +50,9 @@ export function AppDialogProvider({ children }: { children: ReactNode }) {
           <Pressable style={StyleSheet.absoluteFill} onPress={close} />
           {dialog && (
             <View style={s.card} accessibilityViewIsModal>
-              <View style={[s.badge, { backgroundColor: tone.bg }]}>
-                <AppIcon name={tone.icon} size={24} color={tone.color} />
-              </View>
               <Text style={s.title}>{dialog.title}</Text>
               <Text style={s.message}>{dialog.message}</Text>
-              <View style={[s.actions, !isConfirm && s.singleAction]}>
+              <View style={s.actions}>
                 {isConfirm && (
                   <Pressable
                     accessibilityRole="button"
@@ -84,7 +72,7 @@ export function AppDialogProvider({ children }: { children: ReactNode }) {
                   ]}
                 >
                   <Text style={s.primaryText}>
-                    {dialog.confirmLabel || (isConfirm ? 'Continue' : 'Got it')}
+                    {dialog.confirmLabel || (isConfirm ? 'Continue' : 'OK')}
                   </Text>
                 </Pressable>
               </View>
@@ -99,85 +87,74 @@ export function AppDialogProvider({ children }: { children: ReactNode }) {
 const s = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(9, 32, 34, 0.52)',
+    backgroundColor: 'rgba(0, 0, 0, 0.42)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: 28,
   },
   card: {
     width: '100%',
-    maxWidth: 340,
+    maxWidth: 320,
     backgroundColor: palette.white,
-    borderRadius: 26,
-    borderWidth: 1,
-    borderColor: palette.line,
-    padding: 24,
+    borderRadius: 20,
+    paddingHorizontal: 20,
+    paddingTop: 22,
+    paddingBottom: 18,
     alignItems: 'center',
-    shadowColor: '#071E20',
-    shadowOpacity: 0.22,
-    shadowRadius: 28,
-    shadowOffset: { width: 0, height: 14 },
+    shadowColor: '#000000',
+    shadowOpacity: 0.2,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 10 },
     elevation: 14,
-  },
-  badge: {
-    width: 52,
-    height: 52,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 14,
   },
   title: {
     color: palette.ink,
-    fontSize: 18,
-    fontWeight: '900',
-    letterSpacing: -0.4,
+    fontSize: 17,
+    fontWeight: '700',
+    letterSpacing: -0.3,
     textAlign: 'center',
   },
   message: {
     color: palette.muted,
-    fontSize: 13.5,
+    fontSize: 14,
     lineHeight: 20,
     textAlign: 'center',
-    marginTop: 7,
+    marginTop: 6,
   },
   actions: {
     flexDirection: 'row',
     gap: 10,
     width: '100%',
-    marginTop: 22,
-  },
-  singleAction: {
-    justifyContent: 'center',
+    marginTop: 20,
   },
   btn: {
     flex: 1,
-    minHeight: 48,
-    borderRadius: 15,
+    minHeight: 44,
+    borderRadius: 12,
     paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelBtn: {
-    backgroundColor: palette.soft,
+    backgroundColor: palette.canvas,
   },
   primaryBtn: {
-    backgroundColor: palette.deep,
+    backgroundColor: palette.teal,
   },
   dangerBtn: {
     backgroundColor: palette.coral,
   },
   cancelText: {
-    color: palette.deep,
-    fontSize: 13.5,
-    fontWeight: '800',
+    color: palette.ink,
+    fontSize: 15,
+    fontWeight: '600',
   },
   primaryText: {
     color: palette.white,
-    fontSize: 13.5,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '600',
   },
   pressed: {
-    opacity: 0.78,
+    opacity: 0.72,
   },
 });

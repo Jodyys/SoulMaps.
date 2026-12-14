@@ -73,10 +73,10 @@ export function RoutesPanel(props: SheetProps) {
   const totalMinutes = activeDay ? activeDay.trips.reduce((sum, trip) => sum + trip.durationMin, 0) : 0;
 
   return <View style={{ gap: 16 }}>
-    <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 12, padding: 3, gap: 3 }}>
+    <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 10, padding: 2, gap: 2 }}>
       {([
         { key: 'timeline', label: t('Timeline', 'Linimasa') },
-        { key: 'weekly', label: t('Weekly report', 'Laporan mingguan') },
+        { key: 'weekly', label: t('Weekly', 'Mingguan') },
       ] as const).map(item => {
         const active = mode === item.key;
         return <Pressable
@@ -85,13 +85,13 @@ export function RoutesPanel(props: SheetProps) {
           accessibilityState={{ selected: active }}
           onPress={() => setMode(item.key)}
           style={{
-            flex: 1, minHeight: 36, borderRadius: 9,
+            flex: 1, minHeight: 34, borderRadius: 8,
             backgroundColor: active ? palette.white : 'transparent',
             alignItems: 'center', justifyContent: 'center',
             elevation: active ? 1 : 0,
           }}
         >
-          <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 13, fontWeight: active ? '700' : '500' }}>{item.label}</Text>
+          <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 13, fontWeight: active ? '600' : '500' }}>{item.label}</Text>
         </Pressable>;
       })}
     </View>
@@ -111,30 +111,28 @@ export function RoutesPanel(props: SheetProps) {
                 flexDirection: 'row', alignItems: 'center', gap: 7,
                 paddingVertical: 5, paddingLeft: 5, paddingRight: 12,
                 borderRadius: 99,
-                backgroundColor: active ? palette.deep : palette.white,
-                borderWidth: 1,
-                borderColor: active ? palette.deep : palette.line,
-              }, pressed && { opacity: 0.78 }]}
+                backgroundColor: active ? palette.teal : palette.white,
+              }, pressed && { opacity: 0.72 }]}
             >
               <View>
                 <Avatar member={member} uri={props.avatars[member.user_id]} size={26} />
-                {fresh && <View style={{ position: 'absolute', right: -1, bottom: -1, width: 8, height: 8, borderRadius: 4, backgroundColor: palette.live, borderWidth: 1.5, borderColor: active ? palette.deep : palette.white }} />}
+                {fresh && <View style={{ position: 'absolute', right: -1, bottom: -1, width: 8, height: 8, borderRadius: 4, backgroundColor: '#34C759', borderWidth: 1.5, borderColor: active ? palette.teal : palette.white }} />}
               </View>
-              <Text numberOfLines={1} style={{ color: active ? palette.white : palette.ink, fontSize: 13, fontWeight: active ? '600' : '500' }}>{member.nickname}</Text>
+              <Text numberOfLines={1} style={{ color: active ? palette.white : palette.ink, fontSize: 13.5, fontWeight: active ? '600' : '500' }}>{member.nickname}</Text>
             </Pressable>;
           })}
         </ScrollView>
 
-        {activeMember && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
-          <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 11.5 }}>
+        {activeMember && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 }}>
+          <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12 }}>
             {activePoint ? `${t('Updated', 'Diperbarui')} ${formatWhen(activePoint.updated_at)}` : t('No recent update', 'Belum ada pembaruan')}
           </Text>
-          <Text style={{ color: palette.muted, fontSize: 11.5, fontVariant: ['tabular-nums'] }}>{t('30-day history', '30 hari')}</Text>
+          <Text style={{ color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{t('30 days', '30 hari')}</Text>
         </View>}
       </View>}
 
       {days.length > 0 ? <>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 7 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {days.map(day => {
             const active = day.dateKey === activeDay?.dateKey;
             const { top, num } = dayPillMeta(day.dateKey, day.label, lang);
@@ -144,24 +142,22 @@ export function RoutesPanel(props: SheetProps) {
               accessibilityState={{ selected: active }}
               onPress={() => setSelectedDay(day.dateKey)}
               style={({ pressed }) => [{
-                minWidth: 56, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 12,
+                minWidth: 54, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12,
                 alignItems: 'center', justifyContent: 'center', gap: 2,
-                backgroundColor: active ? palette.deep : palette.white,
-                borderWidth: 1,
-                borderColor: active ? palette.deep : palette.line,
-              }, pressed && { opacity: 0.78 }]}
+                backgroundColor: active ? palette.teal : palette.white,
+              }, pressed && { opacity: 0.72 }]}
             >
-              <Text style={{ color: active ? 'rgba(255,255,255,0.72)' : palette.muted, fontSize: 9.5, fontWeight: '600', letterSpacing: 0.3 }}>{top}</Text>
+              <Text style={{ color: active ? 'rgba(255,255,255,0.82)' : palette.muted, fontSize: 9.5, fontWeight: '600' }}>{top}</Text>
               <Text style={{ color: active ? palette.white : palette.ink, fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{num}</Text>
-              <View style={{ width: 4, height: 4, borderRadius: 2, marginTop: 2, backgroundColor: active ? '#8CE0D3' : (day.totalKm >= 0.1 ? palette.teal : palette.offline) }} />
+              <View style={{ width: 4, height: 4, borderRadius: 2, marginTop: 1, backgroundColor: active ? '#FFFFFF' : (day.totalKm >= 0.1 ? palette.teal : palette.offline) }} />
             </Pressable>;
           })}
         </ScrollView>
 
         {activeDay && <>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
-            <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', letterSpacing: -0.2 }}>{activeDay.label}</Text>
-            <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '500', fontVariant: ['tabular-nums'] }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 4 }}>
+            <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700', letterSpacing: -0.3 }}>{activeDay.label}</Text>
+            <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>
               {movingTrips > 0
                 ? `${movingTrips} ${movingTrips === 1 ? t('trip', 'perjalanan') : t('trips', 'perjalanan')} · ${activeDay.totalKm.toFixed(1)} km`
                 : `${activeDay.trips.length} ${t('stops', 'lokasi')} · ${formatDuration(totalMinutes, lang)}`}
@@ -176,49 +172,36 @@ export function RoutesPanel(props: SheetProps) {
               const duration = formatDuration(trip.durationMin, lang);
 
               return <View key={trip.id} style={{ flexDirection: 'row', gap: 12 }}>
-                <View style={{ width: 16, alignItems: 'center' }}>
+                <View style={{ width: 14, alignItems: 'center' }}>
                   <View style={{
-                    width: isLatest ? 12 : 8, height: isLatest ? 12 : 8, borderRadius: 99,
-                    marginTop: isStay ? 17 : 18,
+                    width: isLatest ? 11 : 8, height: isLatest ? 11 : 8, borderRadius: 99,
+                    marginTop: 18,
                     backgroundColor: isStay ? palette.teal : palette.coral,
-                    borderWidth: isLatest ? 2.5 : 0,
-                    borderColor: palette.mint,
                   }} />
-                  {!isLast && <View style={{ flex: 1, width: 1.5, backgroundColor: palette.lineStrong, marginTop: 4 }} />}
+                  {!isLast && <View style={{ flex: 1, width: 1.5, backgroundColor: palette.journeyLine, marginTop: 4 }} />}
                 </View>
 
                 <View style={{ flex: 1, paddingBottom: isLast ? 4 : 12 }}>
                   {isStay ? (
-                    <View style={{
-                      backgroundColor: palette.white, borderRadius: 16, padding: 14,
-                      borderWidth: 1, borderColor: palette.line, gap: 4,
-                    }}>
+                    <View style={{ backgroundColor: palette.white, borderRadius: 14, padding: 14, gap: 4 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
-                        <Text numberOfLines={2} style={{ flex: 1, color: palette.ink, fontSize: 14.5, fontWeight: '700', letterSpacing: -0.2 }}>
-                          {t('At', 'Di')} {displayPlace(trip.endLabel, trip.points[trip.points.length - 1])}
+                        <Text numberOfLines={2} style={{ flex: 1, color: palette.ink, fontSize: 15, fontWeight: '600', letterSpacing: -0.2 }}>
+                          {displayPlace(trip.endLabel, trip.points[trip.points.length - 1])}
                         </Text>
-                        {isLatest ? (
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: palette.mint, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99 }}>
-                            <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: palette.live }} />
-                            <Text style={{ color: palette.deep, fontSize: 10.5, fontWeight: '700' }}>{t('Now', 'Sekarang')}</Text>
-                          </View>
-                        ) : (
-                          <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{duration}</Text>
-                        )}
+                        <Text style={{ color: isLatest ? palette.teal : palette.muted, fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+                          {isLatest ? t('Now', 'Sekarang') : duration}
+                        </Text>
                       </View>
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <Text style={{ color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>
+                        <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>
                           {formatClock(trip.startTime, lang)} – {formatClock(trip.endTime, lang)}
                         </Text>
-                        {isLatest && <Text style={{ color: palette.deep, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{duration}</Text>}
+                        {isLatest && <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>{duration}</Text>}
                       </View>
                     </View>
                   ) : (
-                    <View style={{
-                      backgroundColor: palette.white, borderRadius: 16, overflow: 'hidden',
-                      borderWidth: 1, borderColor: palette.line,
-                    }}>
-                      {trip.points.length > 1 && <View style={{ height: 156, backgroundColor: palette.soft, position: 'relative' }}>
+                    <View style={{ backgroundColor: palette.white, borderRadius: 14, overflow: 'hidden' }}>
+                      {trip.points.length > 1 && <View style={{ height: 150, backgroundColor: '#E5E5EA', position: 'relative' }}>
                         <View pointerEvents="none" style={{ flex: 1 }}>
                           <LeafletMap
                             interactive={false}
@@ -230,11 +213,11 @@ export function RoutesPanel(props: SheetProps) {
                         <View style={{
                           position: 'absolute', left: 10, bottom: 10,
                           flexDirection: 'row', alignItems: 'center', gap: 5,
-                          backgroundColor: 'rgba(20, 25, 26, 0.84)',
+                          backgroundColor: 'rgba(0, 0, 0, 0.72)',
                           paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99,
                         }}>
-                          <AppIcon name="navigate" size={11} color="#8CE0D3" />
-                          <Text style={{ color: palette.white, fontSize: 11, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+                          <AppIcon name="navigate" size={11} color="#5EEAD4" />
+                          <Text style={{ color: palette.white, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
                             {trip.distanceKm.toFixed(1)} km · {duration}{trip.avgSpeedKmh > 0 ? ` · ${trip.avgSpeedKmh} km/h` : ''}
                           </Text>
                         </View>
@@ -243,22 +226,22 @@ export function RoutesPanel(props: SheetProps) {
                       <View style={{ padding: 13, gap: 4 }}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                           <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: palette.teal }} />
-                          <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 13.5, fontWeight: '600' }}>
+                          <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 14, fontWeight: '500' }}>
                             {displayPlace(trip.startLabel, trip.points[0])}
                           </Text>
-                          <Text style={{ color: palette.muted, fontSize: 11.5, fontVariant: ['tabular-nums'] }}>
+                          <Text style={{ color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>
                             {formatClock(trip.startTime, lang)}
                           </Text>
                         </View>
 
-                        <View style={{ width: 1.5, height: 11, backgroundColor: palette.lineStrong, marginLeft: 2.75 }} />
+                        <View style={{ width: 1.5, height: 10, backgroundColor: palette.journeyLine, marginLeft: 2.75 }} />
 
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                           <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: palette.coral }} />
-                          <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 13.5, fontWeight: '600' }}>
+                          <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 14, fontWeight: '500' }}>
                             {displayPlace(trip.endLabel, trip.points[trip.points.length - 1])}
                           </Text>
-                          <Text style={{ color: palette.muted, fontSize: 11.5, fontVariant: ['tabular-nums'] }}>
+                          <Text style={{ color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>
                             {formatClock(trip.endTime, lang)}
                           </Text>
                         </View>

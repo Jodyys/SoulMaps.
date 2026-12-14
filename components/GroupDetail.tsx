@@ -47,7 +47,7 @@ const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName; label: string
   { key: 'account', icon: 'settings-outline', activeIcon: 'settings', label: 'Settings' },
 ];
 
-function FloatingButton({ icon, label, onPress, color, bg, borderColor }: { icon: IconName; label: string; onPress: () => void; color?: string; bg?: string; borderColor?: string }) {
+function FloatingButton({ icon, label, onPress, color, bg }: { icon: IconName; label: string; onPress: () => void; color?: string; bg?: string }) {
   return <Pressable
     accessibilityRole="button"
     accessibilityLabel={label}
@@ -55,10 +55,9 @@ function FloatingButton({ icon, label, onPress, color, bg, borderColor }: { icon
     style={({ pressed }) => [{
       width: 44, height: 44, borderRadius: 22,
       backgroundColor: bg || 'rgba(255,255,255,0.96)',
-      borderWidth: 1, borderColor: borderColor || colors.line,
       alignItems: 'center', justifyContent: 'center',
-      elevation: 4, shadowColor: '#14191A', shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 3 },
-    }, pressed && { opacity: 0.78, transform: [{ scale: 0.96 }] }]}
+      elevation: 5, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 3 },
+    }, pressed && { opacity: 0.72, transform: [{ scale: 0.96 }] }]}
   ><AppIcon name={icon} size={20} color={color || colors.ink} /></Pressable>;
 }
 
@@ -227,21 +226,20 @@ export function GroupDetail(props: Props) {
       style={({ pressed }) => [{
         position: 'absolute', top: 14, left: 72, right: 72, height: 44,
         backgroundColor: 'rgba(255,255,255,0.96)', borderRadius: 22,
-        borderWidth: 1, borderColor: colors.line,
         paddingLeft: 8, paddingRight: 14,
         flexDirection: 'row', alignItems: 'center', gap: 9,
-        elevation: 4, shadowColor: '#14191A', shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 3 },
-      }, pressed && { opacity: 0.84 }]}
+        elevation: 5, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 3 },
+      }, pressed && { opacity: 0.8 }]}
     >
       {props.members.length > 0 && <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         {props.members.slice(0, 3).map((member, index) => {
           const uri = props.avatars[member.user_id];
-          return <View key={member.user_id} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: index ? -8 : 0, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-            {uri ? <Image source={{ uri }} fadeDuration={0} style={{ width: 28, height: 28 }} /> : <Text style={{ color: colors.ink, fontSize: 10, fontWeight: '700' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
+          return <View key={member.user_id} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: index ? -8 : 0, borderWidth: 2, borderColor: colors.white, backgroundColor: '#E5E5EA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            {uri ? <Image source={{ uri }} fadeDuration={0} style={{ width: 28, height: 28 }} /> : <Text style={{ color: '#3C3C43', fontSize: 10, fontWeight: '600' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
           </View>;
         })}
       </View>}
-      <Text numberOfLines={1} style={[styles.member, { flex: 1, color: colors.ink, fontSize: 14.5, fontWeight: '700', letterSpacing: -0.2 }]}>{props.group.name}</Text>
+      <Text numberOfLines={1} style={[styles.member, { flex: 1, color: colors.ink, fontSize: 15, fontWeight: '600', letterSpacing: -0.3 }]}>{props.group.name}</Text>
       <AppIcon name="chevron-down" size={16} color={colors.muted} />
     </Pressable>
     <View style={{ position: 'absolute', top: 14, right: 16 }}>
@@ -249,16 +247,16 @@ export function GroupDetail(props: Props) {
     </View></>
 
     {!expanded && <Animated.View style={{ position: 'absolute', left: 16, bottom: expandedHeight + 14, transform: [{ translateY }] }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('SOS Emergency Alert', 'Peringatan Darurat SOS')} onPress={() => setSosOpen(true)} style={({ pressed }) => [{ minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.96)', borderWidth: 1, borderColor: 'rgba(214,76,59,0.22)', elevation: 4, shadowColor: '#14191A', shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, opacity: pressed ? 0.78 : 1 }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('SOS Emergency Alert', 'Peringatan Darurat SOS')} onPress={() => setSosOpen(true)} style={({ pressed }) => [{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.96)', elevation: 5, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 3 }, opacity: pressed ? 0.72 : 1 }]}>
         <AppIcon name="warning" size={16} color={colors.coral} />
-        <Text style={{ color: colors.coral, fontSize: 12, fontWeight: '700', letterSpacing: 0.3 }}>SOS</Text>
+        <Text style={{ color: colors.coral, fontSize: 13, fontWeight: '700' }}>SOS</Text>
       </Pressable>
     </Animated.View>}
     {!expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
       <View style={{
         width: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.96)',
-        borderWidth: 1, borderColor: colors.line, overflow: 'hidden',
-        elevation: 4, shadowColor: '#14191A', shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 3 },
+        overflow: 'hidden',
+        elevation: 5, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 3 },
       }}>
         <Pressable
           accessibilityRole="button"
@@ -266,9 +264,9 @@ export function GroupDetail(props: Props) {
           onPress={onCenterPress}
           style={({ pressed }) => [{ height: 44, alignItems: 'center', justifyContent: 'center' }, pressed && { backgroundColor: colors.soft }]}
         >
-          <AppIcon name="locate" size={19} color={colors.ink} />
+          <AppIcon name="locate" size={19} color={colors.teal} />
         </Pressable>
-        <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: 10 }} />
+        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginHorizontal: 10 }} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Toggle map style"
@@ -277,7 +275,7 @@ export function GroupDetail(props: Props) {
         >
           <AppIcon name={satellite ? 'map-outline' : 'layers-outline'} size={19} color={satellite ? colors.teal : colors.ink} />
         </Pressable>
-        <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: 10 }} />
+        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginHorizontal: 10 }} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Add place"
@@ -289,12 +287,12 @@ export function GroupDetail(props: Props) {
       </View>
     </Animated.View>}
 
-    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: colors.canvas, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1, borderColor: colors.line, elevation: 12, shadowColor: '#14191A', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: -4 }, overflow: 'hidden' }}>
+    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: colors.canvas, borderTopLeftRadius: 20, borderTopRightRadius: 20, elevation: 14, shadowColor: '#000000', shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: -4 }, overflow: 'hidden' }}>
       {minimized ? <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 112, backgroundColor: colors.canvas, paddingHorizontal: 20, alignItems: 'center' }}>
-        <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(20,25,26,0.18)', marginTop: 10 }} />
-        <Text numberOfLines={1} style={{ alignSelf: 'flex-start', color: colors.ink, fontSize: 18, fontWeight: '700', letterSpacing: -0.3, marginTop: 18 }}>{tab === 'people' ? props.group.name : tab === 'routes' ? t('Routes', 'Rute') : tab === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
+        <View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: '#C7C7CC', marginTop: 8 }} />
+        <Text numberOfLines={1} style={{ alignSelf: 'flex-start', color: colors.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5, marginTop: 14 }}>{tab === 'people' ? props.group.name : tab === 'routes' ? t('Routes', 'Rute') : tab === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
       </View> : <>
-        <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}><View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(20,25,26,0.18)' }} /></View>
+        <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}><View style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: '#C7C7CC' }} /></View>
         <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={expanded ? 28 : maxTranslate + 24} onManageGroups={openGroupForm} onMemberSelect={focusMember} onSendPing={message => { props.onSendPing(message); if (!message.startsWith('SOS:')) showReaction(message); }} onRouteChange={userId => { props.onRouteChange(userId); openTab('routes'); }} /></View>
       </>}
     </Animated.View>
@@ -311,13 +309,12 @@ export function GroupDetail(props: Props) {
       <View style={{ flex: 1 }}><Text style={{ color: colors.ink, fontSize: 13, fontWeight: '800' }}>{props.members.find(member => member.user_id === reaction.senderId)?.nickname || 'Anggota'}</Text><Text numberOfLines={1} style={{ color: colors.muted, fontSize: 12 }}>{reaction.message}</Text></View>
     </Animated.View>}
 
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 10, paddingBottom: 6, elevation: 10 }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: TAB_BAR_HEIGHT, flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.lineStrong, backgroundColor: 'rgba(255,255,255,0.98)', paddingHorizontal: 8, paddingBottom: 8, elevation: 10 }}>
       {tabs.map(item => {
         const active = tab === item.key;
-        return <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, paddingTop: 6 }, pressed && { opacity: 0.7 }]}>
-          {active && <View style={{ position: 'absolute', top: 0, width: 28, height: 2.5, borderRadius: 2, backgroundColor: colors.deep }} />}
-          <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.deep : colors.muted} size={22} />
-          <Text style={{ color: active ? colors.deep : colors.muted, fontSize: 11, fontWeight: active ? '700' : '500', letterSpacing: -0.1 }}>{item.key === 'people' ? 'Circle' : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
+        return <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingTop: 6 }, pressed && { opacity: 0.65 }]}>
+          <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.teal : colors.muted} size={23} />
+          <Text style={{ color: active ? colors.teal : colors.muted, fontSize: 10.5, fontWeight: active ? '600' : '500' }}>{item.key === 'people' ? t('People', 'Orang') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
         </Pressable>;
       })}
     </View>
