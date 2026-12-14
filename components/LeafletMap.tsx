@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentType } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { WebView as RNWebView } from 'react-native-webview';
+import { matchRoadRoute, type RoadPoint } from '../lib/roadMatch';
 
 const WebView = RNWebView as unknown as ComponentType<any>;
 
@@ -40,6 +41,7 @@ type Props = {
   showPlaceLabels?: boolean;
   draftPlace?: { latitude: number; longitude: number } | null;
   route?: { latitude: number; longitude: number; recorded_at?: string }[];
+  matchRoads?: boolean;
   onLongPress?: (coordinate: { latitude: number; longitude: number }) => void;
 };
 
@@ -107,6 +109,8 @@ const HTML = `<!DOCTYPE html>
     var map, tileLayer, layerGroup, markerGroup;
     var markersById = {};
     var currentSat = null;
+    var hasFitMembers = false;
+    var lastRoadKey = '';
 
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, function(c) {
@@ -191,7 +195,18 @@ const HTML = `<!DOCTYPE html>
         }
       });
 
-      if (payload.route && payload.route.length > 1) {
+      if (payload.roadSegments && payload.roadSegments.length) {
+        var roadBounds = [];
+        payload.roadSegments.forEach(function(segment) {
+          var line = segment.map(function(p) { return [p.latitude, p.longitude]; });
+          L.polyline(line, { color: '#0F9D9C', weight: 4, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(layerGroup);
+          roadBounds = roadBounds.concat(line);
+        });
+        if (roadBounds.length > 1 && payload.interactive && lastRoadKey !== payload.roadKey) {
+          map.fitBounds(roadBounds, { paddingTopLeft: [40, 105], paddingBottomRight: [40, Math.min(Math.round(window.innerHeight * 0.49), 370)], maxZoom: 15, animate: false });
+          lastRoadKey = payload.roadKey;
+        }
+      } else if (payload.route && payload.route.length > 1) {
         function distM(a, b) {
           var dLat = (a.latitude - b.latitude) * 111320;
           var dLng = (a.longitude - b.longitude) * 111320 * Math.cos(a.latitude * Math.PI / 180);
@@ -244,6 +259,7 @@ const HTML = `<!DOCTYPE html>
         } else {
           var halo = L.circle([m.latitude, m.longitude], { radius: 65, color: '#0F9D9C', weight: 1.5, opacity: 0.48, fillColor: '#14A99E', fillOpacity: 0.16, interactive: false }).addTo(markerGroup);
           var mk = L.marker([m.latitude, m.longitude], { icon: buildPinIcon(m) }).addTo(markerGroup);
+          mk.on('click', function() { map.flyTo([m.latitude, m.longitude], 16, { duration: 0.5 }); });
           markersById[m.id] = { marker: mk, halo: halo, sig: sig };
         }
       });
@@ -254,6 +270,16 @@ const HTML = `<!DOCTYPE html>
           delete markersById[id];
         }
       });
+      if (!hasFitMembers && payload.interactive && (payload.markers || []).length) {
+        var positions = payload.markers.map(function(m) { return [m.latitude, m.longitude]; });
+        var bottomPad = Math.min(Math.round(window.innerHeight * 0.49), 370);
+        if (positions.length > 1) {
+          map.fitBounds(positions, { paddingTopLeft: [38, 105], paddingBottomRight: [38, bottomPad], maxZoom: 14, animate: false });
+          hasFitMembers = true;
+        } else {
+          map.setView(positions[0], 13, { animate: false });
+        }
+      }
     };
 
     window.hideBrokenImg = function(el) {
@@ -285,7 +311,19 @@ const HTML = `<!DOCTYPE html>
 export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(props, ref) {
   const webRef = useRef<RNWebView | null>(null);
   const [ready, setReady] = useState(false);
+  const [roadSegments, setRoadSegments] = useState<RoadPoint[][]>([]);
   const lastJson = useRef('');
+
+  const routeKey = useMemo(() => props.matchRoads ? JSON.stringify(props.route || []) : '', [props.matchRoads, props.route]);
+  useEffect(() => {
+    if (!props.matchRoads || !routeKey) { setRoadSegments([]); return; }
+    const points = JSON.parse(routeKey) as { latitude: number; longitude: number; recorded_at: string }[];
+    if (points.length < 2) { setRoadSegments([]); return; }
+    let active = true;
+    setRoadSegments([]);
+    matchRoadRoute(points).then(segments => { if (active) setRoadSegments(segments); });
+    return () => { active = false; };
+  }, [props.matchRoads, routeKey]);
 
   const sceneJson = useMemo(() => JSON.stringify({
     init: {
@@ -299,8 +337,10 @@ export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(p
     circles: props.circles || [],
     showPlaceLabels: Boolean(props.showPlaceLabels),
     draftPlace: props.draftPlace || null,
-    route: props.route || [],
-  }), [props.satellite, props.interactive, props.markers, props.circles, props.showPlaceLabels, props.draftPlace, props.route]);
+    route: props.matchRoads ? [] : props.route || [],
+    roadSegments: props.matchRoads ? roadSegments : [],
+    roadKey: props.matchRoads ? routeKey : '',
+  }), [props.satellite, props.interactive, props.markers, props.circles, props.showPlaceLabels, props.draftPlace, props.route, props.matchRoads, roadSegments, routeKey]);
 
   useEffect(() => {
     if (!ready || sceneJson === lastJson.current) return;

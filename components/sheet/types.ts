@@ -11,6 +11,7 @@ export type SheetProps = {
   onStartPlace: () => void;
   onPlaceNameChange: (value: string) => void; onPlaceRadiusChange: (value: number) => void; onSavePlace: () => void; onUpdatePlace: (place: Place, name: string, radius: number) => Promise<boolean>; onRemovePlace: (place: Place) => void;
   onRouteChange: (userId: string) => void; onSharingChange: (value: boolean) => void;
+  onMemberSelect: (userId: string) => void;
   onLocalAlertsChange: (value: boolean) => void; onPushChange: (value: boolean) => void;
   onRotateCode: () => void; onLeaveGroup: () => void; onSignOut: () => void;
   profileEmail: string; onChangeAvatar: () => void; onRenameMember: (name: string) => void; onSaveContactPhone: (value: string) => void;

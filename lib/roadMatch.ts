@@ -1,0 +1,79 @@
+import type { RoutePoint } from '../components/types';
+
+export type RoadPoint = { latitude: number; longitude: number };
+const cache = new Map<string, Promise<RoadPoint[][]>>();
+const MAX_REQUESTS_PER_ROUTE = 12;
+
+function meters(a: RoadPoint, b: RoadPoint) {
+  const lat = (a.latitude - b.latitude) * 111_320;
+  const lon = (a.longitude - b.longitude) * 111_320 * Math.cos(a.latitude * Math.PI / 180);
+  return Math.hypot(lat, lon);
+}
+
+export function roadMatchChunks(points: RoutePoint[]): RoutePoint[][] {
+  const chunks: RoutePoint[][] = [];
+  let current: RoutePoint[] = [];
+  const flush = () => { if (current.length >= 3 || (current.length === 2 && meters(current[0], current[1]) <= 700)) chunks.push(current); current = []; };
+  for (const point of points) {
+    if (!Number.isFinite(point.latitude) || !Number.isFinite(point.longitude)) continue;
+    const previous = current[current.length - 1];
+    if (previous) {
+      const gap = Date.parse(point.recorded_at) - Date.parse(previous.recorded_at);
+      const distance = meters(previous, point);
+      if (gap > 15 * 60_000 || gap < 0 || distance > 2000) flush();
+      else if (distance < 12) continue;
+    }
+    current.push(point);
+    if (current.length >= 40) {
+      chunks.push(current);
+      current = [point];
+    }
+  }
+  flush();
+  return chunks.slice(-MAX_REQUESTS_PER_ROUTE);
+}
+
+async function matchChunk(chunk: RoutePoint[]): Promise<RoadPoint[][]> {
+  const key = chunk.map(p => `${p.longitude.toFixed(5)},${p.latitude.toFixed(5)}`).join(';');
+  const existing = cache.get(key);
+  if (existing) return existing;
+  const request = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      const params = chunk.length === 2
+        ? 'overview=full&geometries=geojson&steps=false'
+        : 'overview=full&geometries=geojson&tidy=true&gaps=split';
+      const service = chunk.length === 2 ? 'route' : 'match';
+      const response = await fetch(`https://router.project-osrm.org/${service}/v1/driving/${key}?${params}`, { signal: controller.signal });
+      if (!response.ok) return [];
+      const data = await response.json() as {
+        code?: string;
+        matchings?: { confidence?: number; geometry?: { coordinates?: number[][] } }[];
+        routes?: { geometry?: { coordinates?: number[][] } }[];
+      };
+      if (data.code !== 'Ok') return [];
+      const routes = chunk.length === 2 ? data.routes || [] : (data.matchings || []).filter(m => (m.confidence ?? 0) >= 0.3);
+      return routes.flatMap(route => {
+        const coords = route.geometry?.coordinates || [];
+        if (coords.length < 2 || coords.length > 10000) return [];
+        const line = coords.filter(pair => pair.length >= 2 && Number.isFinite(pair[0]) && Number.isFinite(pair[1]))
+          .map(pair => ({ latitude: pair[1], longitude: pair[0] }));
+        return line.length >= 2 ? [line] : [];
+      });
+    } catch { return []; }
+    finally { clearTimeout(timer); }
+  })();
+  cache.set(key, request);
+  if (cache.size > 60) cache.delete(cache.keys().next().value!);
+  return request;
+}
+
+export async function matchRoadRoute(points: RoutePoint[]): Promise<RoadPoint[][]> {
+  const chunks = roadMatchChunks(points);
+  if (!chunks.length) return [];
+  const results: RoadPoint[][] = [];
+  // Serial requests keep the shared public server load low.
+  for (const chunk of chunks) results.push(...await matchChunk(chunk));
+  return results;
+}

@@ -75,6 +75,7 @@ export function RoutesPanel(props: SheetProps) {
   return <View style={{ gap: 14 }}>
     <DrivingReport {...props} />
     <SectionTitle title={t('Route history', 'Riwayat rute')} aside={t('Last 30 days', '30 hari')} />
+    <Text style={{ color: palette.muted, fontSize: 11 }}>{t('Road lines: OSRM / OpenStreetMap. Incomplete GPS tracks may have gaps.', 'Jalur jalan: OSRM / OpenStreetMap. Rute GPS yang kurang lengkap bisa terputus.')}</Text>
     {props.members.length > 0 && <View style={{ gap: 8 }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {props.members.map(member => {
@@ -208,6 +209,7 @@ export function RoutesPanel(props: SheetProps) {
                           interactive={false}
                           initialRegion={regionForPoints(trip.points)}
                           route={trip.points}
+                          matchRoads
                         />
                       </View>
                       <View style={{

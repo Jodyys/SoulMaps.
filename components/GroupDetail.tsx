@@ -145,6 +145,12 @@ export function GroupDetail(props: Props) {
   const openTab = (next: SheetTab) => { setTab(next); moveSheet('half'); };
   const openGroupForm = (mode: 'create' | 'join') => { setGroupMenu(false); setGroupFormMode(mode); };
   const ownPosition = props.positions.find(point => point.user_id === props.userId);
+  const focusMember = (userId: string) => {
+    const position = props.positions.find(point => point.user_id === userId);
+    if (!position) return showDialog({ title: t('Location unavailable', 'Lokasi belum tersedia'), message: t('This member has not shared a location yet.', 'Anggota ini belum membagikan lokasi.'), tone: 'info' });
+    props.mapRef.current?.animateToRegion({ latitude: position.latitude, longitude: position.longitude, latitudeDelta: 0.012, longitudeDelta: 0.012 }, 500);
+    moveSheet('peek');
+  };
 
   const markers = useMemo(() => props.positions.map(point => {
     const member = props.members.find(person => person.user_id === point.user_id);
@@ -179,6 +185,7 @@ export function GroupDetail(props: Props) {
 
   return <View style={[styles.flex, { backgroundColor: '#FAFAF7' }]}>
     <LeafletMap
+      key={props.group.id}
       ref={props.mapRef}
       satellite={satellite}
       style={StyleSheet.absoluteFill}
@@ -188,6 +195,7 @@ export function GroupDetail(props: Props) {
       showPlaceLabels={false}
       draftPlace={null}
       route={latestDayRoute}
+      matchRoads={tab === 'routes'}
     />
 
     <><View style={{ position: 'absolute', top: 14, left: 16 }}>
@@ -265,7 +273,7 @@ export function GroupDetail(props: Props) {
 
     <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: TAB_BAR_HEIGHT, height: expandedHeight - TAB_BAR_HEIGHT, transform: [{ translateY }], backgroundColor: '#FAFAF7', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderTopWidth: 1, borderColor: colors.line, elevation: 8, overflow: 'hidden' }}>
       <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FAFAF7' }}><View style={{ width: 38, height: 4, borderRadius: 4, backgroundColor: '#C4D3D0' }} /></View>
-      <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={expanded ? 28 : maxTranslate + 24} onManageGroups={openGroupForm} onSendPing={message => { props.onSendPing(message); if (!message.startsWith('SOS:')) showReaction(message); }} onRouteChange={userId => { props.onRouteChange(userId); openTab('routes'); }} /></View>
+      <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={expanded ? 28 : maxTranslate + 24} onManageGroups={openGroupForm} onMemberSelect={focusMember} onSendPing={message => { props.onSendPing(message); if (!message.startsWith('SOS:')) showReaction(message); }} onRouteChange={userId => { props.onRouteChange(userId); openTab('routes'); }} /></View>
     </Animated.View>
 
     {reaction && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: '25%', alignSelf: 'center', alignItems: 'center', opacity: reactionOpacity, transform: [{ scale: reactionScale }] }}>

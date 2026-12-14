@@ -55,7 +55,6 @@ export default function App() {
     selected, session, refresh, () => { if (routeUser === session?.user.id) setRoute([]); }, showError,
   );
   const map = useRef<LeafletMapRef | null>(null);
-  const centeredGroup = useRef<string | null>(null);
   const activeGroup = useRef<string | null>(null);
   const lastEventId = useRef<number | null>(null);
   const lastPingId = useRef<number | null>(null);
@@ -121,7 +120,6 @@ export default function App() {
   }, [session?.user.id]);
 
   useEffect(() => {
-    centeredGroup.current = null;
     activeGroup.current = selected?.id || null;
     lastEventId.current = null;
     lastPingId.current = null;
@@ -269,10 +267,6 @@ export default function App() {
           if (activeGroup.current === groupId) lastAvatarSync.current = Date.now();
         }
       } finally { avatarSyncing.current = false; }
-    }
-    if (points.data?.length && centeredGroup.current !== groupId) {
-      map.current?.animateToRegion({ latitude: points.data[0].latitude, longitude: points.data[0].longitude, latitudeDelta: 0.05, longitudeDelta: 0.05 });
-      centeredGroup.current = groupId;
     }
     } finally { refreshing.current = false; }
   }

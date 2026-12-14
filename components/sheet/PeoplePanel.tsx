@@ -96,7 +96,7 @@ export function PeoplePanel(props: SheetProps) {
         return <View key={member.user_id} style={{ borderTopWidth: memberRows[0]?.user_id === member.user_id ? 0 : 1, borderTopColor: palette.line, backgroundColor: expanded ? '#F9FCFB' : palette.white, overflow: 'hidden' }}>
           <Pressable
             accessibilityRole="button"
-            onPress={() => isMe ? props.onRouteChange(member.user_id) : setSelectedPartner(cur => cur === member.user_id ? null : member.user_id)}
+            onPress={() => { props.onMemberSelect(member.user_id); if (!isMe) setSelectedPartner(cur => cur === member.user_id ? null : member.user_id); }}
             style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 15, paddingVertical: 13 }, pressed && { backgroundColor: palette.soft }]}
           >
             <View>
