@@ -71,6 +71,7 @@ export function GroupDetail(props: Props) {
   const reactionOpacity = useRef(new Animated.Value(0)).current;
   const lastSeenPing = useRef<number | null>(null);
   const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const centerTapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showReaction = (message: string, senderId?: string) => {
     const isLove = message.includes('Sayang') || message.includes('Love');
     const isSafe = message.includes('Hati-hati') || message.includes('Safe');
@@ -90,7 +91,7 @@ export function GroupDetail(props: Props) {
     if (lastSeenPing.current !== null && latest.id > lastSeenPing.current && latest.user_id !== props.userId && !latest.message.startsWith('SOS:')) showReaction(latest.message, latest.user_id);
     lastSeenPing.current = latest.id;
   }, [props.pings, props.userId]);
-  useEffect(() => () => { if (reactionTimer.current) clearTimeout(reactionTimer.current); }, []);
+  useEffect(() => () => { if (reactionTimer.current) clearTimeout(reactionTimer.current); if (centerTapTimer.current) clearTimeout(centerTapTimer.current); }, []);
   useEffect(() => { setGroupMenu(false); setGroupFormMode(null); }, [props.group.id]);
 
   const collapsedHeight = Math.min(height * 0.52, 390);
@@ -145,6 +146,21 @@ export function GroupDetail(props: Props) {
   const openTab = (next: SheetTab) => { setTab(next); moveSheet('half'); };
   const openGroupForm = (mode: 'create' | 'join') => { setGroupMenu(false); setGroupFormMode(mode); };
   const ownPosition = props.positions.find(point => point.user_id === props.userId);
+  const onCenterPress = () => {
+    if (centerTapTimer.current) {
+      clearTimeout(centerTapTimer.current);
+      centerTapTimer.current = null;
+      setTab('people');
+      moveSheet('half');
+      props.mapRef.current?.fitMembers();
+      return;
+    }
+    centerTapTimer.current = setTimeout(() => {
+      centerTapTimer.current = null;
+      if (ownPosition) props.mapRef.current?.animateToRegion({ latitude: ownPosition.latitude, longitude: ownPosition.longitude, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 500);
+      else showDialog({ title: t('Location unavailable', 'Lokasi belum tersedia'), message: t('Turn on location sharing and allow GPS permission so your position appears on the map.', 'Aktifkan berbagi lokasi dan izinkan GPS agar posisimu muncul di peta.'), tone: 'warning' });
+    }, 280);
+  };
   const focusMember = (userId: string) => {
     const position = props.positions.find(point => point.user_id === userId);
     if (!position) return showDialog({ title: t('Location unavailable', 'Lokasi belum tersedia'), message: t('This member has not shared a location yet.', 'Anggota ini belum membagikan lokasi.'), tone: 'info' });
@@ -244,8 +260,8 @@ export function GroupDetail(props: Props) {
       }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Center location"
-          onPress={() => ownPosition ? props.mapRef.current?.animateToRegion({ latitude: ownPosition.latitude, longitude: ownPosition.longitude, latitudeDelta: 0.02, longitudeDelta: 0.02 }, 500) : showDialog({ title: t('Location unavailable', 'Lokasi belum tersedia'), message: t('Turn on location sharing and allow GPS permission so your position appears on the map.', 'Aktifkan berbagi lokasi dan izinkan GPS agar posisimu muncul di peta.'), tone: 'warning' })}
+          accessibilityLabel={t('Center location; double tap to show everyone', 'Pusatkan lokasi; ketuk dua kali untuk melihat semua anggota')}
+          onPress={onCenterPress}
           style={({ pressed }) => [{ height: 44, alignItems: 'center', justifyContent: 'center' }, pressed && { backgroundColor: '#EDF4F2' }]}
         >
           <AppIcon name="locate" size={20} color={colors.deep} />

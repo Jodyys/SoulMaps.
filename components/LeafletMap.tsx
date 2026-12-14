@@ -29,6 +29,7 @@ export type LeafletCircleItem = {
 
 export type LeafletMapRef = {
   animateToRegion: (region: MapRegion, durationMs?: number) => void;
+  fitMembers: () => void;
 };
 
 type Props = {
@@ -110,7 +111,9 @@ const HTML = `<!DOCTYPE html>
     var markersById = {};
     var currentSat = null;
     var hasFitMembers = false;
+    var memberPositions = [];
     var lastRoadKey = '';
+    var lastFallbackKey = '';
 
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, function(c) {
@@ -230,12 +233,23 @@ const HTML = `<!DOCTYPE html>
         var allLatLngs = [];
         segments.forEach(function(seg) {
           var pts = seg.map(function(p) { return [p.latitude, p.longitude]; });
-          L.polyline(pts, { color: '#0F9D9C', weight: 4, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }).addTo(layerGroup);
+          L.polyline(pts, { color: '#0F9D9C', weight: payload.matchRoads ? 2.5 : 4, opacity: payload.matchRoads ? 0.58 : 0.9, dashArray: payload.matchRoads ? '5 7' : null, lineCap: 'round', lineJoin: 'round' }).addTo(layerGroup);
           L.circleMarker(pts[0], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#0F9D9C', fillOpacity: 1 }).addTo(layerGroup);
           L.circleMarker(pts[pts.length - 1], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#E88E73', fillOpacity: 1 }).addTo(layerGroup);
           allLatLngs = allLatLngs.concat(pts);
         });
-        if (allLatLngs.length > 1) map.fitBounds(allLatLngs, { padding: [24, 24], animate: false });
+        if (payload.matchRoads) {
+          payload.route.filter(function(_, i) { return i % Math.max(1, Math.ceil(payload.route.length / 180)) === 0; }).forEach(function(p) {
+            L.circleMarker([p.latitude, p.longitude], { radius: 2.5, color: '#FFFFFF', weight: 1, fillColor: '#0F9D9C', fillOpacity: 0.9, interactive: false }).addTo(layerGroup);
+          });
+        }
+        if (allLatLngs.length > 1 && (!payload.matchRoads || lastFallbackKey !== payload.roadKey)) {
+          map.fitBounds(allLatLngs, { padding: [24, 24], animate: false });
+          lastFallbackKey = payload.roadKey;
+        }
+      }
+      if (payload.matchRoads && payload.route && payload.route.length === 1) {
+        L.circleMarker([payload.route[0].latitude, payload.route[0].longitude], { radius: 5, color: '#FFFFFF', weight: 2, fillColor: '#0F9D9C', fillOpacity: 1 }).addTo(layerGroup);
       }
 
       if (payload.draftPlace) {
@@ -270,14 +284,13 @@ const HTML = `<!DOCTYPE html>
           delete markersById[id];
         }
       });
-      if (!hasFitMembers && payload.interactive && (payload.markers || []).length) {
-        var positions = payload.markers.map(function(m) { return [m.latitude, m.longitude]; });
-        var bottomPad = Math.min(Math.round(window.innerHeight * 0.49), 370);
-        if (positions.length > 1) {
-          map.fitBounds(positions, { paddingTopLeft: [38, 105], paddingBottomRight: [38, bottomPad], maxZoom: 14, animate: false });
+      memberPositions = (payload.markers || []).map(function(m) { return [m.latitude, m.longitude]; });
+      if (!hasFitMembers && payload.interactive && memberPositions.length) {
+        if (memberPositions.length > 1) {
+          window.fitMembers(false);
           hasFitMembers = true;
         } else {
-          map.setView(positions[0], 13, { animate: false });
+          map.setView(memberPositions[0], 13, { animate: false });
         }
       }
     };
@@ -303,6 +316,17 @@ const HTML = `<!DOCTYPE html>
 
     window.flyToRegion = function(lat, lng, zoom) {
       if (map) map.flyTo([lat, lng], zoom, { duration: 0.5 });
+    };
+    window.fitMembers = function(animate) {
+      if (!map || !memberPositions.length) return;
+      if (memberPositions.length === 1) { map.flyTo(memberPositions[0], 14, { duration: animate ? 0.5 : 0 }); return; }
+      map.fitBounds(memberPositions, {
+        paddingTopLeft: [38, 105],
+        paddingBottomRight: [38, Math.min(Math.round(window.innerHeight * 0.49), 370)],
+        maxZoom: 14,
+        animate: Boolean(animate),
+        duration: 0.5
+      });
     };
   </script>
 </body>
@@ -337,7 +361,8 @@ export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(p
     circles: props.circles || [],
     showPlaceLabels: Boolean(props.showPlaceLabels),
     draftPlace: props.draftPlace || null,
-    route: props.matchRoads ? [] : props.route || [],
+    route: props.route || [],
+    matchRoads: Boolean(props.matchRoads),
     roadSegments: props.matchRoads ? roadSegments : [],
     roadKey: props.matchRoads ? routeKey : '',
   }), [props.satellite, props.interactive, props.markers, props.circles, props.showPlaceLabels, props.draftPlace, props.route, props.matchRoads, roadSegments, routeKey]);
@@ -352,6 +377,10 @@ export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(p
     animateToRegion(region: MapRegion) {
       if (!ready) return;
       webRef.current?.injectJavaScript(`window.flyToRegion(${region.latitude}, ${region.longitude}, ${deltaToZoom(region.latitudeDelta)}); true;`);
+    },
+    fitMembers() {
+      if (!ready) return;
+      webRef.current?.injectJavaScript('window.fitMembers(true); true;');
     },
   }), [ready]);
 
