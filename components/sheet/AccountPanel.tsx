@@ -34,7 +34,7 @@ export function AccountPanel(props: SheetProps) {
   const [phone, setPhone] = useState(props.phones[props.userId] || '');
   const [groupName, setGroupName] = useState(props.group.name);
   const [copied, setCopied] = useState(false);
-  const [view, setView] = useState<'home' | 'profile' | 'notifications' | 'group'>('home');
+  const [view, setView] = useState<'home' | 'profile' | 'notifications' | 'group' | 'invite'>('home');
   useEffect(() => setName(me?.nickname || ''), [me?.nickname, props.group.id]);
   useEffect(() => setPhone(props.phones[props.userId] || ''), [props.phones[props.userId], props.userId]);
   useEffect(() => setGroupName(props.group.name), [props.group.id, props.group.name]);
@@ -70,14 +70,14 @@ export function AccountPanel(props: SheetProps) {
     <OverviewCard title={t('CIRCLE', 'LINGKARAN')}>
       <OverviewRow icon="people-outline" title={t('Manage circle', 'Kelola grup')} detail={`${props.group.name} · ${props.members.length} ${t('members', 'anggota')}`} onPress={() => setView('group')} />
       <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 65 }} />
-      <OverviewRow icon="ticket-outline" title={t('Invite code', 'Kode undangan')} onPress={() => setView('group')} />
+      <OverviewRow icon="ticket-outline" title={t('Invite code', 'Kode undangan')} onPress={() => setView('invite')} />
     </OverviewCard>
 
     <Pressable accessibilityRole="button" disabled={props.busy} onPress={props.onSignOut} style={({ pressed }) => [{ minHeight: 45, marginTop: 4, borderWidth: 1.5, borderColor: palette.teal, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.white }, pressed && { opacity: 0.7 }]}><Text style={{ color: palette.deep, fontSize: 13, fontWeight: '800' }}>{t('Sign out', 'Keluar akun')}</Text></Pressable>
   </View>;
 
   return <View style={{ gap: 18 }}>
-    <Pressable accessibilityRole="button" onPress={() => setView('home')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7 }}><AppIcon name="arrow-back" size={20} color={palette.deep} /><Text style={{ color: palette.ink, fontSize: 20, fontWeight: '900' }}>{view === 'profile' ? t('Edit profile', 'Edit profil') : view === 'group' ? t('Circle settings', 'Pengaturan grup') : t('Notification settings', 'Pengaturan notifikasi')}</Text></Pressable>
+    <Pressable accessibilityRole="button" onPress={() => setView('home')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7 }}><AppIcon name="arrow-back" size={20} color={palette.deep} /><Text style={{ color: palette.ink, fontSize: 20, fontWeight: '900' }}>{view === 'profile' ? t('Edit profile', 'Edit profil') : view === 'group' ? t('Circle settings', 'Pengaturan grup') : view === 'invite' ? t('Invite code', 'Kode undangan') : t('Notification settings', 'Pengaturan notifikasi')}</Text></Pressable>
 
     {view === 'profile' && <Card>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
@@ -154,8 +154,7 @@ export function AccountPanel(props: SheetProps) {
       </Card>
     </View>}
 
-    {view === 'group' && <View>
-      <SectionTitle title={t('Circle', 'Grup')} aside={owner ? t('Owner', 'Pemilik') : t('Member', 'Anggota')} />
+    {view === 'invite' && <View>
       <Card>
         <Text style={[u.detail, { marginTop: 0, fontWeight: '700' }]}>{t('Invite code', 'Kode undangan')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8, marginBottom: 14, backgroundColor: palette.soft, borderRadius: 11, borderWidth: 1, borderColor: palette.line, paddingLeft: 14, paddingRight: 6, paddingVertical: 7 }}>
@@ -168,7 +167,14 @@ export function AccountPanel(props: SheetProps) {
 
         {owner && <>
           <Action label={t('Rotate invite code', 'Ganti kode undangan')} icon="refresh-outline" secondary disabled={props.busy} onPress={() => showDialog({ title: t('Rotate invite code?', 'Ganti kode undangan?'), message: t('The old code will stop working immediately.', 'Kode lama tidak akan berlaku lagi.'), tone: 'warning', confirmLabel: t('Rotate', 'Ganti'), onConfirm: props.onRotateCode })} />
-          <View style={{ height: 1, backgroundColor: palette.line, marginVertical: 14 }} />
+        </>}
+      </Card>
+    </View>}
+
+    {view === 'group' && <View>
+      <SectionTitle title={t('Circle', 'Grup')} aside={owner ? t('Owner', 'Pemilik') : t('Member', 'Anggota')} />
+      <Card>
+        {owner && <>
           <Text style={[u.detail, { marginTop: 0, marginBottom: 7, fontWeight: '700' }]}>{t('Circle name', 'Nama grup')}</Text>
           <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
             <TextInput style={[field, { flex: 1 }]} value={groupName} onChangeText={setGroupName} placeholder={t('Circle name', 'Nama grup')} placeholderTextColor={palette.muted} maxLength={80} />

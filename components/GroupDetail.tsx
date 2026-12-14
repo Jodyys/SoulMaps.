@@ -61,6 +61,7 @@ export function GroupDetail(props: Props) {
   const { height } = useWindowDimensions();
   const [tab, setTab] = useState<SheetTab>('people');
   const [expanded, setExpanded] = useState(false);
+  const [minimized, setMinimized] = useState(false);
   const [satellite, setSatellite] = useState(false);
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
@@ -95,6 +96,7 @@ export function GroupDetail(props: Props) {
   const collapsedHeight = Math.min(height * 0.52, 390);
   const expandedHeight = Math.min(height * 0.87, 760);
   const maxTranslate = Math.max(0, expandedHeight - collapsedHeight);
+  const peekTranslate = Math.max(maxTranslate, expandedHeight - TAB_BAR_HEIGHT - 48);
 
   // 0 = expanded, maxTranslate = collapsed (runs 100% on native UI thread via translateY)
   const translateY = useRef(new Animated.Value(maxTranslate)).current;
@@ -107,15 +109,16 @@ export function GroupDetail(props: Props) {
   }, [translateY]);
 
   useEffect(() => {
-    const target = expanded ? 0 : maxTranslate;
+    const target = expanded ? 0 : minimized ? peekTranslate : maxTranslate;
     currentTranslate.current = target;
     translateY.setValue(target);
-  }, [maxTranslate]);
+  }, [maxTranslate, peekTranslate]);
 
-  const moveSheet = (open: boolean) => {
-    setExpanded(open);
+  const moveSheet = (level: 'full' | 'half' | 'peek') => {
+    setExpanded(level === 'full');
+    setMinimized(level === 'peek');
     Animated.spring(translateY, {
-      toValue: open ? 0 : maxTranslate,
+      toValue: level === 'full' ? 0 : level === 'peek' ? peekTranslate : maxTranslate,
       useNativeDriver: true,
       damping: 24,
       stiffness: 240,
@@ -128,30 +131,29 @@ export function GroupDetail(props: Props) {
     onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dy) > 4,
     onPanResponderGrant: () => { translateY.stopAnimation(); dragStart.current = currentTranslate.current; },
     onPanResponderMove: (_, gesture) => {
-      translateY.setValue(Math.max(0, Math.min(maxTranslate, dragStart.current + gesture.dy)));
+      translateY.setValue(Math.max(0, Math.min(peekTranslate, dragStart.current + gesture.dy)));
     },
     onPanResponderRelease: (_, gesture) => {
-      if (Math.abs(gesture.dy) < 8) return moveSheet(!expanded);
-      const shouldOpen = gesture.dy < -35 || gesture.vy < -0.35
-        ? true
-        : gesture.dy > 35 || gesture.vy > 0.35
-          ? false
-          : currentTranslate.current < maxTranslate / 2;
-      moveSheet(shouldOpen);
+      if (Math.abs(gesture.dy) < 8) return moveSheet(minimized ? 'half' : expanded ? 'half' : 'full');
+      if (gesture.dy > 35 || gesture.vy > 0.35) return moveSheet(expanded ? 'half' : 'peek');
+      if (gesture.dy < -35 || gesture.vy < -0.35) return moveSheet(minimized ? 'half' : 'full');
+      const position = currentTranslate.current;
+      moveSheet(position < maxTranslate / 2 ? 'full' : position < (maxTranslate + peekTranslate) / 2 ? 'half' : 'peek');
     },
-  }), [maxTranslate, expanded]);
+  }), [maxTranslate, peekTranslate, expanded, minimized]);
 
-  const openTab = (next: SheetTab) => { setTab(next); moveSheet(false); };
+  const openTab = (next: SheetTab) => { setTab(next); moveSheet('half'); };
   const openGroupForm = (mode: 'create' | 'join') => { setGroupMenu(false); setGroupFormMode(mode); };
   const ownPosition = props.positions.find(point => point.user_id === props.userId);
 
-  const markers = useMemo(() => props.positions.map((point, index) => {
+  const markers = useMemo(() => props.positions.map(point => {
     const member = props.members.find(person => person.user_id === point.user_id);
     const fresh = Date.now() - Date.parse(point.updated_at) < 5 * 60_000;
     const speed = point.speed_kmh ?? props.journeys[point.user_id]?.speedKmh ?? 0;
+    const elapsed = Math.max(0, Math.floor((Date.now() - Date.parse(point.updated_at)) / 60_000));
     const label = fresh
-      ? (speed >= 15 ? `${t('Driving', 'Berkendara')} · ${speed} km/h` : speed >= 3 ? `${t('Moving', 'Bergerak')} · ${speed} km/h` : stayLabel(props.stays[point.user_id]))
-      : null;
+      ? (speed >= 15 ? `${t('Driving', 'Berkendara')} · ${speed} km/h` : speed >= 3 ? `${t('Moving', 'Bergerak')} · ${speed} km/h` : stayLabel(props.stays[point.user_id] || point.updated_at))
+      : Number.isFinite(elapsed) ? `${t('Updated', 'Diperbarui')} ${elapsed}m ${t('ago', 'lalu')}` : null;
     return {
       id: point.user_id,
       latitude: point.latitude,
@@ -159,9 +161,9 @@ export function GroupDetail(props: Props) {
       nickname: member?.nickname || '?',
       photo: props.avatars[point.user_id],
       label,
-      batteryPct: fresh && typeof point.battery_pct === 'number' ? point.battery_pct : null,
+      batteryPct: typeof point.battery_pct === 'number' ? point.battery_pct : null,
       batteryCharging: Boolean(point.battery_charging),
-      accent: index % 2 ? colors.coral : colors.teal,
+      accent: colors.teal,
     };
   }), [props.positions, props.members, props.avatars, props.stays, props.journeys, t]);
 
@@ -253,7 +255,7 @@ export function GroupDetail(props: Props) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Add place"
-          onPress={() => { props.onStartPlace(); openTab('places'); moveSheet(true); }}
+          onPress={() => { props.onStartPlace(); openTab('places'); moveSheet('full'); }}
           style={({ pressed }) => [{ height: 44, alignItems: 'center', justifyContent: 'center' }, pressed && { backgroundColor: '#EDF4F2' }]}
         >
           <AppIcon name="add" size={22} color={colors.deep} />

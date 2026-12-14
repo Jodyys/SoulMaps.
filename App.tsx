@@ -447,18 +447,18 @@ export default function App() {
 
   async function removePlace(place: Place) {
     if (!selected) return;
-    const { error } = await supabase.from('places').delete().eq('id', place.id);
+    const { error } = await supabase.from('places').delete().eq('id', place.id).eq('group_id', selected.id);
     if (error) showError(error.message);
     else refresh(selected.id);
   }
 
   async function updatePlace(place: Place, name: string, radius: number): Promise<boolean> {
-    if (!selected || !session || place.created_by !== session.user.id) return false;
+    if (!selected || !session) return false;
     const cleanName = name.trim();
     if (!cleanName || cleanName.length > 60 || ![100, 150, 300, 500].includes(radius)) return false;
     setBusy(true);
     const { data, error } = await supabase.from('places').update({ name: cleanName, radius_m: radius })
-      .eq('id', place.id).eq('group_id', selected.id).eq('created_by', session.user.id).select('id').single();
+      .eq('id', place.id).eq('group_id', selected.id).select('id').single();
     setBusy(false);
     if (error || !data) {
       showError(error?.code === '42501' || error?.code === 'PGRST116' ? 'Izin edit tempat belum aktif. Jalankan supabase/place-edit.sql di Supabase SQL Editor.' : error?.message || 'Tempat gagal disimpan.');

@@ -61,9 +61,9 @@ const HTML = `<!DOCTYPE html>
     .leaflet-control-attribution { font-size: 9px !important; opacity: 0.65; }
     .pin-wrap { position: relative; width: 64px; height: 70px; }
     .pin-circle {
-      width: 54px; height: 54px; border-radius: 27px; border: 3.5px solid #FFFFFF;
+      width: 54px; height: 54px; border-radius: 27px; border: 3.5px solid #0F9D9C;
       overflow: hidden; display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 6px 14px rgba(14,58,60,0.25); position: relative; z-index: 2;
+      box-shadow: 0 0 0 2px #FFFFFF, 0 6px 14px rgba(14,58,60,0.25); position: relative; z-index: 2;
     }
     .pin-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .pin-initial { color: #FFFFFF; font-weight: 900; font-size: 19px; }
@@ -236,18 +236,21 @@ const HTML = `<!DOCTYPE html>
         var existing = markersById[m.id];
         if (existing) {
           existing.marker.setLatLng([m.latitude, m.longitude]);
+          existing.halo.setLatLng([m.latitude, m.longitude]);
           if (existing.sig !== sig) {
             existing.sig = sig;
             existing.marker.setIcon(buildPinIcon(m));
           }
         } else {
+          var halo = L.circle([m.latitude, m.longitude], { radius: 65, color: '#0F9D9C', weight: 1.5, opacity: 0.48, fillColor: '#14A99E', fillOpacity: 0.16, interactive: false }).addTo(markerGroup);
           var mk = L.marker([m.latitude, m.longitude], { icon: buildPinIcon(m) }).addTo(markerGroup);
-          markersById[m.id] = { marker: mk, sig: sig };
+          markersById[m.id] = { marker: mk, halo: halo, sig: sig };
         }
       });
       Object.keys(markersById).forEach(function(id) {
         if (!seen[id]) {
           markerGroup.removeLayer(markersById[id].marker);
+          markerGroup.removeLayer(markersById[id].halo);
           delete markersById[id];
         }
       });
@@ -267,7 +270,7 @@ const HTML = `<!DOCTYPE html>
       var batteryPct = typeof m.batteryPct === 'number' && isFinite(m.batteryPct) ? Math.max(0, Math.min(100, Math.round(m.batteryPct))) : null;
       var battery = batteryPct !== null
         ? '<div class="pin-battery' + (batteryPct <= 20 && !m.batteryCharging ? ' low' : '') + '" style="--battery-fill:' + batteryPct + '%" title="Baterai ' + batteryPct + '%" aria-label="Baterai ' + batteryPct + '%"><span class="pin-battery-icon"></span></div>'
-        : '';
+        : '<div class="pin-battery" title="Baterai belum tersedia" aria-label="Baterai belum tersedia"><span class="pin-battery-icon" style="--battery-fill:0%"></span></div>';
       var html = '<div class="pin-wrap">' + pill + battery + '<div class="pin-tip"></div><div class="pin-circle" style="background:' + esc(m.accent) + '">' + avatar + '</div></div>';
       return L.divIcon({ className: '', html: html, iconSize: [64, 70], iconAnchor: [27, 60] });
     }
