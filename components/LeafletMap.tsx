@@ -253,10 +253,15 @@ const HTML = `<!DOCTYPE html>
       });
     };
 
+    window.hideBrokenImg = function(el) {
+      el.style.display = 'none';
+      if (el.nextElementSibling) el.nextElementSibling.style.display = 'block';
+    };
+
     function buildPinIcon(m) {
       var initial = esc((m.nickname || '?').slice(0, 1).toUpperCase());
       var avatar = m.photo
-        ? '<img src="' + esc(m.photo) + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" /><span class="pin-initial" style="display:none">' + initial + '</span>'
+        ? '<img src="' + esc(m.photo) + '" onerror="hideBrokenImg(this)" /><span class="pin-initial" style="display:none">' + initial + '</span>'
         : '<span class="pin-initial">' + initial + '</span>';
       var pill = m.label ? '<div class="pin-pill"><span class="pin-dot"></span><span>' + esc(m.label) + '</span></div>' : '';
       var batteryPct = typeof m.batteryPct === 'number' && isFinite(m.batteryPct) ? Math.max(0, Math.min(100, Math.round(m.batteryPct))) : null;
