@@ -27,8 +27,15 @@ Deno.serve(async request => {
   const db = createClient(url, serviceKey, { auth: { persistSession: false } });
   const isPing = payload.table === 'pings';
   const { data: event, error: eventError } = await db.from(isPing ? 'pings' : 'place_events')
-    .select(isPing ? 'id,group_id,user_id,message,latitude,longitude' : 'id,group_id,user_id,place_id,kind').eq('id', payload.record.id).single();
-  if (eventError || !event) return new Response('Event not found', { status: 404 });
+    .select('*').eq('id', payload.record.id).maybeSingle();
+  if (eventError) {
+    console.error('Push event lookup failed', { table: payload.table, code: eventError.code });
+    return Response.json({ error: 'event_lookup_failed', code: eventError.code }, { status: 500 });
+  }
+  if (!event) {
+    console.warn('Push event not found', { table: payload.table });
+    return new Response('Event not found', { status: 404 });
+  }
 
   const { data: members, error: memberError } = await db.from('members').select('user_id,nickname').eq('group_id', event.group_id);
   if (memberError) return new Response('Group members unavailable', { status: 500 });
