@@ -43,6 +43,7 @@ Jika Supabase meminta verifikasi email, konfirmasi email masing-masing sebelum m
 1. Jalankan `npx expo install --fix`, lalu `npx eas-cli init` untuk membuat Expo project ID. Siapkan kredensial FCM V1 Android di Expo/EAS dan buat development build Android. Push jarak jauh tidak bekerja di Expo Go.
 2. Buat **Expo access token**, aktifkan **Enhanced Security for Push Notifications**, lalu simpan token itu sebagai secret `EXPO_ACCESS_TOKEN` pada Supabase Edge Functions.
 3. Buat secret acak yang panjang, simpan sebagai `WEBHOOK_SECRET` di Supabase Edge Functions. Deploy `supabase/functions/push-events` dengan `supabase functions deploy push-events`; `supabase/config.toml` menonaktifkan JWT bawaan hanya untuk fungsi ini, yang memeriksa header rahasia sendiri.
+   Jalankan juga `supabase/push-service-access.sql` di SQL Editor. Ini memberi `service_role` izin baca minimum untuk tabel yang dipakai function; tanpa grant ini log push dapat menunjukkan kode `42501`.
 4. Jalankan ulang `supabase/couple-features.sql` agar SOS bisa menyimpan koordinat. Di Supabase Database Webhooks, buat webhook **INSERT** untuk tabel `public.place_events` dan `public.pings`. Keduanya memanggil Edge Function `push-events` dengan metode POST dan header `x-webhook-secret` yang sama seperti `WEBHOOK_SECRET`. Deploy ulang fungsi setelah mengubah kodenya.
 5. Buka development build Kabarin di HP dan aktifkan sakelar **Notifikasi tempat saat aplikasi tertutup**. Gunakan dua akun/perangkat untuk menguji kejadian tiba atau pergi.
 
