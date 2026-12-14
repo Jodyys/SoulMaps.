@@ -10,73 +10,116 @@ import { useLanguage } from '../../lib/i18n';
 export function PlacesPanel(props: SheetProps) {
   const showDialog = useAppDialog();
   const { t } = useLanguage();
-  const [page, setPage] = useState<'overview' | 'manage' | 'edit'>('overview');
   const [editing, setEditing] = useState<Place | null>(null);
   const [editName, setEditName] = useState('');
   const [editRadius, setEditRadius] = useState(150);
   const [saving, setSaving] = useState(false);
-  useEffect(() => { setPage('overview'); setEditing(null); }, [props.group.id]);
-  useEffect(() => { if (props.draftPlace) setPage('manage'); }, [props.draftPlace]);
-  const openEdit = (place: Place) => { setEditing(place); setEditName(place.name); setEditRadius(place.radius_m); setPage('edit'); };
-  const deletePlace = (place: Place) => showDialog({ title: t('Delete place?', 'Hapus tempat?'), message: t('Arrival and departure alerts for this place will stop.', 'Notifikasi tiba dan pergi untuk tempat ini akan berhenti.'), tone: 'danger', confirmLabel: t('Delete', 'Hapus'), onConfirm: () => { props.onRemovePlace(place); setPage('manage'); } });
 
-  if (page === 'edit' && editing) return <View style={{ gap: 16 }}>
-    <Pressable accessibilityRole="button" onPress={() => setPage('manage')} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, paddingVertical: 8 }}><AppIcon name="arrow-back" size={20} color={palette.deep} /><Text style={{ color: palette.ink, fontSize: 20, fontWeight: '700' }}>{t('Edit place', 'Edit tempat')}</Text></Pressable>
-    <Text style={{ color: palette.muted, fontSize: 13 }}>{t('Arrival and departure alerts', 'Kabar saat tiba dan pergi')}</Text>
-    <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line, paddingVertical: 18 }}>
-      <Text style={{ color: palette.ink, fontWeight: '800', marginBottom: 8 }}>{t('Place name', 'Nama tempat')}</Text>
-      <TextInput value={editName} onChangeText={setEditName} maxLength={60} placeholder={t('Place name', 'Nama tempat')} placeholderTextColor={palette.muted} style={{ minHeight: 48, borderColor: palette.lineStrong, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, color: palette.ink, fontSize: 15 }} />
-      <Text style={{ color: palette.ink, fontWeight: '800', marginTop: 18, marginBottom: 9 }}>{t('Alert radius', 'Radius notifikasi')}</Text>
-      <View style={{ flexDirection: 'row', gap: 7 }}>{[100, 150, 300, 500].map(radius => <Pressable key={radius} accessibilityRole="button" accessibilityState={{ selected: editRadius === radius }} onPress={() => setEditRadius(radius)} style={{ flex: 1, minHeight: 42, borderRadius: 10, backgroundColor: editRadius === radius ? palette.teal : palette.soft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: editRadius === radius ? palette.white : palette.deep, fontSize: 12, fontWeight: '800' }}>{radius} m</Text></Pressable>)}</View>
-      <Text style={{ color: palette.muted, fontSize: 12, marginTop: 11, lineHeight: 18 }}>{t('Alerts trigger when a member enters or leaves this area.', 'Notifikasi muncul saat anggota masuk atau keluar dari area ini.')}</Text>
-    </View>
-    <Pressable accessibilityRole="button" disabled={props.busy || saving || !editName.trim()} onPress={async () => { setSaving(true); const ok = await props.onUpdatePlace(editing, editName, editRadius); setSaving(false); if (ok) setPage('manage'); }} style={{ minHeight: 49, borderRadius: 13, backgroundColor: palette.deep, alignItems: 'center', justifyContent: 'center', opacity: props.busy || saving || !editName.trim() ? 0.5 : 1 }}><Text style={{ color: palette.white, fontWeight: '900' }}>{saving ? t('Saving...', 'Menyimpan...') : t('Save changes', 'Simpan perubahan')}</Text></Pressable><Pressable accessibilityRole="button" onPress={() => deletePlace(editing)} style={{ padding: 10, alignItems: 'center' }}><Text style={{ color: palette.coral, fontWeight: '800' }}>{t('Delete place', 'Hapus tempat')}</Text></Pressable>
-  </View>;
+  useEffect(() => { setEditing(null); }, [props.group.id]);
 
-  if (page === 'overview') return <View style={{ gap: 18 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingVertical: 5 }}>
-      <View style={{ flex: 1 }}><Text style={{ color: palette.ink, fontSize: 25, fontWeight: '700', letterSpacing: -0.7 }}>{t('Places', 'Tempat')}</Text><Text style={{ color: palette.muted, fontSize: 13, marginTop: 5 }}>{t('Know when someone arrives or leaves.', 'Tahu saat seseorang tiba atau pergi.')}</Text></View>
-      <Text style={{ color: palette.teal, fontSize: 34, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -1 }}>{String(props.places.length).padStart(2, '0')}</Text>
-    </View>
-    <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line }}>
-      {props.places.map((place, index) => <Pressable key={place.id} accessibilityRole="button" onPress={() => openEdit(place)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, borderTopWidth: index ? 1 : 0, borderTopColor: palette.line, backgroundColor: pressed ? palette.soft : palette.white }]}><IconTile name={/rumah|home/i.test(place.name) ? 'home-outline' : 'location-outline'} size={38} /><View style={{ flex: 1 }}><Text numberOfLines={1} style={u.rowTitle}>{place.name}</Text><Text style={u.detail}>{t('Radius', 'Radius')} {place.radius_m} m</Text></View><AppIcon name="chevron-forward" size={17} color={palette.muted} /></Pressable>)}
-      {!props.places.length && <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 19, paddingVertical: 20 }}>{t('No saved places yet. Add one to get arrival and departure alerts.', 'Belum ada tempat tersimpan. Tambahkan tempat untuk menerima kabar tiba dan pergi.')}</Text>}
-      <Pressable accessibilityRole="button" onPress={() => setPage('manage')} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 54, borderTopWidth: 1, borderTopColor: palette.line, opacity: pressed ? 0.65 : 1 }]}><AppIcon name="add" size={21} color={palette.teal} /><Text style={{ color: palette.teal, fontSize: 14, fontWeight: '700' }}>{t('Add or manage places', 'Tambah atau kelola tempat')}</Text></Pressable>
-    </View>
-    {props.events.length > 0 && <View style={{ gap: 10 }}><Text style={{ color: palette.ink, fontSize: 19, fontWeight: '900' }}>{t('Recent activity', 'Aktivitas terbaru')}</Text><Card flush>{props.events.slice(0, 5).map((event, index) => <View key={event.id} style={{ flexDirection: 'row', gap: 10, alignItems: 'center', padding: 14, borderTopWidth: index ? 1 : 0, borderTopColor: palette.line }}><IconTile name={event.kind === 'arrived' ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} size={36} /><View style={{ flex: 1 }}><Text style={u.rowTitle}>{props.members.find(member => member.user_id === event.user_id)?.nickname || t('Member', 'Anggota')} {event.kind === 'arrived' ? t('arrived at', 'tiba di') : t('left', 'pergi dari')} {props.places.find(place => place.id === event.place_id)?.name || t('a place', 'tempat')}</Text><Text style={u.detail}>{formatWhen(event.occurred_at)}</Text></View></View>)}</Card></View>}
-  </View>;
+  const openEdit = (place: Place) => {
+    setEditing(place);
+    setEditName(place.name);
+    setEditRadius(place.radius_m);
+  };
 
-  return <View style={{ gap: 18 }}>
-    <Pressable accessibilityRole="button" onPress={() => setPage('overview')} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, paddingVertical: 5 }}><AppIcon name="arrow-back" size={20} color={palette.deep} /><Text style={{ color: palette.ink, fontSize: 20, fontWeight: '700' }}>{t('Manage places', 'Kelola tempat')}</Text></Pressable>
-    <Pressable accessibilityRole="button" onPress={props.onStartPlace} style={({ pressed }) => [{ minHeight: 52, borderRadius: 12, backgroundColor: palette.deep, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, gap: 9 }, pressed && { opacity: 0.75 }]}><AppIcon name="add" size={20} color={palette.white} /><Text style={{ color: palette.white, fontSize: 14, fontWeight: '700' }}>{t('Add a new place', 'Tambah tempat baru')}</Text></Pressable>
-    <View style={{ paddingHorizontal: 3, gap: 3 }}>
-      <Text style={{ color: palette.ink, fontSize: 20, fontWeight: '700', letterSpacing: -0.5 }}>{t('Saved places', 'Tempat tersimpan')}</Text>
-      <Text style={{ color: palette.muted, fontSize: 12 }}>{props.places.length} {t('places', 'tempat')} · {t('Arrival and departure alerts', 'Kabar saat anggota tiba atau pergi')}</Text>
-    </View>
+  const deletePlace = (place: Place) => showDialog({
+    title: t('Delete place?', 'Hapus tempat?'),
+    message: t('Arrival and departure alerts for this place will stop.', 'Notifikasi tiba dan pergi untuk tempat ini akan berhenti.'),
+    tone: 'danger',
+    confirmLabel: t('Delete', 'Hapus'),
+    onConfirm: () => { props.onRemovePlace(place); setEditing(null); },
+  });
 
-    {props.draftPlace && <View style={[u.card, { gap: 12 }]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <IconTile name="pin" size={36} />
-        <View style={{ flex: 1 }}>
-          <Text style={u.rowTitle}>{t('Save this place', 'Simpan tempat ini')}</Text>
-          <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>
-            {props.draftPlace.latitude.toFixed(4)}, {props.draftPlace.longitude.toFixed(4)}
-          </Text>
-        </View>
-      </View>
+  if (editing) return <View style={{ gap: 16 }}>
+    <Pressable accessibilityRole="button" onPress={() => setEditing(null)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 }}>
+      <AppIcon name="arrow-back" size={20} color={palette.ink} />
+      <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '700', letterSpacing: -0.3 }}>{t('Edit place', 'Edit tempat')}</Text>
+    </Pressable>
 
+    <Card>
+      <Text style={[u.detail, { marginTop: 0, marginBottom: 6, fontWeight: '600', color: palette.ink }]}>{t('Place name', 'Nama tempat')}</Text>
       <TextInput
-        style={{ minHeight: 48, borderColor: palette.lineStrong, borderWidth: 1, borderRadius: 14, paddingHorizontal: 14, backgroundColor: palette.soft, color: palette.ink, fontSize: 14 }}
-        placeholder={t('e.g. Home, Office, Campus', 'Contoh: Rumah, Kantor, Kampus')}
-        placeholderTextColor={palette.muted}
+        value={editName}
+        onChangeText={setEditName}
         maxLength={60}
-        value={props.placeName}
-        onChangeText={props.onPlaceNameChange}
+        placeholder={t('e.g. Home, Office', 'Contoh: Rumah, Kantor')}
+        placeholderTextColor={palette.muted}
+        style={{ minHeight: 46, borderColor: palette.lineStrong, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, backgroundColor: palette.canvas, color: palette.ink, fontSize: 14 }}
       />
 
-      <View style={{ gap: 6 }}>
-        <Text style={[u.detail, { marginTop: 0, fontWeight: '700' }]}>{t('Alert radius', 'Radius notifikasi')}</Text>
-        <View style={{ flexDirection: 'row', gap: 6, backgroundColor: palette.soft, padding: 4, borderRadius: 13 }}>
+      <Text style={[u.detail, { marginTop: 16, marginBottom: 8, fontWeight: '600', color: palette.ink }]}>{t('Alert radius', 'Radius notifikasi')}</Text>
+      <View style={{ flexDirection: 'row', backgroundColor: palette.soft, padding: 3, borderRadius: 11, gap: 3 }}>
+        {[100, 150, 300, 500].map(radius => {
+          const active = editRadius === radius;
+          return <Pressable
+            key={radius}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            onPress={() => setEditRadius(radius)}
+            style={{ flex: 1, minHeight: 36, borderRadius: 8, backgroundColor: active ? palette.white : 'transparent', alignItems: 'center', justifyContent: 'center', elevation: active ? 1 : 0 }}
+          >
+            <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 12.5, fontWeight: active ? '700' : '500', fontVariant: ['tabular-nums'] }}>{radius}m</Text>
+          </Pressable>;
+        })}
+      </View>
+    </Card>
+
+    <Action
+      label={saving ? t('Saving...', 'Menyimpan...') : t('Save changes', 'Simpan perubahan')}
+      disabled={props.busy || saving || !editName.trim()}
+      onPress={async () => {
+        setSaving(true);
+        const ok = await props.onUpdatePlace(editing, editName, editRadius);
+        setSaving(false);
+        if (ok) setEditing(null);
+      }}
+    />
+    <Action label={t('Delete place', 'Hapus tempat')} icon="trash-outline" danger disabled={props.busy} onPress={() => deletePlace(editing)} />
+  </View>;
+
+  return <View style={{ gap: 20 }}>
+    <View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+          <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '700', letterSpacing: -0.4 }}>{t('Places', 'Tempat')}</Text>
+          <Text style={{ color: palette.muted, fontSize: 12.5, fontWeight: '500', fontVariant: ['tabular-nums'] }}>{props.places.length}</Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={props.onStartPlace}
+          style={({ pressed }) => [{
+            flexDirection: 'row', alignItems: 'center', gap: 5,
+            paddingHorizontal: 12, paddingVertical: 7, borderRadius: 99,
+            backgroundColor: palette.deep, opacity: pressed ? 0.78 : 1,
+          }]}
+        >
+          <AppIcon name="add" size={16} color={palette.white} />
+          <Text style={{ color: palette.white, fontSize: 12.5, fontWeight: '600' }}>{t('Add place', 'Tambah')}</Text>
+        </Pressable>
+      </View>
+
+      {props.draftPlace && <View style={[u.card, { borderColor: palette.deep, borderWidth: 1.5, gap: 12, marginBottom: 12 }]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <IconTile name="pin" tone="teal" size={36} />
+          <View style={{ flex: 1 }}>
+            <Text style={u.rowTitle}>{t('Save this location', 'Simpan lokasi ini')}</Text>
+            <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>
+              {props.draftPlace.latitude.toFixed(4)}, {props.draftPlace.longitude.toFixed(4)}
+            </Text>
+          </View>
+        </View>
+
+        <TextInput
+          style={{ minHeight: 46, borderColor: palette.lineStrong, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, backgroundColor: palette.canvas, color: palette.ink, fontSize: 14 }}
+          placeholder={t('e.g. Home, Office, Campus', 'Contoh: Rumah, Kantor, Kampus')}
+          placeholderTextColor={palette.muted}
+          maxLength={60}
+          value={props.placeName}
+          onChangeText={props.onPlaceNameChange}
+        />
+
+        <View style={{ flexDirection: 'row', backgroundColor: palette.soft, padding: 3, borderRadius: 11, gap: 3 }}>
           {[100, 150, 300, 500].map(r => {
             const active = props.placeRadius === r;
             return <Pressable
@@ -84,60 +127,55 @@ export function PlacesPanel(props: SheetProps) {
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               onPress={() => props.onPlaceRadiusChange(r)}
-              style={{
-                flex: 1, minHeight: 36, borderRadius: 10,
-                backgroundColor: active ? palette.deep : 'transparent',
-                alignItems: 'center', justifyContent: 'center',
-              }}
+              style={{ flex: 1, minHeight: 34, borderRadius: 8, backgroundColor: active ? palette.white : 'transparent', alignItems: 'center', justifyContent: 'center', elevation: active ? 1 : 0 }}
             >
-              <Text style={{ color: active ? palette.white : palette.ink, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{r}m</Text>
+              <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 12, fontWeight: active ? '700' : '500', fontVariant: ['tabular-nums'] }}>{r}m</Text>
             </Pressable>;
           })}
         </View>
-      </View>
 
-      <Action label={t('Save place', 'Simpan tempat')} icon="checkmark-circle-outline" disabled={props.busy || !props.placeName.trim()} onPress={props.onSavePlace} />
-    </View>}
+        <Action label={t('Save place', 'Simpan tempat')} disabled={props.busy || !props.placeName.trim()} onPress={props.onSavePlace} />
+      </View>}
 
-    {props.places.length ? <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line }}>
-      {props.places.map((place, index) => <Pressable
-        key={place.id}
-        accessibilityRole="button"
-        onPress={() => openEdit(place)}
-        style={{
-          flexDirection: 'row', alignItems: 'center', gap: 12,
-          paddingHorizontal: 15, paddingVertical: 13,
-          borderTopWidth: index ? 1 : 0, borderTopColor: palette.line,
-        }}
-      >
-        <IconTile name={/rumah|home/i.test(place.name) ? 'home-outline' : /kampus|school|sekolah/i.test(place.name) ? 'school-outline' : 'location-outline'} size={42} />
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={u.rowTitle}>{place.name}</Text>
-          <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>{t('Radius', 'Radius')} {place.radius_m} m</Text>
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('Delete place', 'Hapus tempat')} onPress={event => { event.stopPropagation(); deletePlace(place); }} style={{ padding: 8 }}><AppIcon name="close" size={18} color={palette.muted} /></Pressable>
-        <AppIcon name="chevron-forward" size={17} color={palette.teal} />
-      </Pressable>)}
-    </View> : <Card>
-      <EmptyState icon="location-outline" title={t('No saved places', 'Belum ada tempat')} detail={t('Add a place from your current location.', 'Tambahkan tempat dari lokasimu saat ini.')} />
-    </Card>}
-
+      {props.places.length ? <Card flush>
+        {props.places.map((place, index) => <Pressable
+          key={place.id}
+          accessibilityRole="button"
+          onPress={() => openEdit(place)}
+          style={({ pressed }) => [{
+            flexDirection: 'row', alignItems: 'center', gap: 12,
+            paddingHorizontal: 14, paddingVertical: 13,
+            borderTopWidth: index ? 1 : 0, borderTopColor: palette.line,
+            backgroundColor: pressed ? palette.soft : palette.white,
+          }]}
+        >
+          <IconTile name={/rumah|home/i.test(place.name) ? 'home-outline' : /kampus|school|sekolah/i.test(place.name) ? 'school-outline' : 'location-outline'} tone="teal" size={38} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={u.rowTitle}>{place.name}</Text>
+            <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>{place.radius_m}m {t('radius', 'radius')}</Text>
+          </View>
+          <AppIcon name="chevron-forward" size={16} color={palette.muted} />
+        </Pressable>)}
+      </Card> : <Card>
+        <EmptyState icon="location-outline" title={t('No saved places', 'Belum ada tempat')} detail={t('Add home, work, or favorite spots for arrival alerts.', 'Tambah rumah, kantor, atau tempat favorit untuk kabar tiba dan pergi.')} />
+      </Card>}
+    </View>
 
     {props.events.length > 0 && <View>
       <SectionTitle title={t('Place history', 'Riwayat tempat')} aside={`${props.events.length}`} />
       <Card flush>
         {props.events.slice(0, 8).map((event, index) => {
           const memberName = props.members.find(member => member.user_id === event.user_id)?.nickname || t('Member', 'Anggota');
-          const placeName = props.places.find(place => place.id === event.place_id)?.name || t('place', 'tempat');
+          const placeName = props.places.find(place => place.id === event.place_id)?.name || t('a place', 'tempat');
           return <View
             key={event.id}
             style={{
               flexDirection: 'row', alignItems: 'center', gap: 12,
-              paddingHorizontal: 15, paddingVertical: 12,
+              paddingHorizontal: 14, paddingVertical: 12,
               borderTopWidth: index ? 1 : 0, borderTopColor: palette.line,
             }}
           >
-            <IconTile name={event.kind === 'arrived' ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} tone={event.kind === 'arrived' ? 'teal' : 'coral'} size={36} />
+            <IconTile name={event.kind === 'arrived' ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} tone={event.kind === 'arrived' ? 'teal' : 'coral'} size={34} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text numberOfLines={2} style={u.rowTitle}>
                 {memberName} {event.kind === 'arrived' ? t('arrived at', 'tiba di') : t('left', 'pergi dari')} {placeName}
