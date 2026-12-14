@@ -64,11 +64,21 @@ export function CirclePanel(props: SheetProps) {
   }
 
   return <View style={{ paddingBottom: 8 }}>
-    <View style={{ paddingTop: 4, paddingBottom: 18 }}>
-      <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 26, fontWeight: '700', letterSpacing: -0.8 }}>{props.group.name}</Text>
-      <Text style={{ color: palette.muted, fontSize: 13, marginTop: 4 }}>
-        {props.members.length} {t('people in your circle', 'orang di lingkaranmu')}
-      </Text>
+    <View style={{ backgroundColor: palette.deep, borderRadius: 20, padding: 20, marginBottom: 20, minHeight: 142, justifyContent: 'space-between' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: '#BCE4DE', fontSize: 12, fontWeight: '600' }}>{t('Your circle', 'Lingkaranmu')}</Text>
+          <Text numberOfLines={1} style={{ color: palette.white, fontSize: 28, fontWeight: '700', letterSpacing: -0.9, marginTop: 5 }}>{props.group.name}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', paddingRight: 4 }}>
+          {members.slice(0, 3).map((member, index) => <View key={member.user_id} style={{ marginLeft: index ? -13 : 0, borderWidth: 2, borderColor: palette.deep, borderRadius: 25 }}><Avatar member={member} uri={props.avatars[member.user_id]} size={42} /></View>)}
+        </View>
+      </View>
+      <Text style={{ color: '#BCE4DE', fontSize: 13 }}>{props.members.length} {t('people connected', 'orang terhubung')}</Text>
+    </View>
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10 }}>
+      <Text style={{ color: palette.ink, fontSize: 19, fontWeight: '700' }}>{t('People', 'Anggota')}</Text>
+      <Text style={{ color: palette.muted, fontSize: 12 }}>{t('Tap to see actions', 'Ketuk untuk aksi')}</Text>
     </View>
 
     <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line }}>
@@ -86,7 +96,7 @@ export function CirclePanel(props: SheetProps) {
         const distance = !isMe && own && point ? distanceMeters(own, point) : null;
         const selected = focusedId === member.user_id;
         return <View key={member.user_id} style={{ borderTopWidth: index ? 1 : 0, borderTopColor: palette.line }}>
-          <Pressable accessibilityRole="button" onPress={() => { props.onMemberSelect(member.user_id); setFocusedId(selected ? null : member.user_id); }} style={({ pressed }) => [{ minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: 13, backgroundColor: pressed ? palette.soft : palette.white }]}>
+          <Pressable accessibilityRole="button" onPress={() => { props.onMemberSelect(member.user_id); setFocusedId(selected ? null : member.user_id); }} style={({ pressed }) => [{ minHeight: 84, flexDirection: 'row', alignItems: 'center', gap: 13, backgroundColor: pressed ? palette.soft : palette.white }]}>
             <Avatar member={member} uri={props.avatars[member.user_id]} size={54} ring={fresh ? palette.teal : undefined} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16, fontWeight: '700' }}>{member.nickname}{isMe ? ' · ' + t('You', 'Kamu') : ''}</Text>

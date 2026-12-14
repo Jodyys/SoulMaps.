@@ -78,11 +78,15 @@ export function DrivingReport(props: SheetProps) {
     {loading ? <View style={s.state}><ActivityIndicator color={palette.teal} /><Text style={s.stateText}>{t('Calculating report...', 'Menghitung laporan...')}</Text></View>
       : error ? <View style={s.state}><Text style={s.stateText}>{t('Could not load driving history.', 'Riwayat berkendara belum bisa dimuat.')}</Text><Text style={s.errorText}>{error}</Text></View>
         : <>
-          <View style={s.metrics}>
-            <Metric label={t('Drives', 'Perjalanan')} value={String(totals.drives)} />
-            <Metric label={t('Distance', 'Jarak')} value={`${totals.distanceKm.toFixed(1)} km`} />
-            <Metric label={t('Top speed', 'Tertinggi')} value={`${totals.topSpeedKmh} km/j`} />
-            <Metric label={t('On the road', 'Di jalan')} value={`${totals.minutes} mnt`} />
+          <View style={s.distanceSummary}>
+            <Text style={s.distanceLabel}>{t('Total distance', 'Total jarak')}</Text>
+            <Text style={s.distanceValue}>{totals.distanceKm.toFixed(1)} <Text style={s.distanceUnit}>km</Text></Text>
+            <View style={s.summaryDivider} />
+            <View style={s.summaryDetails}>
+              <Metric label={t('Drives', 'Perjalanan')} value={String(totals.drives)} />
+              <Metric label={t('Top speed', 'Tertinggi')} value={`${totals.topSpeedKmh} km/j`} />
+              <Metric label={t('On the road', 'Di jalan')} value={`${totals.minutes} mnt`} />
+            </View>
           </View>
 
           <Text style={s.listTitle}>{t('People in this circle', 'Anggota lingkaran')}</Text>
@@ -119,10 +123,15 @@ const s = StyleSheet.create({
   state: { minHeight: 104, alignItems: 'center', justifyContent: 'center', gap: 8 },
   stateText: { color: palette.muted, fontSize: 13, textAlign: 'center' },
   errorText: { color: palette.coral, fontSize: 11, textAlign: 'center' },
-  metrics: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line },
-  metric: { width: '50%', minHeight: 74, paddingVertical: 12, paddingHorizontal: 12, justifyContent: 'center', gap: 4 },
-  metricValue: { color: palette.ink, fontSize: 20, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -0.4 },
-  metricLabel: { color: palette.muted, fontSize: 12, fontWeight: '500' },
+  distanceSummary: { backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.line, padding: 18 },
+  distanceLabel: { color: palette.muted, fontSize: 12, fontWeight: '600' },
+  distanceValue: { color: palette.ink, fontSize: 42, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -1.3, marginTop: 4 },
+  distanceUnit: { color: palette.teal, fontSize: 19, fontWeight: '600' },
+  summaryDivider: { height: 1, backgroundColor: palette.line, marginTop: 12, marginBottom: 10 },
+  summaryDetails: { flexDirection: 'row' },
+  metric: { flex: 1, minHeight: 54, justifyContent: 'center', gap: 4 },
+  metricValue: { color: palette.ink, fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  metricLabel: { color: palette.muted, fontSize: 11, fontWeight: '500' },
   listTitle: { color: palette.ink, fontSize: 15, fontWeight: '700', marginTop: 6 },
   membersCard: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line, backgroundColor: palette.white },
   memberCard: { flexDirection: 'row', alignItems: 'center', gap: 11, padding: 12, backgroundColor: palette.white },

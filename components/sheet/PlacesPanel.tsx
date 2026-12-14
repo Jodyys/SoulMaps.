@@ -34,7 +34,10 @@ export function PlacesPanel(props: SheetProps) {
   </View>;
 
   if (page === 'overview') return <View style={{ gap: 18 }}>
-    <View style={{ paddingHorizontal: 2 }}><Text style={{ color: palette.ink, fontSize: 24, fontWeight: '700', letterSpacing: -0.7 }}>{t('Places', 'Tempat')}</Text><Text style={{ color: palette.muted, fontSize: 13, marginTop: 4 }}>{t('Arrival and departure alerts', 'Kabar saat anggota tiba atau pergi')}</Text></View>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingVertical: 5 }}>
+      <View style={{ flex: 1 }}><Text style={{ color: palette.ink, fontSize: 25, fontWeight: '700', letterSpacing: -0.7 }}>{t('Places', 'Tempat')}</Text><Text style={{ color: palette.muted, fontSize: 13, marginTop: 5 }}>{t('Know when someone arrives or leaves.', 'Tahu saat seseorang tiba atau pergi.')}</Text></View>
+      <Text style={{ color: palette.teal, fontSize: 34, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -1 }}>{String(props.places.length).padStart(2, '0')}</Text>
+    </View>
     <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line }}>
       {props.places.map((place, index) => <Pressable key={place.id} accessibilityRole="button" onPress={() => openEdit(place)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, borderTopWidth: index ? 1 : 0, borderTopColor: palette.line, backgroundColor: pressed ? palette.soft : palette.white }]}><IconTile name={/rumah|home/i.test(place.name) ? 'home-outline' : 'location-outline'} size={38} /><View style={{ flex: 1 }}><Text numberOfLines={1} style={u.rowTitle}>{place.name}</Text><Text style={u.detail}>{t('Radius', 'Radius')} {place.radius_m} m</Text></View><AppIcon name="chevron-forward" size={17} color={palette.muted} /></Pressable>)}
       {!props.places.length && <Text style={{ color: palette.muted, fontSize: 13, lineHeight: 19, paddingVertical: 20 }}>{t('No saved places yet. Add one to get arrival and departure alerts.', 'Belum ada tempat tersimpan. Tambahkan tempat untuk menerima kabar tiba dan pergi.')}</Text>}

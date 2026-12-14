@@ -46,12 +46,12 @@ export function AccountPanel(props: SheetProps) {
     setTimeout(() => setCopied(false), 1800);
   }
 
-  if (view === 'home') return <View style={{ gap: 18, paddingTop: 4 }}>
-    <Text style={{ color: palette.ink, fontSize: 24, fontWeight: '700', letterSpacing: -0.7 }}>{t('Account', 'Akun')}</Text>
-    <Pressable accessibilityRole="button" onPress={() => setView('profile')} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line, backgroundColor: pressed ? palette.soft : palette.white }]}>
-      <Avatar member={me || { user_id: props.userId, nickname: t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={62} />
-      <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: palette.ink, fontSize: 18, fontWeight: '700' }}>{me?.nickname || t('You', 'Kamu')}</Text><Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, marginTop: 4 }}>{t('Edit profile', 'Edit profil')}</Text></View>
-      <AppIcon name="chevron-forward" size={18} color={palette.muted} />
+  if (view === 'home') return <View style={{ gap: 19, paddingTop: 4 }}>
+    <Text style={{ color: palette.ink, fontSize: 25, fontWeight: '700', letterSpacing: -0.7 }}>{t('Account', 'Akun')}</Text>
+    <Pressable accessibilityRole="button" onPress={() => setView('profile')} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 108, paddingHorizontal: 17, backgroundColor: pressed ? '#DCEFEB' : '#E8F4F1', borderRadius: 18 }]}>
+      <Avatar member={me || { user_id: props.userId, nickname: t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={67} ring={palette.teal} />
+      <View style={{ flex: 1, minWidth: 0 }}><Text numberOfLines={1} style={{ color: palette.ink, fontSize: 20, fontWeight: '700' }}>{me?.nickname || t('You', 'Kamu')}</Text><Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, marginTop: 4 }}>{props.profileEmail}</Text><Text style={{ color: palette.teal, fontSize: 12, fontWeight: '700', marginTop: 8 }}>{t('Edit profile', 'Edit profil')}</Text></View>
+      <AppIcon name="chevron-forward" size={18} color={palette.teal} />
     </Pressable>
 
     <OverviewCard title={t('LOCATION SHARING', 'BERBAGI LOKASI')}>
