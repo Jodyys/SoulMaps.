@@ -1,9 +1,11 @@
-export function pushMessage(token, { memberName, placeName, kind }) {
+export function pushMessage(token, { memberName, placeName, kind, avatarUrl }) {
   return {
     to: token,
     title: `${memberName} · SoulMaps`,
-    body: `${kind === 'left' ? 'Pergi dari' : 'Tiba di'} ${placeName}`,
+    body: `${kind === 'left' ? '🚶 Pergi dari' : '📍 Tiba di'} ${placeName}`,
     sound: 'default', channelId: 'places', priority: 'high',
+    ...(avatarUrl ? { richContent: { image: avatarUrl } } : {}),
+    data: { type: 'place', kind },
   };
 }
 

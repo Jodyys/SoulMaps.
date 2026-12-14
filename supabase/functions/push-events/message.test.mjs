@@ -3,7 +3,8 @@ import test from 'node:test';
 import { pingPushMessage, pushMessage, sosPushMessage } from './message.mjs';
 
 test('place alert contains member and place', () => {
-  assert.equal(pushMessage('token', { memberName: 'Rani', placeName: 'Rumah', kind: 'arrived' }).body, 'Tiba di Rumah');
+  assert.match(pushMessage('token', { memberName: 'Rani', placeName: 'Rumah', kind: 'arrived' }).body, /Tiba di Rumah/);
+  assert.deepEqual(pushMessage('token', { memberName: 'Rani', placeName: 'Rumah', kind: 'arrived', avatarUrl: 'https://example.com/photo' }).richContent, { image: 'https://example.com/photo' });
 });
 
 test('SOS alert contains location data when available', () => {
