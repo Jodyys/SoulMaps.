@@ -1,4 +1,4 @@
-const { withAndroidManifest, withDangerousMod } = require('@expo/config-plugins');
+const { withAndroidManifest, withAppBuildGradle, withDangerousMod } = require('@expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
@@ -193,6 +193,17 @@ function withLife360Notifications(config) {
       return cfg;
     },
   ]);
+
+  config = withAppBuildGradle(config, cfg => {
+    const dep = 'implementation("com.google.firebase:firebase-messaging:25.0.1")';
+    if (!cfg.modResults.contents.includes('com.google.firebase:firebase-messaging')) {
+      cfg.modResults.contents = cfg.modResults.contents.replace(
+        /dependencies\s*\{/,
+        `dependencies {\n    ${dep}\n    implementation("androidx.core:core:1.17.0")`
+      );
+    }
+    return cfg;
+  });
 
   config = withAndroidManifest(config, cfg => {
     const app = cfg.modResults.manifest.application?.[0];
