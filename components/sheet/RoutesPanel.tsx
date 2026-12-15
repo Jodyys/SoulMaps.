@@ -44,6 +44,7 @@ export function RoutesPanel(props: SheetProps) {
   const days = useMemo(() => groupRouteByDay(props.route, props.places, lang), [props.route, props.places, lang]);
   const calendarDays = useMemo(() => buildLast7Days(lang), [lang]);
   const [selectedDay, setSelectedDay] = useState<string>(calendarDays[0].dateKey);
+  const [expandedMaps, setExpandedMaps] = useState<Record<string, boolean>>({});
   const [addresses, setAddresses] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -222,8 +223,9 @@ export function RoutesPanel(props: SheetProps) {
             </View>;
           }
 
+          const showMiniMap = trip.points.length > 1 && (index < 3 || expandedMaps[trip.id]);
           return <View key={trip.id} style={{ backgroundColor: palette.white, borderRadius: 16, overflow: 'hidden' }}>
-            {trip.points.length > 1 && <View style={{ height: 162, backgroundColor: '#E5E5EA', position: 'relative' }}>
+            {showMiniMap ? <View style={{ height: 162, backgroundColor: '#E5E5EA', position: 'relative' }}>
               <View pointerEvents="none" style={{ flex: 1 }}>
                 <LeafletMap
                   interactive={false}
@@ -243,7 +245,16 @@ export function RoutesPanel(props: SheetProps) {
                   {trip.distanceKm.toFixed(1)} km · {duration}{trip.avgSpeedKmh > 0 ? ` · ${trip.avgSpeedKmh} km/h` : ''}
                 </Text>
               </View>
-            </View>}
+            </View> : trip.points.length > 1 && <Pressable
+              accessibilityRole="button"
+              onPress={() => setExpandedMaps(cur => ({ ...cur, [trip.id]: true }))}
+              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10, backgroundColor: palette.canvas, opacity: pressed ? 0.7 : 1 }]}
+            >
+              <Text style={{ color: palette.ink, fontSize: 12.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+                {trip.distanceKm.toFixed(1)} km · {duration}{trip.avgSpeedKmh > 0 ? ` · ${trip.avgSpeedKmh} km/h` : ''}
+              </Text>
+              <Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '600' }}>{t('Show map', 'Lihat peta')}</Text>
+            </Pressable>}
 
             <View style={{ padding: 14, gap: 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>

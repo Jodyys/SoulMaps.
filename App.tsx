@@ -135,15 +135,30 @@ export default function App() {
     setRoute([]);
     if (!selected) { setMembers([]); setPositions([]); setStays({}); setJourneys({}); setPlaces([]); setEvents([]); setPings([]); return; }
     refresh(selected.id);
-    const timer = setInterval(() => refresh(selected.id), 15000);
+    let realtimeTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleRefresh = () => {
+      if (AppState.currentState !== 'active' || realtimeTimer) return;
+      realtimeTimer = setTimeout(() => { realtimeTimer = null; refresh(selected.id); }, 1500);
+    };
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') refresh(selected.id);
+    }, 45000);
+    const appSub = AppState.addEventListener('change', state => {
+      if (state === 'active') refresh(selected.id);
+    });
     const channel = supabase
       .channel(`group-${selected.id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'locations', filter: `group_id=eq.${selected.id}` }, () => refresh(selected.id))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'locations', filter: `group_id=eq.${selected.id}` }, scheduleRefresh)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'place_events', filter: `group_id=eq.${selected.id}` }, () => refresh(selected.id))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'pings', filter: `group_id=eq.${selected.id}` }, () => refresh(selected.id))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => { lastAvatarSync.current = 0; refresh(selected.id); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => { lastAvatarSync.current = 0; scheduleRefresh(); })
       .subscribe();
-    return () => { clearInterval(timer); supabase.removeChannel(channel); };
+    return () => {
+      clearInterval(timer);
+      if (realtimeTimer) clearTimeout(realtimeTimer);
+      appSub.remove();
+      supabase.removeChannel(channel);
+    };
   }, [selected?.id]);
 
   useEffect(() => {
@@ -167,13 +182,15 @@ export default function App() {
     const loadRoute = async () => {
       const { data, error } = await supabase.from('location_history')
         .select('latitude,longitude,recorded_at').eq('group_id', groupId).eq('user_id', routeUser)
-        .order('recorded_at', { ascending: false }).limit(5000);
+        .order('recorded_at', { ascending: false }).limit(2000);
       if (error) return showError(error.message);
       if (!active) return;
       setRoute((data || []).reverse());
     };
     loadRoute();
-    const timer = setInterval(loadRoute, 15000);
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') loadRoute();
+    }, 60000);
     return () => { active = false; clearInterval(timer); };
   }, [selected?.id, routeUser]);
 
@@ -237,11 +254,11 @@ export default function App() {
     }
     setMembers(people.data || []);
     setPositions(points.data || []);
-    if (Date.now() - lastStaySync.current > 30000 && points.data?.length) {
+    if (Date.now() - lastStaySync.current > 60000 && points.data?.length) {
       lastStaySync.current = Date.now();
       const { data: history, error: historyError } = await supabase.from('location_history')
         .select('user_id,latitude,longitude,recorded_at').eq('group_id', groupId)
-        .order('recorded_at', { ascending: false }).limit(500);
+        .order('recorded_at', { ascending: false }).limit(300);
       if (!historyError && activeGroup.current === groupId) {
         setStays(stationarySince(points.data, history || []));
         setJourneys(detectJourneys(points.data, history || []));
