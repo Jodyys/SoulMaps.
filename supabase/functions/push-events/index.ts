@@ -46,6 +46,7 @@ Deno.serve(async request => {
     placeName = place.name;
   }
   const details = {
+    senderId: event.user_id,
     memberName: members?.find(member => member.user_id === event.user_id)?.nickname || 'Anggota',
     placeName,
     kind: event.kind,

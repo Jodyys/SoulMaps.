@@ -1,10 +1,18 @@
-export function pushMessage(token, { memberName, placeName, kind }) {
+export function pushMessage(token, { senderId, memberName, placeName, kind, avatarUrl }) {
   return {
     to: token,
-    title: memberName,
-    body: `${kind === 'left' ? '💨 Left' : '📍 Arrived at'} ${placeName}`,
-    sound: 'default', channelId: 'places', priority: 'high',
-    data: { type: 'place', kind },
+    priority: 'high',
+    channelId: 'places',
+    data: {
+      soulmapsStyle: 'conversation',
+      type: 'place',
+      kind,
+      channelId: 'places',
+      senderId: senderId || memberName,
+      senderName: memberName,
+      body: `${kind === 'left' ? '💨 Left' : '📍 Arrived at'} ${placeName}`,
+      ...(avatarUrl ? { avatarUrl } : {}),
+    },
   };
 }
 
@@ -19,12 +27,19 @@ export function sosPushMessage(token, { memberName, latitude, longitude }) {
   };
 }
 
-export function pingPushMessage(token, { memberName, message }) {
+export function pingPushMessage(token, { senderId, memberName, message, avatarUrl }) {
   return {
     to: token,
-    title: memberName,
-    body: message,
-    sound: 'default', channelId: 'places', priority: 'high',
-    data: { type: 'ping' },
+    priority: 'high',
+    channelId: 'places',
+    data: {
+      soulmapsStyle: 'conversation',
+      type: 'ping',
+      channelId: 'places',
+      senderId: senderId || memberName,
+      senderName: memberName,
+      body: message,
+      ...(avatarUrl ? { avatarUrl } : {}),
+    },
   };
 }

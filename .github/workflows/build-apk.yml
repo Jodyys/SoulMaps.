@@ -8,6 +8,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'assets/**'
+      - 'plugins/**'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
