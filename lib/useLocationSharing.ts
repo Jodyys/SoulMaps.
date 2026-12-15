@@ -92,7 +92,7 @@ export function useLocationSharing(
             localStorage.setItem(TRACKING_GROUP_KEY, groupId);
             try {
               await Location.startLocationUpdatesAsync(LOCATION_TASK, {
-                accuracy: Location.Accuracy.High, timeInterval: 8000, distanceInterval: 15,
+                accuracy: Location.Accuracy.High, timeInterval: 5000, distanceInterval: 10,
                 foregroundService: { notificationTitle: 'SoulMaps is sharing your location', notificationBody: 'Open the app to pause sharing.' },
               });
               setBackgroundSharing(true);
@@ -102,7 +102,7 @@ export function useLocationSharing(
           }
         }
         if (!localStorage.getItem(TRACKING_GROUP_KEY)) {
-          watcher.current = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, timeInterval: 8000, distanceInterval: 15 }, position => {
+          watcher.current = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, timeInterval: 5000, distanceInterval: 10 }, position => {
             publish(position).catch(error => { if (!silent) showError(String(error)); });
           });
         }

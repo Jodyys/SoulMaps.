@@ -56,7 +56,7 @@ begin
     next_kind := null;
     if dist <= place_row.radius_m and coalesce(last_kind, 'left') <> 'arrived' then
       next_kind := 'arrived';
-    elsif dist > place_row.radius_m + 75 and last_kind = 'arrived' then
+    elsif dist > place_row.radius_m + 20 and last_kind = 'arrived' then
       next_kind := 'left';
     end if;
 

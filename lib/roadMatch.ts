@@ -33,6 +33,28 @@ export function roadMatchChunks(points: RoutePoint[]): RoutePoint[][] {
   return chunks.slice(-MAX_REQUESTS_PER_ROUTE);
 }
 
+async function fetchOsrm(service: 'match' | 'route', key: string, signal: AbortSignal): Promise<RoadPoint[][]> {
+  const params = service === 'route'
+    ? 'overview=full&geometries=geojson&steps=false'
+    : 'overview=full&geometries=geojson&tidy=true&gaps=split';
+  const response = await fetch(`https://router.project-osrm.org/${service}/v1/driving/${key}?${params}`, { signal });
+  if (!response.ok) return [];
+  const data = await response.json() as {
+    code?: string;
+    matchings?: { confidence?: number; geometry?: { coordinates?: number[][] } }[];
+    routes?: { geometry?: { coordinates?: number[][] } }[];
+  };
+  if (data.code !== 'Ok') return [];
+  const routes = service === 'route' ? data.routes || [] : (data.matchings || []).filter(m => (m.confidence ?? 0) >= 0.25);
+  return routes.flatMap(route => {
+    const coords = route.geometry?.coordinates || [];
+    if (coords.length < 2 || coords.length > 10000) return [];
+    const line = coords.filter(pair => pair.length >= 2 && Number.isFinite(pair[0]) && Number.isFinite(pair[1]))
+      .map(pair => ({ latitude: pair[1], longitude: pair[0] }));
+    return line.length >= 2 ? [line] : [];
+  });
+}
+
 async function matchChunk(chunk: RoutePoint[]): Promise<RoadPoint[][]> {
   const key = chunk.map(p => `${p.longitude.toFixed(5)},${p.latitude.toFixed(5)}`).join(';');
   const existing = cache.get(key);
@@ -41,26 +63,11 @@ async function matchChunk(chunk: RoutePoint[]): Promise<RoadPoint[][]> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 9000);
     try {
-      const params = chunk.length === 2
-        ? 'overview=full&geometries=geojson&steps=false'
-        : 'overview=full&geometries=geojson&tidy=true&gaps=split';
-      const service = chunk.length === 2 ? 'route' : 'match';
-      const response = await fetch(`https://router.project-osrm.org/${service}/v1/driving/${key}?${params}`, { signal: controller.signal });
-      if (!response.ok) return [];
-      const data = await response.json() as {
-        code?: string;
-        matchings?: { confidence?: number; geometry?: { coordinates?: number[][] } }[];
-        routes?: { geometry?: { coordinates?: number[][] } }[];
-      };
-      if (data.code !== 'Ok') return [];
-      const routes = chunk.length === 2 ? data.routes || [] : (data.matchings || []).filter(m => (m.confidence ?? 0) >= 0.3);
-      return routes.flatMap(route => {
-        const coords = route.geometry?.coordinates || [];
-        if (coords.length < 2 || coords.length > 10000) return [];
-        const line = coords.filter(pair => pair.length >= 2 && Number.isFinite(pair[0]) && Number.isFinite(pair[1]))
-          .map(pair => ({ latitude: pair[1], longitude: pair[0] }));
-        return line.length >= 2 ? [line] : [];
-      });
+      if (chunk.length === 2) return await fetchOsrm('route', key, controller.signal);
+      const matched = await fetchOsrm('match', key, controller.signal);
+      if (matched.length) return matched;
+      // Sparse GPS points (e.g. 1/min) often fail /match; fall back to /route so the line still follows real roads.
+      return await fetchOsrm('route', key, controller.signal);
     } catch { return []; }
     finally { clearTimeout(timer); }
   })();

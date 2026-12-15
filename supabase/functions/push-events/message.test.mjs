@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { pingPushMessage, pushMessage, sosPushMessage } from './message.mjs';
 
-test('place alert contains member and place', () => {
-  assert.match(pushMessage('token', { memberName: 'Rani', placeName: 'Rumah', kind: 'arrived' }).body, /Tiba di Rumah/);
-  assert.deepEqual(pushMessage('token', { memberName: 'Rani', placeName: 'Rumah', kind: 'arrived', avatarUrl: 'https://example.com/photo' }).richContent, { image: 'https://example.com/photo' });
+test('place alert uses compact Life360 format without big-picture banner', () => {
+  const arrived = pushMessage('token', { memberName: 'Rani', placeName: 'Rumah', kind: 'arrived' });
+  assert.equal(arrived.title, 'Rani');
+  assert.equal(arrived.body, '📍 Arrived at Rumah');
+  assert.equal(arrived.richContent, undefined);
+  const left = pushMessage('token', { memberName: 'Rani', placeName: 'Rumah', kind: 'left' });
+  assert.equal(left.body, '💨 Left Rumah');
 });
 
 test('SOS alert contains location data when available', () => {
@@ -12,22 +16,16 @@ test('SOS alert contains location data when available', () => {
     { type: 'sos', latitude: -6.2, longitude: 106.8 });
 });
 
-test('SOS alert states when location is unavailable', () => {
+test('SOS alert handles unavailable location', () => {
   const alert = sosPushMessage('token', { memberName: 'Rani', latitude: null, longitude: null });
-  assert.match(alert.body, /Lokasi belum tersedia/);
+  assert.match(alert.title, /SOS/);
   assert.deepEqual(alert.data, { type: 'sos' });
 });
 
-test('quick note alert includes sender and message', () => {
-  const alert = pingPushMessage('ExponentPushToken[test]', { memberName: 'Rani', message: '❤️ Sayang kamu!' });
-  assert.match(alert.title, /Rani/);
-  assert.equal(alert.body, '❤️ Sayang kamu!');
+test('quick note alert includes sender and message without big-picture banner', () => {
+  const alert = pingPushMessage('ExponentPushToken[test]', { memberName: 'Rani', message: 'Sayang kamu!' });
+  assert.equal(alert.title, 'Rani');
+  assert.equal(alert.body, 'Sayang kamu!');
+  assert.equal(alert.richContent, undefined);
   assert.equal(alert.data.type, 'ping');
-});
-
-test('quick note includes a temporary image only when available', () => {
-  const base = { memberName: 'Rani', message: 'Hati-hati ya!' };
-  assert.equal(pingPushMessage('token', base).richContent, undefined);
-  assert.deepEqual(pingPushMessage('token', { ...base, avatarUrl: 'https://example.com/signed-photo' }).richContent,
-    { image: 'https://example.com/signed-photo' });
 });

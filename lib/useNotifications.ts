@@ -18,11 +18,11 @@ Notifications.setNotificationHandler({
 });
 
 export async function notifyAboutNewActivity(activity: { memberName: string; placeName: string; kind: 'arrived' | 'left' }) {
-  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1') return;
+  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1' || localStorage.getItem(PUSH_TOKEN_KEY)) return;
   await prepareChannel();
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: `${activity.memberName} · SoulMaps`,
+      title: activity.memberName,
       body: activity.kind === 'left' ? `💨 Left ${activity.placeName}` : `📍 Arrived at ${activity.placeName}`,
       sound: 'default', priority: Notifications.AndroidNotificationPriority.HIGH,
     }, trigger: { channelId: CHANNEL_ID },
@@ -30,12 +30,12 @@ export async function notifyAboutNewActivity(activity: { memberName: string; pla
 }
 
 export async function notifyAboutNewPing(ping: { memberName: string; message: string }) {
-  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1') return;
+  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1' || localStorage.getItem(PUSH_TOKEN_KEY)) return;
   await prepareChannel();
   const isSos = ping.message.startsWith('SOS:');
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: isSos ? `SOS · ${ping.memberName}` : `${ping.memberName} · SoulMaps`,
+      title: isSos ? `SOS · ${ping.memberName}` : ping.memberName,
       body: ping.message,
       sound: 'default',
       priority: isSos ? Notifications.AndroidNotificationPriority.MAX : Notifications.AndroidNotificationPriority.HIGH,
