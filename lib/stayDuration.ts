@@ -11,7 +11,7 @@ function distanceMeters(a: Point, b: Point) {
 export function stationarySince(current: CurrentPoint[], history: HistoryPoint[], now = Date.now()) {
   const result: Record<string, string> = {};
   for (const position of current) {
-    if (now - Date.parse(position.updated_at) > 5 * 60_000) continue;
+    if (now - Date.parse(position.updated_at) > 24 * 60 * 60_000) continue;
     let first: string | undefined;
     let outliers = 0;
     for (const point of history) {
@@ -24,7 +24,7 @@ export function stationarySince(current: CurrentPoint[], history: HistoryPoint[]
       outliers = 0;
       first = point.recorded_at;
     }
-    if (first) result[position.user_id] = first;
+    result[position.user_id] = first || position.updated_at;
   }
   return result;
 }

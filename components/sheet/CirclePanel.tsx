@@ -79,7 +79,7 @@ export function CirclePanel(props: SheetProps) {
           const point = props.positions.find(position => position.user_id === member.user_id);
           const fresh = Boolean(point && Date.now() - Date.parse(point.updated_at) < 5 * 60_000);
           const place = point && props.places.find(saved => distanceMeters(saved, point) <= Math.max(saved.radius_m, 150));
-          const stay = fresh ? stayLabel(props.stays[member.user_id]) : null;
+          const stay = stayLabel(props.stays[member.user_id]);
           const speed = point?.speed_kmh ?? props.journeys[member.user_id]?.speedKmh ?? 0;
           const status = !point ? t('Location paused', 'Lokasi dijeda')
             : fresh && speed >= 15 ? `${t('Driving', 'Berkendara')} · ${speed} km/h`

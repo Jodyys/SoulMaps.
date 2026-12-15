@@ -185,9 +185,12 @@ export function GroupDetail(props: Props) {
       : elapsed < 1440
         ? `${Math.floor(elapsed / 60)}${t('h', 'j')}${elapsed % 60 ? ` ${elapsed % 60}m` : ''}`
         : `${Math.floor(elapsed / 1440)}${t('d', 'h')}`;
-    const label = fresh
-      ? (speed >= 15 ? `${t('Driving', 'Berkendara')} · ${speed} km/h` : speed >= 3 ? `${t('Moving', 'Bergerak')} · ${speed} km/h` : stayLabel(props.stays[point.user_id] || point.updated_at))
-      : Number.isFinite(elapsed) ? `${t('Updated', 'Diperbarui')} ${agoText} ${t('ago', 'lalu')}` : null;
+    const label = fresh && speed >= 15
+      ? `${t('Driving', 'Berkendara')} · ${speed} km/h`
+      : fresh && speed >= 3
+        ? `${t('Moving', 'Bergerak')} · ${speed} km/h`
+        : stayLabel(props.stays[point.user_id])
+          || (Number.isFinite(elapsed) ? `${t('Updated', 'Diperbarui')} ${agoText} ${t('ago', 'lalu')}` : null);
     return {
       id: point.user_id,
       latitude: point.latitude,
