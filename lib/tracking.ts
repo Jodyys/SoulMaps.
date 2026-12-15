@@ -27,9 +27,9 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, 
   if (!groupId) return;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
-  const latest = data.locations[data.locations.length - 1];
-  // Coarse fixes can jump between cell towers while the phone is stationary.
-  if (typeof latest.coords.accuracy === 'number' && latest.coords.accuracy > 50) return;
+  const valid = data.locations.filter(loc => typeof loc.coords.accuracy !== 'number' || loc.coords.accuracy <= 120);
+  const latest = valid[valid.length - 1];
+  if (!latest) return;
   const { battery_pct, battery_charging } = await currentBatteryInfo();
   const speed_kmh = latest.coords.speed !== null && latest.coords.speed >= 0 ? Math.round(latest.coords.speed * 3.6) : null;
   const payload = {

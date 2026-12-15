@@ -65,7 +65,7 @@ export function useLocationSharing(
         const groupId = selected.id;
         const userId = session.user.id;
         const publish = async (position: Location.LocationObject) => {
-          if (position.coords.accuracy !== null && position.coords.accuracy > 50) return;
+          if (position.coords.accuracy !== null && position.coords.accuracy > 120) return;
           const { battery_pct, battery_charging } = await currentBatteryInfo();
           const speed_kmh = position.coords.speed !== null && position.coords.speed >= 0 ? Math.round(position.coords.speed * 3.6) : null;
           const payload = {
@@ -92,8 +92,17 @@ export function useLocationSharing(
             localStorage.setItem(TRACKING_GROUP_KEY, groupId);
             try {
               await Location.startLocationUpdatesAsync(LOCATION_TASK, {
-                accuracy: Location.Accuracy.High, timeInterval: 5000, distanceInterval: 10,
-                foregroundService: { notificationTitle: 'SoulMaps is sharing your location', notificationBody: 'Open the app to pause sharing.' },
+                accuracy: Location.Accuracy.High,
+                timeInterval: 5000,
+                distanceInterval: 10,
+                deferredUpdatesInterval: 0,
+                deferredUpdatesDistance: 0,
+                foregroundService: {
+                  notificationTitle: 'SoulMaps',
+                  notificationBody: 'Lokasi aktif',
+                  notificationColor: '#0D9488',
+                  killServiceOnDestroy: false,
+                },
               });
               setBackgroundSharing(true);
             } catch {
