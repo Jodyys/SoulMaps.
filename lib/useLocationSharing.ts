@@ -23,13 +23,14 @@ export function useLocationSharing(
   const watcher = useRef<LocationSubscription | null>(null);
   const autoTried = useRef<string | null>(null);
 
-  async function publishOnce(groupId: string, userId: string, maxAccuracy = 250) {
+  async function publishOnce(groupId: string, userId: string) {
+    // Balanced uses Google Fused Wi-Fi location, resolving in <1s indoors even in Airplane Mode + Wi-Fi.
     const pos = await Promise.race([
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).catch(() => null),
-      new Promise<null>(resolve => setTimeout(() => resolve(null), 8000)),
-    ]) || await Location.getLastKnownPositionAsync().catch(() => null);
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(() => null),
+      new Promise<null>(resolve => setTimeout(() => resolve(null), 6000)),
+    ]) || await Location.getLastKnownPositionAsync({ maxAge: 120_000 }).catch(() => null);
     if (!pos) return;
-    if (pos.coords.accuracy !== null && pos.coords.accuracy > maxAccuracy) return;
+    if (pos.coords.accuracy !== null && pos.coords.accuracy > 500) return;
     const { battery_pct, battery_charging } = await currentBatteryInfo();
     const speed_kmh = pos.coords.speed !== null && pos.coords.speed >= 0 ? Math.round(pos.coords.speed * 3.6) : null;
     const payload = {
