@@ -107,7 +107,7 @@ export function RoutesPanel(props: SheetProps) {
           accessibilityState={{ selected: active }}
           onPress={() => setMode(item.key)}
           style={{
-            flex: 1, minHeight: 34, borderRadius: 8,
+            flex: 1, minHeight: 36, borderRadius: 8,
             backgroundColor: active ? palette.white : 'transparent',
             alignItems: 'center', justifyContent: 'center',
             elevation: active ? 1 : 0,
@@ -119,32 +119,30 @@ export function RoutesPanel(props: SheetProps) {
     </View>
 
     {mode === 'weekly' ? <DrivingReport {...props} /> : <>
-      {props.members.length > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          {props.members.map(member => {
-            const active = member.user_id === activeMember?.user_id;
-            const pos = props.positions.find(p => p.user_id === member.user_id);
-            const fresh = pos ? Date.now() - Date.parse(pos.updated_at) < 10 * 60_000 : false;
-            return <Pressable
-              key={member.user_id}
-              accessibilityRole="button"
-              onPress={() => props.onRouteChange(member.user_id)}
-              style={({ pressed }) => [{
-                flexDirection: 'row', alignItems: 'center', gap: 7,
-                paddingVertical: 5, paddingLeft: 5, paddingRight: 13,
-                borderRadius: 99,
-                backgroundColor: active ? palette.teal : palette.white,
-              }, pressed && { opacity: 0.72 }]}
-            >
-              <View>
-                <Avatar member={member} uri={props.avatars[member.user_id]} size={26} />
-                {fresh && <View style={{ position: 'absolute', right: -1, bottom: -1, width: 8, height: 8, borderRadius: 4, backgroundColor: '#34C759', borderWidth: 1.5, borderColor: active ? palette.teal : palette.white }} />}
-              </View>
-              <Text numberOfLines={1} style={{ color: active ? palette.white : palette.ink, fontSize: 13.5, fontWeight: active ? '600' : '500' }}>{member.nickname}</Text>
-            </Pressable>;
-          })}
-        </ScrollView>
-      </View>}
+      {props.members.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
+        {props.members.map(member => {
+          const active = member.user_id === activeMember?.user_id;
+          const pos = props.positions.find(p => p.user_id === member.user_id);
+          const fresh = pos ? Date.now() - Date.parse(pos.updated_at) < 10 * 60_000 : false;
+          return <Pressable
+            key={member.user_id}
+            accessibilityRole="button"
+            onPress={() => props.onRouteChange(member.user_id)}
+            style={({ pressed }) => [{
+              flexDirection: 'row', alignItems: 'center', gap: 7,
+              paddingVertical: 5, paddingLeft: 5, paddingRight: 13,
+              borderRadius: 99,
+              backgroundColor: active ? palette.teal : palette.white,
+            }, pressed && { opacity: 0.72 }]}
+          >
+            <View>
+              <Avatar member={member} uri={props.avatars[member.user_id]} size={26} />
+              {fresh && <View style={{ position: 'absolute', right: -1, bottom: -1, width: 8, height: 8, borderRadius: 4, backgroundColor: '#34C759', borderWidth: 1.5, borderColor: active ? palette.teal : palette.white }} />}
+            </View>
+            <Text numberOfLines={1} style={{ color: active ? palette.white : palette.ink, fontSize: 13.5, fontWeight: active ? '600' : '500' }}>{member.nickname}</Text>
+          </Pressable>;
+        })}
+      </ScrollView>}
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6 }}>
         {calendarDays.map(day => {

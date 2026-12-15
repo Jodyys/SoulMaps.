@@ -35,11 +35,11 @@ type Props = {
 
 const TAB_BAR_HEIGHT = 74;
 
-const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName; label: string }[] = [
-  { key: 'people', icon: 'people-outline', activeIcon: 'people', label: 'Circle' },
-  { key: 'routes', icon: 'navigate-outline', activeIcon: 'navigate-outline', label: 'Routes' },
-  { key: 'places', icon: 'location-outline', activeIcon: 'location', label: 'Places' },
-  { key: 'account', icon: 'settings-outline', activeIcon: 'settings', label: 'Settings' },
+const tabs: { key: SheetTab; icon: IconName; label: string }[] = [
+  { key: 'people', icon: 'people-outline', label: 'Circle' },
+  { key: 'routes', icon: 'navigate-outline', label: 'Routes' },
+  { key: 'places', icon: 'location-outline', label: 'Places' },
+  { key: 'account', icon: 'settings-outline', label: 'Settings' },
 ];
 
 function FloatingButton({ icon, label, onPress, color, bg }: { icon: IconName; label: string; onPress: () => void; color?: string; bg?: string }) {
@@ -326,7 +326,7 @@ export function GroupDetail(props: Props) {
       {tabs.map(item => {
         const active = tab === item.key;
         return <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingTop: 6 }, pressed && { opacity: 0.65 }]}>
-          <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.teal : colors.muted} size={23} />
+          <AppIcon name={item.icon} color={active ? colors.teal : colors.muted} size={23} />
           <Text style={{ color: active ? colors.teal : colors.muted, fontSize: 10.5, fontWeight: active ? '600' : '500' }}>{item.key === 'people' ? t('People', 'Orang') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
         </Pressable>;
       })}

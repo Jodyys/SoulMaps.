@@ -149,7 +149,7 @@ export function CirclePanel(props: SheetProps) {
         </Pressable>}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
         {quickNotes.map(item => <Pressable
           key={item.label}
           accessibilityRole="button"
