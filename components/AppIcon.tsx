@@ -34,6 +34,7 @@ const featherMap: Partial<Record<IconName, FeatherName>> = {
   send: 'send',
   'call-outline': 'phone',
   call: 'phone',
+  heart: 'heart',
   'shield-checkmark-outline': 'shield',
   'shield-checkmark': 'shield',
   camera: 'camera',

@@ -11,7 +11,7 @@ import { whatsAppUrl } from '../../lib/contactPhone';
 const quickNotes: { icon: IconName; label: string; message: string }[] = [
   { icon: 'heart', label: 'Sayang kamu', message: 'Sayang kamu!' },
   { icon: 'shield-checkmark-outline', label: 'Hati-hati', message: 'Hati-hati ya!' },
-  { icon: 'car-outline', label: 'Lagi ke sana', message: 'Aku lagi ke sana!' },
+  { icon: 'navigate-outline', label: 'Lagi ke sana', message: 'Aku lagi ke sana!' },
   { icon: 'call-outline', label: 'Telepon aku', message: 'Telepon aku ya!' },
 ];
 
@@ -156,14 +156,15 @@ export function CirclePanel(props: SheetProps) {
           disabled={props.busy}
           onPress={() => props.onSendPing(item.message)}
           style={({ pressed }) => [{
-            minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6,
-            paddingHorizontal: 13, borderRadius: 99,
+            minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 7,
+            paddingHorizontal: 14, borderRadius: 99,
             backgroundColor: palette.white,
-            opacity: pressed || props.busy ? 0.6 : 1,
+            transform: [{ scale: pressed ? 0.94 : 1 }],
+            opacity: props.busy ? 0.5 : 1,
           }]}
         >
-          <AppIcon name={item.icon} size={14} color={item.icon === 'heart' ? palette.coral : palette.teal} />
-          <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '500' }}>{item.label}</Text>
+          <AppIcon name={item.icon} size={15} color={item.icon === 'heart' ? palette.coral : palette.teal} />
+          <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{item.label}</Text>
         </Pressable>)}
       </ScrollView>
 

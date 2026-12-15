@@ -69,8 +69,9 @@ export function GroupDetail(props: Props) {
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
   const [sosOpen, setSosOpen] = useState(false);
-  const [reaction, setReaction] = useState<{ message: string; senderId?: string } | null>(null);
-  const reactionSlide = useRef(new Animated.Value(-16)).current;
+  const [reaction, setReaction] = useState<{ icon: IconName; color: string; message: string; senderId?: string } | null>(null);
+  const reactionSlide = useRef(new Animated.Value(18)).current;
+  const reactionScale = useRef(new Animated.Value(0.86)).current;
   const reactionOpacity = useRef(new Animated.Value(0)).current;
   const lastSeenPing = useRef<number | null>(null);
   const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -78,20 +79,26 @@ export function GroupDetail(props: Props) {
   const showReaction = (message: string, senderId?: string) => {
     const isLove = message.includes('Sayang') || message.includes('Love');
     const isSafe = message.includes('Hati-hati') || message.includes('Safe');
-    const kind = isLove ? 'love' : isSafe ? 'safe' : message.includes('sana') ? 'way' : message.includes('Telepon') || message.includes('Call') ? 'call' : 'note';
-    setReaction({ message, senderId });
+    const isWay = message.includes('sana') || message.includes('Way');
+    const isCall = message.includes('Telepon') || message.includes('Call');
+    const kind = isLove ? 'love' : isSafe ? 'safe' : isWay ? 'way' : isCall ? 'call' : 'note';
+    const icon: IconName = isLove ? 'heart' : isSafe ? 'shield-checkmark-outline' : isWay ? 'navigate-outline' : isCall ? 'call-outline' : 'send-outline';
+    setReaction({ icon, color: isLove ? colors.coral : colors.teal, message, senderId });
     props.mapRef.current?.playReactionSound(kind);
     if (reactionTimer.current) clearTimeout(reactionTimer.current);
-    reactionSlide.setValue(-14);
+    reactionSlide.setValue(18);
+    reactionScale.setValue(0.86);
     reactionOpacity.setValue(0);
     Animated.parallel([
+      Animated.spring(reactionScale, { toValue: 1, damping: 14, stiffness: 260, useNativeDriver: true }),
       Animated.timing(reactionSlide, { toValue: 0, duration: 220, useNativeDriver: true }),
-      Animated.timing(reactionOpacity, { toValue: 1, duration: 200, useNativeDriver: true }),
+      Animated.timing(reactionOpacity, { toValue: 1, duration: 180, useNativeDriver: true }),
     ]).start();
     reactionTimer.current = setTimeout(() => Animated.parallel([
-      Animated.timing(reactionSlide, { toValue: -10, duration: 180, useNativeDriver: true }),
-      Animated.timing(reactionOpacity, { toValue: 0, duration: 180, useNativeDriver: true }),
-    ]).start(() => setReaction(null)), 2200);
+      Animated.timing(reactionSlide, { toValue: -10, duration: 200, useNativeDriver: true }),
+      Animated.timing(reactionScale, { toValue: 0.94, duration: 200, useNativeDriver: true }),
+      Animated.timing(reactionOpacity, { toValue: 0, duration: 200, useNativeDriver: true }),
+    ]).start(() => setReaction(null)), 1900);
   };
   useEffect(() => {
     const latest = props.pings[0];
@@ -304,15 +311,14 @@ export function GroupDetail(props: Props) {
       </>}
     </Animated.View>
 
-    {reaction && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 68, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 16, backgroundColor: '#FFFFFF', elevation: 10, shadowColor: '#000000', shadowOpacity: 0.14, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, opacity: reactionOpacity, transform: [{ translateY: reactionSlide }] }}>
+    {reaction && <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 72, alignSelf: 'center', maxWidth: '86%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 10, paddingRight: 16, paddingVertical: 10, borderRadius: 99, backgroundColor: '#FFFFFF', elevation: 12, shadowColor: '#000000', shadowOpacity: 0.16, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, opacity: reactionOpacity, transform: [{ translateY: reactionSlide }, { scale: reactionScale }] }}>
       {reaction.senderId && props.avatars[reaction.senderId]
-        ? <Image source={{ uri: props.avatars[reaction.senderId] }} style={{ width: 34, height: 34, borderRadius: 17 }} />
-        : <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="send-outline" size={16} color={colors.teal} /></View>}
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text numberOfLines={1} style={{ color: colors.ink, fontSize: 13.5, fontWeight: '600' }}>
-          {reaction.senderId ? (props.members.find(member => member.user_id === reaction.senderId)?.nickname || t('Member', 'Anggota')) : t('Note sent', 'Kabar terkirim')}
+        ? <Image source={{ uri: props.avatars[reaction.senderId] }} style={{ width: 32, height: 32, borderRadius: 16 }} />
+        : <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: reaction.color === colors.coral ? colors.coralSoft : colors.mint, alignItems: 'center', justifyContent: 'center' }}><AppIcon name={reaction.icon} size={16} color={reaction.color} /></View>}
+      <View style={{ flexShrink: 1 }}>
+        <Text numberOfLines={1} style={{ color: colors.ink, fontSize: 13.5, fontWeight: '700' }}>
+          {reaction.senderId ? (props.members.find(member => member.user_id === reaction.senderId)?.nickname || t('Member', 'Anggota')) : t('Sent', 'Terkirim')} · <Text style={{ fontWeight: '500', color: colors.secondary }}>{reaction.message}</Text>
         </Text>
-        <Text numberOfLines={1} style={{ color: colors.muted, fontSize: 12.5 }}>{reaction.message}</Text>
       </View>
     </Animated.View>}
 
