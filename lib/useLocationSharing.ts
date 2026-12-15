@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import type { LocationSubscription } from 'expo-location';
@@ -22,18 +23,49 @@ export function useLocationSharing(
   const watcher = useRef<LocationSubscription | null>(null);
   const autoTried = useRef<string | null>(null);
 
+  async function publishOnce(groupId: string, userId: string, maxAccuracy = 250) {
+    const pos = await Promise.race([
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).catch(() => null),
+      new Promise<null>(resolve => setTimeout(() => resolve(null), 8000)),
+    ]) || await Location.getLastKnownPositionAsync().catch(() => null);
+    if (!pos) return;
+    if (pos.coords.accuracy !== null && pos.coords.accuracy > maxAccuracy) return;
+    const { battery_pct, battery_charging } = await currentBatteryInfo();
+    const speed_kmh = pos.coords.speed !== null && pos.coords.speed >= 0 ? Math.round(pos.coords.speed * 3.6) : null;
+    const payload = {
+      group_id: groupId, user_id: userId,
+      latitude: pos.coords.latitude, longitude: pos.coords.longitude,
+      updated_at: new Date(pos.timestamp).toISOString(),
+    };
+    const extra = { ...(battery_pct !== null ? { battery_pct, battery_charging } : {}), ...(speed_kmh !== null ? { speed_kmh } : {}) };
+    let { error } = await supabase.from('locations').upsert((Object.keys(extra).length ? { ...payload, ...extra } : payload) as Record<string, unknown>);
+    if (error && Object.keys(extra).length) ({ error } = await supabase.from('locations').upsert(payload));
+    if (!error) refresh(groupId);
+  }
+
+  useEffect(() => {
+    if (!selected || !session || !sharing) return;
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') publishOnce(selected.id, session.user.id).catch(() => {});
+    });
+    return () => sub.remove();
+  }, [selected?.id, session?.user.id, sharing]);
+
   useEffect(() => {
     let alive = true;
     watcher.current?.remove(); watcher.current = null;
     setSharing(false); setBackgroundSharing(false);
     if (!selected || !session) return () => { alive = false; };
     const groupId = selected.id;
+    const userId = session.user.id;
     (async () => {
       const active = localStorage.getItem(TRACKING_GROUP_KEY) === groupId
         && await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK).catch(() => false);
       if (!alive) return;
       if (active) {
         setSharing(true); setBackgroundSharing(true);
+        // Immediately refresh position on app open so stationary pins never stay stuck on an old road fix.
+        publishOnce(groupId, userId).catch(() => {});
         return;
       }
       if (autoTried.current === groupId || localStorage.getItem(PAUSED_KEY_PREFIX + groupId) === '1') return;
