@@ -13,9 +13,15 @@ export function stationarySince(current: CurrentPoint[], history: HistoryPoint[]
   for (const position of current) {
     if (now - Date.parse(position.updated_at) > 5 * 60_000) continue;
     let first: string | undefined;
+    let outliers = 0;
     for (const point of history) {
       if (point.user_id !== position.user_id) continue;
-      if (distanceMeters(position, point) > 150) break;
+      if (distanceMeters(position, point) > 200) {
+        outliers += 1;
+        if (outliers >= 2) break;
+        continue;
+      }
+      outliers = 0;
       first = point.recorded_at;
     }
     if (first) result[position.user_id] = first;

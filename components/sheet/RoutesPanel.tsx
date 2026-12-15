@@ -70,7 +70,17 @@ export function RoutesPanel(props: SheetProps) {
   };
 
   const movingTrips = activeDay ? activeDay.trips.filter(trip => trip.distanceKm >= 0.1).length : 0;
-  const totalMinutes = activeDay ? activeDay.trips.reduce((sum, trip) => sum + trip.durationMin, 0) : 0;
+  const totalMinutes = activeDay ? activeDay.trips.reduce((sum, trip, index) => {
+    const isStay = trip.distanceKm < 0.1;
+    const isLatest = index === 0 && activeDay.dateKey === days[0]?.dateKey;
+    if (isStay && isLatest) {
+      const start = activeMember && props.stays[activeMember.user_id] && Date.parse(props.stays[activeMember.user_id]) < Date.parse(trip.startTime)
+        ? props.stays[activeMember.user_id]
+        : trip.startTime;
+      return sum + Math.max(trip.durationMin, Math.round((Date.now() - Date.parse(start)) / 60_000));
+    }
+    return sum + trip.durationMin;
+  }, 0) : 0;
 
   return <View style={{ gap: 16 }}>
     <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 10, padding: 2, gap: 2 }}>
@@ -169,7 +179,14 @@ export function RoutesPanel(props: SheetProps) {
               const isStay = trip.distanceKm < 0.1;
               const isLatest = index === 0 && activeDay.dateKey === days[0]?.dateKey;
               const isLast = index === activeDay.trips.length - 1;
-              const duration = formatDuration(trip.durationMin, lang);
+              const stayStart = isStay && isLatest && activeMember && props.stays[activeMember.user_id]
+                && Date.parse(props.stays[activeMember.user_id]) < Date.parse(trip.startTime)
+                ? props.stays[activeMember.user_id]
+                : trip.startTime;
+              const effectiveDurationMin = isStay && isLatest
+                ? Math.max(trip.durationMin, Math.round((Date.now() - Date.parse(stayStart)) / 60_000))
+                : trip.durationMin;
+              const duration = formatDuration(effectiveDurationMin, lang);
 
               return <View key={trip.id} style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={{ width: 14, alignItems: 'center' }}>
@@ -194,7 +211,7 @@ export function RoutesPanel(props: SheetProps) {
                       </View>
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                         <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>
-                          {formatClock(trip.startTime, lang)} – {formatClock(trip.endTime, lang)}
+                          {formatClock(stayStart, lang)} – {isLatest ? t('Now', 'Sekarang') : formatClock(trip.endTime, lang)}
                         </Text>
                         {isLatest && <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>{duration}</Text>}
                       </View>

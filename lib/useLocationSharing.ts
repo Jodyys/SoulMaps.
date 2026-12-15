@@ -115,9 +115,6 @@ export function useLocationSharing(
         setSharing(false); setBackgroundSharing(false);
         const { error } = await supabase.from('locations').delete().eq('group_id', selected.id).eq('user_id', session.user.id);
         if (error) showError(`Pelacakan berhenti, tetapi lokasi terakhir belum terhapus dari server: ${error.message}`);
-        const { error: historyError } = await supabase.from('location_history').delete().eq('group_id', selected.id).eq('user_id', session.user.id);
-        if (historyError) showError(`Riwayat lokasimu belum terhapus dari server: ${historyError.message}`);
-        clearOwnRoute();
         await refresh(selected.id);
       }
     } catch (error) {

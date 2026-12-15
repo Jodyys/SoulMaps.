@@ -44,15 +44,25 @@ grant execute on function public.distance_meters(double precision,double precisi
 
 create or replace function public.record_place_events() returns trigger
 language plpgsql security definer set search_path = '' as $$
-declare place_row record; was_inside boolean; is_inside boolean;
+declare place_row record; dist double precision; last_kind text; next_kind text;
 begin
   for place_row in select * from public.places where group_id = new.group_id loop
-    is_inside := public.distance_meters(new.latitude, new.longitude, place_row.latitude, place_row.longitude) <= place_row.radius_m;
-    was_inside := case when tg_op = 'INSERT' then false else
-      public.distance_meters(old.latitude, old.longitude, place_row.latitude, place_row.longitude) <= place_row.radius_m end;
-    if is_inside <> was_inside then
+    dist := public.distance_meters(new.latitude, new.longitude, place_row.latitude, place_row.longitude);
+    select kind into last_kind
+    from public.place_events
+    where group_id = new.group_id and user_id = new.user_id and place_id = place_row.id
+    order by occurred_at desc limit 1;
+
+    next_kind := null;
+    if dist <= place_row.radius_m and coalesce(last_kind, 'left') <> 'arrived' then
+      next_kind := 'arrived';
+    elsif dist > place_row.radius_m + 75 and last_kind = 'arrived' then
+      next_kind := 'left';
+    end if;
+
+    if next_kind is not null then
       insert into public.place_events(group_id, user_id, place_id, kind, occurred_at)
-      values(new.group_id, new.user_id, place_row.id, case when is_inside then 'arrived' else 'left' end, new.updated_at);
+      values(new.group_id, new.user_id, place_row.id, next_kind, new.updated_at);
     end if;
   end loop;
   return new;
