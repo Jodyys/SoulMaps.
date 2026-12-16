@@ -62,7 +62,7 @@ const HTML = `<!DOCTYPE html>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
   <style>
-    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #F2F2F7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #F6F3EE; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .leaflet-control-attribution { font-size: 9px !important; opacity: 0.55; }
     .pin-wrap { position: relative; width: 60px; height: 68px; }
     .pin-circle {
@@ -79,25 +79,25 @@ const HTML = `<!DOCTYPE html>
     }
     .pin-pill {
       position: absolute; left: 44px; top: -2px; z-index: 3;
-      background: rgba(255,255,255,0.96);
-      border-radius: 99px; padding: 4px 9px; white-space: nowrap;
+      background: #FFFDF9; border: 1px solid #E6DFD5;
+      border-radius: 10px; padding: 4px 9px; white-space: nowrap;
       display: inline-flex; align-items: center; gap: 5px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.14);
-      color: #000000; font-size: 11px; font-weight: 600; letter-spacing: -0.1px;
+      box-shadow: 0 3px 10px rgba(25,24,22,0.12);
+      color: #191816; font-size: 11px; font-weight: 600; letter-spacing: -0.1px;
     }
     .pin-dot { width: 6px; height: 6px; border-radius: 3px; background: #0D9488; flex-shrink: 0; }
     .pin-battery {
       position: absolute; left: -4px; top: 34px; z-index: 4;
       display: flex; align-items: center; justify-content: center;
       width: 22px; height: 26px; box-sizing: border-box;
-      border-radius: 8px; background: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      border-radius: 8px; background: #FFFDF9; border: 1px solid #E6DFD5;
+      box-shadow: 0 2px 6px rgba(25,24,22,0.14);
     }
-    .pin-battery-icon { width: 11px; height: 15px; border: 1.5px solid #1C1C1E; border-radius: 3px; position: relative; box-sizing: border-box; background: #FFFFFF; }
-    .pin-battery-icon:before { content: ''; position: absolute; left: 1px; right: 1px; bottom: 1px; height: var(--battery-fill); max-height: calc(100% - 2px); background: #34C759; border-radius: 1px; }
-    .pin-battery.low .pin-battery-icon:before { background: #FF3B30; }
-    .pin-battery-icon:after { content: ''; position: absolute; left: 3px; top: -3.5px; width: 4px; height: 2px; background: #1C1C1E; border-radius: 1px 1px 0 0; }
-    .place-label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; background: #FFFFFF; color: #000000; font-size: 12px; font-weight: 600; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.14); }
+    .pin-battery-icon { width: 11px; height: 15px; border: 1.5px solid #191816; border-radius: 3px; position: relative; box-sizing: border-box; background: #FFFDF9; }
+    .pin-battery-icon:before { content: ''; position: absolute; left: 1px; right: 1px; bottom: 1px; height: var(--battery-fill); max-height: calc(100% - 2px); background: #0D9488; border-radius: 1px; }
+    .pin-battery.low .pin-battery-icon:before { background: #B42D20; }
+    .pin-battery-icon:after { content: ''; position: absolute; left: 3px; top: -3.5px; width: 4px; height: 2px; background: #191816; border-radius: 1px 1px 0 0; }
+    .place-label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 10px; background: #FFFDF9; border: 1px solid #E6DFD5; color: #191816; font-size: 12px; font-weight: 600; white-space: nowrap; box-shadow: 0 3px 10px rgba(25,24,22,0.12); }
     .place-label-dot { width: 8px; height: 8px; border-radius: 4px; background: #0D9488; flex-shrink: 0; }
     .draft-pin {
       width: 18px; height: 18px; border-radius: 9px; background: #0D9488;
@@ -236,7 +236,7 @@ const HTML = `<!DOCTYPE html>
           var pts = seg.map(function(p) { return [p.latitude, p.longitude]; });
           L.polyline(pts, { color: '#0D9488', weight: payload.matchRoads ? 2.5 : 4, opacity: payload.matchRoads ? 0.58 : 0.92, dashArray: payload.matchRoads ? '5 7' : null, lineCap: 'round', lineJoin: 'round' }).addTo(layerGroup);
           L.circleMarker(pts[0], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#0D9488', fillOpacity: 1 }).addTo(layerGroup);
-          L.circleMarker(pts[pts.length - 1], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#FF3B30', fillOpacity: 1 }).addTo(layerGroup);
+          L.circleMarker(pts[pts.length - 1], { radius: 6, color: '#FFFFFF', weight: 2, fillColor: '#B42D20', fillOpacity: 1 }).addTo(layerGroup);
           allLatLngs = allLatLngs.concat(pts);
         });
         if (payload.matchRoads) {

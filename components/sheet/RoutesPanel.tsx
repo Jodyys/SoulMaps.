@@ -96,7 +96,7 @@ export function RoutesPanel(props: SheetProps) {
   }, 0) : 0;
 
   return <View style={{ gap: 16 }}>
-    <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 10, padding: 2, gap: 2 }}>
+    <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 12, borderWidth: 1, borderColor: palette.line, padding: 3, gap: 3 }}>
       {([
         { key: 'timeline', label: t('Timeline', 'Linimasa') },
         { key: 'weekly', label: t('Weekly', 'Mingguan') },
@@ -108,13 +108,14 @@ export function RoutesPanel(props: SheetProps) {
           accessibilityState={{ selected: active }}
           onPress={() => setMode(item.key)}
           style={{
-            flex: 1, minHeight: 36, borderRadius: 8,
+            flex: 1, minHeight: 38, borderRadius: 9,
             backgroundColor: active ? palette.white : 'transparent',
+            borderWidth: active ? 1 : 0,
+            borderColor: palette.line,
             alignItems: 'center', justifyContent: 'center',
-            elevation: active ? 1 : 0,
           }}
         >
-          <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 13, fontWeight: active ? '600' : '500' }}>{item.label}</Text>
+          <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 13.5, fontWeight: active ? '700' : '500' }}>{item.label}</Text>
         </Pressable>;
       })}
     </View>
@@ -132,15 +133,17 @@ export function RoutesPanel(props: SheetProps) {
             style={({ pressed }) => [{
               flexDirection: 'row', alignItems: 'center', gap: 7,
               paddingVertical: 5, paddingLeft: 5, paddingRight: 13,
-              borderRadius: 99,
+              borderRadius: 10,
+              borderWidth: 1,
+              borderColor: active ? palette.teal : palette.line,
               backgroundColor: active ? palette.teal : palette.white,
-            }, pressed && { opacity: 0.72 }]}
+            }, pressed && { opacity: 0.8 }]}
           >
             <View>
               <Avatar member={member} uri={props.avatars[member.user_id]} size={26} />
-              {fresh && <View style={{ position: 'absolute', right: -1, bottom: -1, width: 8, height: 8, borderRadius: 4, backgroundColor: '#34C759', borderWidth: 1.5, borderColor: active ? palette.teal : palette.white }} />}
+              {fresh && <View style={{ position: 'absolute', right: -1, bottom: -1, width: 8, height: 8, borderRadius: 4, backgroundColor: palette.live, borderWidth: 1.5, borderColor: active ? palette.teal : palette.white }} />}
             </View>
-            <Text numberOfLines={1} style={{ color: active ? palette.white : palette.ink, fontSize: 13.5, fontWeight: active ? '600' : '500' }}>{member.nickname}</Text>
+            <Text numberOfLines={1} style={{ color: active ? palette.pureWhite : palette.ink, fontSize: 13.5, fontWeight: active ? '700' : '500' }}>{member.nickname}</Text>
           </Pressable>;
         })}
       </ScrollView>}
@@ -157,16 +160,17 @@ export function RoutesPanel(props: SheetProps) {
             onPress={() => setSelectedDay(day.dateKey)}
             style={({ pressed }) => [{
               flex: 1, paddingVertical: 9, borderRadius: 12,
+              borderWidth: 1, borderColor: active ? palette.teal : palette.line,
               alignItems: 'center', justifyContent: 'center', gap: 2,
               backgroundColor: active ? palette.teal : palette.white,
-              opacity: pressed ? 0.72 : 1,
+              opacity: pressed ? 0.8 : 1,
             }]}
           >
-            <Text numberOfLines={1} style={{ color: active ? 'rgba(255,255,255,0.82)' : palette.muted, fontSize: 9, fontWeight: '600' }}>
+            <Text numberOfLines={1} style={{ color: active ? 'rgba(255,255,255,0.88)' : palette.muted, fontSize: 9.5, fontWeight: '700' }}>
               {day.top === 'HARI INI' ? 'HARI' : day.top === 'TODAY' ? 'NOW' : day.top === 'KEMARIN' ? 'KMRN' : day.top.slice(0, 3)}
             </Text>
-            <Text style={{ color: active ? palette.white : (hasActivity ? palette.ink : palette.muted), fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{day.num}</Text>
-            <View style={{ width: 4, height: 4, borderRadius: 2, marginTop: 1, backgroundColor: active ? '#FFFFFF' : (hasActivity ? palette.teal : 'transparent') }} />
+            <Text style={{ color: active ? palette.pureWhite : (hasActivity ? palette.ink : palette.muted), fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{day.num}</Text>
+            <View style={{ width: 4, height: 4, borderRadius: 2, marginTop: 1, backgroundColor: active ? palette.pureWhite : (hasActivity ? palette.tealAccent : 'transparent') }} />
           </Pressable>;
         })}
       </View>
@@ -197,35 +201,38 @@ export function RoutesPanel(props: SheetProps) {
           const placeTitle = displayPlace(trip.endLabel, trip.points[trip.points.length - 1]);
 
           if (isStay) {
-            return <View key={trip.id} style={{ backgroundColor: palette.white, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <IconTile name={/rumah|kos|home/i.test(placeTitle) ? 'home-outline' : 'location-outline'} tone="teal" size={38} />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 15.5, fontWeight: '600', letterSpacing: -0.2 }}>
-                    {placeTitle}
-                  </Text>
-                  {isLatest ? (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: palette.mint, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99 }}>
-                      <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: palette.teal }} />
-                      <Text style={{ color: palette.teal, fontSize: 11, fontWeight: '700' }}>{t('Now', 'Sekarang')}</Text>
-                    </View>
-                  ) : (
-                    <Text style={{ color: palette.muted, fontSize: 12.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{duration}</Text>
-                  )}
-                </View>
-                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 3 }}>
-                  <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>
-                    {formatClock(stayStart, lang)} – {isLatest ? t('Now', 'Sekarang') : formatClock(trip.endTime, lang)}
-                  </Text>
-                  {isLatest && <Text style={{ color: palette.ink, fontSize: 12.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{duration}</Text>}
+            return <View key={trip.id} style={{ backgroundColor: palette.white, borderRadius: 16, borderWidth: 1, borderColor: palette.line, overflow: 'hidden', flexDirection: 'row' }}>
+              <View style={{ width: 3.5, backgroundColor: isLatest ? palette.tealAccent : palette.lineStrong }} />
+              <View style={{ flex: 1, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <IconTile name={/rumah|kos|home/i.test(placeTitle) ? 'home' : 'location'} tone="teal" size={38} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 15.5, fontWeight: '700', letterSpacing: -0.2 }}>
+                      {placeTitle}
+                    </Text>
+                    {isLatest ? (
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: palette.mint, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 }}>
+                        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: palette.tealAccent }} />
+                        <Text style={{ color: palette.teal, fontSize: 11, fontWeight: '700' }}>{t('Now', 'Sekarang')}</Text>
+                      </View>
+                    ) : (
+                      <Text style={{ color: palette.secondary, fontSize: 12.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{duration}</Text>
+                    )}
+                  </View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
+                    <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>
+                      {formatClock(stayStart, lang)} – {isLatest ? t('Now', 'Sekarang') : formatClock(trip.endTime, lang)}
+                    </Text>
+                    {isLatest && <Text style={{ color: palette.ink, fontSize: 12.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{duration}</Text>}
+                  </View>
                 </View>
               </View>
             </View>;
           }
 
           const showMiniMap = trip.points.length > 1 && (index < 3 || expandedMaps[trip.id]);
-          return <View key={trip.id} style={{ backgroundColor: palette.white, borderRadius: 16, overflow: 'hidden' }}>
-            {showMiniMap ? <View style={{ height: 162, backgroundColor: '#E5E5EA', position: 'relative' }}>
+          return <View key={trip.id} style={{ backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.line, overflow: 'hidden' }}>
+            {showMiniMap ? <View style={{ height: 162, backgroundColor: palette.soft, position: 'relative' }}>
               <View pointerEvents="none" style={{ flex: 1 }}>
                 <LeafletMap
                   interactive={false}
@@ -237,29 +244,29 @@ export function RoutesPanel(props: SheetProps) {
               <View style={{
                 position: 'absolute', left: 10, bottom: 10,
                 flexDirection: 'row', alignItems: 'center', gap: 5,
-                backgroundColor: 'rgba(0, 0, 0, 0.74)',
-                paddingHorizontal: 10, paddingVertical: 5, borderRadius: 99,
+                backgroundColor: 'rgba(25, 24, 22, 0.86)',
+                paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8,
               }}>
                 <AppIcon name="navigate" size={11} color="#5EEAD4" />
-                <Text style={{ color: palette.white, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+                <Text style={{ color: palette.pureWhite, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
                   {trip.distanceKm.toFixed(1)} km · {duration}{trip.avgSpeedKmh > 0 ? ` · ${trip.avgSpeedKmh} km/h` : ''}
                 </Text>
               </View>
             </View> : trip.points.length > 1 && <Pressable
               accessibilityRole="button"
               onPress={() => setExpandedMaps(cur => ({ ...cur, [trip.id]: true }))}
-              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10, backgroundColor: palette.canvas, opacity: pressed ? 0.7 : 1 }]}
+              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10, backgroundColor: palette.soft, opacity: pressed ? 0.75 : 1 }]}
             >
               <Text style={{ color: palette.ink, fontSize: 12.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
                 {trip.distanceKm.toFixed(1)} km · {duration}{trip.avgSpeedKmh > 0 ? ` · ${trip.avgSpeedKmh} km/h` : ''}
               </Text>
-              <Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '600' }}>{t('Show map', 'Lihat peta')}</Text>
+              <Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>{t('Show map', 'Lihat peta')}</Text>
             </Pressable>}
 
             <View style={{ padding: 14, gap: 4 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: palette.teal }} />
-                <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 14.5, fontWeight: '500' }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: palette.tealAccent }} />
+                <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 14.5, fontWeight: '600' }}>
                   {displayPlace(trip.startLabel, trip.points[0])}
                 </Text>
                 <Text style={{ color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>
@@ -267,11 +274,11 @@ export function RoutesPanel(props: SheetProps) {
                 </Text>
               </View>
 
-              <View style={{ width: StyleSheet.hairlineWidth * 2, height: 12, backgroundColor: palette.journeyLine, marginLeft: 3.5 }} />
+              <View style={{ width: 2, height: 12, backgroundColor: palette.journeyLine, marginLeft: 3 }} />
 
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: palette.coral }} />
-                <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 14.5, fontWeight: '500' }}>
+                <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 14.5, fontWeight: '600' }}>
                   {placeTitle}
                 </Text>
                 <Text style={{ color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>
@@ -282,7 +289,7 @@ export function RoutesPanel(props: SheetProps) {
           </View>;
         })}
       </View> : <Card>
-        <EmptyState icon="map-outline" title={t('No trips recorded', 'Belum ada perjalanan')} detail={t('Trips and stays for this day will appear here.', 'Perjalanan dan lokasi untuk hari ini akan muncul di sini.')} />
+        <EmptyState icon="map-outline" title={t('No trips recorded', 'Belum ada perjalanan')} detail={t('No movement was logged on this date. Make sure Share My Location is turned on.', 'Belum ada pergerakan tercatat di tanggal ini. Pastikan Bagikan Lokasiku aktif.')} />
       </Card>}
     </>}
   </View>;

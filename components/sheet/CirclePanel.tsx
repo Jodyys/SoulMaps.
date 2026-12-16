@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { SheetProps } from './types';
-import { Avatar, Card, SectionTitle, formatWhen, palette } from './ui';
+import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
 import { AppIcon, type IconName } from '../AppIcon';
 import { stayLabel } from '../../lib/stayDuration';
 import { useLanguage } from '../../lib/i18n';
@@ -10,9 +10,9 @@ import { whatsAppUrl } from '../../lib/contactPhone';
 
 const quickNotes: { icon: IconName; label: string; message: string }[] = [
   { icon: 'heart', label: 'Sayang kamu', message: 'Sayang kamu!' },
-  { icon: 'shield-checkmark-outline', label: 'Hati-hati', message: 'Hati-hati ya!' },
-  { icon: 'navigate-outline', label: 'Lagi ke sana', message: 'Aku lagi ke sana!' },
-  { icon: 'call-outline', label: 'Telepon aku', message: 'Telepon aku ya!' },
+  { icon: 'shield-checkmark', label: 'Hati-hati', message: 'Hati-hati ya!' },
+  { icon: 'navigate', label: 'Lagi ke sana', message: 'Aku lagi ke sana!' },
+  { icon: 'call', label: 'Telepon aku', message: 'Telepon aku ya!' },
 ];
 
 function distanceMeters(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
@@ -27,9 +27,11 @@ export function CirclePanel(props: SheetProps) {
   const [note, setNote] = useState('');
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const own = props.positions.find(point => point.user_id === props.userId);
-  const members = [...props.members].sort((a, b) => Number(a.user_id === props.userId) - Number(b.user_id === props.userId));
   const partner = props.members.find(member => member.user_id === focusedId && member.user_id !== props.userId)
     || props.members.find(member => member.user_id !== props.userId);
+  const others = props.members
+    .filter(member => member.user_id !== partner?.user_id)
+    .sort((a, b) => Number(a.user_id === props.userId) - Number(b.user_id === props.userId));
   const recentPing = props.pings[0];
   const recentEvent = props.events[0];
   const pingMember = props.members.find(member => member.user_id === recentPing?.user_id);
@@ -64,87 +66,141 @@ export function CirclePanel(props: SheetProps) {
     Linking.openURL(url).catch(() => alert('Aplikasi tidak terbuka', 'Periksa aplikasi tujuan di ponselmu.'));
   }
 
-  return <View style={{ gap: 22, paddingBottom: 10 }}>
-    <View>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 2 }}>
-        <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>{t('People', 'Orang')}</Text>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={() => alert(t('Invite to circle', 'Undang anggota'), t('Share code ', 'Bagikan kode ') + props.group.invite_code)} style={({ pressed }) => [{ opacity: pressed ? 0.5 : 1 }]}>
-          <Text style={{ color: palette.teal, fontSize: 15, fontWeight: '600' }}>{t('Invite', 'Undang')}</Text>
+  function memberMeta(memberId: string, isMe: boolean) {
+    const point = props.positions.find(position => position.user_id === memberId);
+    const fresh = Boolean(point && Date.now() - Date.parse(point.updated_at) < 5 * 60_000);
+    const place = point && props.places.find(saved => distanceMeters(saved, point) <= Math.max(saved.radius_m, 150));
+    const stay = stayLabel(props.stays[memberId]);
+    const speed = point?.speed_kmh ?? props.journeys[memberId]?.speedKmh ?? 0;
+    const status = !point ? t('Location paused', 'Lokasi dijeda')
+      : fresh && speed >= 15 ? `${t('Driving', 'Berkendara')} · ${speed} km/h`
+      : fresh && speed >= 3 ? `${t('Moving', 'Bergerak')} · ${speed} km/h`
+      : place ? `${place.name}${stay ? ' · ' + stay : ''}`
+      : stay || formatWhen(point.updated_at);
+    const distance = !isMe && own && point ? distanceMeters(own, point) : null;
+    const distanceLabel = distance === null ? null : distance < 1000 ? `${Math.round(distance)} m` : `${(distance / 1000).toFixed(1)} km`;
+    const lowBattery = typeof point?.battery_pct === 'number' && !point.battery_charging && point.battery_pct <= 20;
+    return { point, fresh, speed, status, distanceLabel, lowBattery };
+  }
+
+  const partnerMeta = partner ? memberMeta(partner.user_id, false) : null;
+
+  return <View style={{ gap: 20, paddingBottom: 10 }}>
+    <View style={{ gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
+        <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>{t('Circle', 'Grup')}</Text>
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={() => alert(t('Invite to circle', 'Undang anggota'), t('Share code ', 'Bagikan kode ') + props.group.invite_code)}
+          style={({ pressed }) => [{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: palette.mint, opacity: pressed ? 0.72 : 1 }]}
+        >
+          <Text style={{ color: palette.teal, fontSize: 13.5, fontWeight: '600' }}>+ {t('Invite', 'Undang')}</Text>
         </Pressable>
       </View>
 
-      <Card flush>
-        {members.map((member, index) => {
-          const isMe = member.user_id === props.userId;
-          const point = props.positions.find(position => position.user_id === member.user_id);
-          const fresh = Boolean(point && Date.now() - Date.parse(point.updated_at) < 5 * 60_000);
-          const place = point && props.places.find(saved => distanceMeters(saved, point) <= Math.max(saved.radius_m, 150));
-          const stay = stayLabel(props.stays[member.user_id]);
-          const speed = point?.speed_kmh ?? props.journeys[member.user_id]?.speedKmh ?? 0;
-          const status = !point ? t('Location paused', 'Lokasi dijeda')
-            : fresh && speed >= 15 ? `${t('Driving', 'Berkendara')} · ${speed} km/h`
-            : fresh && speed >= 3 ? `${t('Moving', 'Bergerak')} · ${speed} km/h`
-            : place ? `${place.name}${stay ? ' · ' + stay : ''}`
-            : stay || formatWhen(point.updated_at);
-          const distance = !isMe && own && point ? distanceMeters(own, point) : null;
-          const distanceLabel = distance === null ? null : distance < 1000 ? `${Math.round(distance)} m` : `${(distance / 1000).toFixed(1)} km`;
-          const selected = focusedId === member.user_id;
-          const lowBattery = typeof point?.battery_pct === 'number' && !point.battery_charging && point.battery_pct <= 20;
+      {partner && partnerMeta ? (
+        <View style={{ backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.line, overflow: 'hidden' }}>
+          <View style={{ flexDirection: 'row' }}>
+            <View style={{ width: 3.5, backgroundColor: partnerMeta.fresh ? palette.tealAccent : palette.lineStrong }} />
+            <View style={{ flex: 1 }}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => props.onMemberSelect(partner.user_id)}
+                style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 12, backgroundColor: pressed ? palette.soft : palette.white }]}
+              >
+                <View>
+                  <Avatar member={partner} uri={props.avatars[partner.user_id]} size={52} ring={partnerMeta.fresh ? palette.tealAccent : undefined} />
+                  <View style={{ position: 'absolute', right: 0, bottom: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: partnerMeta.fresh ? palette.live : palette.offline, borderWidth: 2, borderColor: palette.white }} />
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, fontWeight: '700', letterSpacing: -0.3 }}>{partner.nickname}</Text>
+                  <Text numberOfLines={1} style={{ color: partnerMeta.fresh && partnerMeta.speed >= 3 ? palette.teal : palette.secondary, fontSize: 13.5, marginTop: 2 }}>{partnerMeta.status}</Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', gap: 3 }}>
+                  {partnerMeta.distanceLabel && <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text>}
+                  {typeof partnerMeta.point?.battery_pct === 'number' && <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, backgroundColor: partnerMeta.lowBattery ? palette.coralSoft : palette.soft }}>
+                    <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.secondary, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
+                  </View>}
+                </View>
+              </Pressable>
 
+              <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingBottom: 14, paddingTop: 2 }}>
+                {([
+                  { kind: 'route', icon: 'navigate', label: t('Directions', 'Arah'), primary: true },
+                  { kind: 'call', icon: 'call', label: t('Call', 'Telepon'), primary: false },
+                  { kind: 'whatsapp', icon: 'logo-whatsapp', label: 'WhatsApp', primary: false },
+                ] as const).map(action => <Pressable
+                  key={action.kind}
+                  accessibilityRole="button"
+                  onPress={() => contact(partner.user_id, action.kind)}
+                  style={({ pressed }) => [{
+                    flex: 1, minHeight: 40, borderRadius: 10,
+                    backgroundColor: action.primary ? palette.teal : palette.soft,
+                    borderWidth: action.primary ? 0 : 1,
+                    borderColor: palette.line,
+                    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5,
+                    opacity: pressed ? 0.8 : 1,
+                    transform: [{ scale: pressed ? 0.98 : 1 }],
+                  }]}
+                >
+                  <AppIcon name={action.icon} size={15} color={action.primary ? palette.pureWhite : palette.ink} />
+                  <Text style={{ color: action.primary ? palette.pureWhite : palette.ink, fontSize: 13, fontWeight: '600' }}>{action.label}</Text>
+                </Pressable>)}
+              </View>
+            </View>
+          </View>
+        </View>
+      ) : (
+        <Card>
+          <EmptyState
+            icon="people-outline"
+            title={t('Just you for now', 'Baru kamu di grup ini')}
+            detail={t('Share your invite code so your partner appears here live.', 'Bagikan kode undangan agar pasanganmu muncul langsung di sini.')}
+            actionLabel={t('View Invite Code', 'Lihat Kode Undangan')}
+            onAction={() => alert(t('Invite to circle', 'Undang anggota'), t('Share code ', 'Bagikan kode ') + props.group.invite_code)}
+          />
+        </Card>
+      )}
+
+      {others.length > 0 && <Card flush>
+        {others.map((member, index) => {
+          const isMe = member.user_id === props.userId;
+          const meta = memberMeta(member.user_id, isMe);
+          const selected = focusedId === member.user_id;
           return <View key={member.user_id}>
-            {index > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 70 }} />}
+            {index > 0 && <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 66 }} />}
             <Pressable
               accessibilityRole="button"
-              onPress={() => { props.onMemberSelect(member.user_id); setFocusedId(selected ? null : member.user_id); }}
-              style={({ pressed }) => [{ minHeight: 70, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: pressed ? '#F2F2F7' : palette.white }]}
+              onPress={() => { props.onMemberSelect(member.user_id); if (!isMe) setFocusedId(selected ? null : member.user_id); }}
+              style={({ pressed }) => [{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? palette.soft : palette.white }]}
             >
               <View>
-                <Avatar member={member} uri={props.avatars[member.user_id]} size={44} />
-                <View style={{ position: 'absolute', right: -1, bottom: -1, width: 12, height: 12, borderRadius: 6, backgroundColor: fresh ? palette.live : palette.offline, borderWidth: 2, borderColor: palette.white }} />
+                <Avatar member={member} uri={props.avatars[member.user_id]} size={40} />
+                <View style={{ position: 'absolute', right: -1, bottom: -1, width: 11, height: 11, borderRadius: 6, backgroundColor: meta.fresh ? palette.live : palette.offline, borderWidth: 2, borderColor: palette.white }} />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16, fontWeight: '600', letterSpacing: -0.3 }}>
+                <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 15, fontWeight: '600', letterSpacing: -0.2 }}>
                   {member.nickname}{isMe ? ` (${t('You', 'Kamu')})` : ''}
                 </Text>
-                <Text numberOfLines={1} style={{ color: fresh && speed >= 3 ? palette.teal : palette.muted, fontSize: 13, marginTop: 2 }}>
-                  {status}
+                <Text numberOfLines={1} style={{ color: meta.fresh && meta.speed >= 3 ? palette.teal : palette.muted, fontSize: 12.5, marginTop: 1 }}>
+                  {meta.status}
                 </Text>
               </View>
               <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                {distanceLabel && <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{distanceLabel}</Text>}
-                {typeof point?.battery_pct === 'number' && <Text style={{ color: lowBattery ? palette.coral : palette.muted, fontSize: 12, fontWeight: '500', fontVariant: ['tabular-nums'] }}>{point.battery_pct}%</Text>}
+                {meta.distanceLabel && <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{meta.distanceLabel}</Text>}
+                {typeof meta.point?.battery_pct === 'number' && <Text style={{ color: meta.lowBattery ? palette.coral : palette.muted, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{meta.point.battery_pct}%</Text>}
               </View>
             </Pressable>
-
-            {selected && !isMe && <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingBottom: 14, paddingTop: 2 }}>
-              {([
-                { kind: 'route', icon: 'navigate', label: t('Directions', 'Arah'), primary: true },
-                { kind: 'call', icon: 'call', label: t('Call', 'Telepon'), primary: false },
-                { kind: 'whatsapp', icon: 'logo-whatsapp', label: 'WhatsApp', primary: false },
-              ] as const).map(action => <Pressable
-                key={action.kind}
-                accessibilityRole="button"
-                onPress={() => contact(member.user_id, action.kind)}
-                style={({ pressed }) => [{
-                  flex: 1, minHeight: 40, borderRadius: 11,
-                  backgroundColor: action.primary ? palette.teal : palette.soft,
-                  flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5,
-                  opacity: pressed ? 0.7 : 1,
-                }]}
-              >
-                <AppIcon name={action.icon} size={15} color={action.primary ? palette.white : palette.ink} />
-                <Text style={{ color: action.primary ? palette.white : palette.ink, fontSize: 13, fontWeight: '600' }}>{action.label}</Text>
-              </Pressable>)}
-            </View>}
           </View>;
         })}
-      </Card>
+      </Card>}
     </View>
 
     <View style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 4 }}>
-        <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '600' }}>{t('Quick Note', 'Kirim Kabar')}</Text>
-        {partner && <Pressable accessibilityRole="button" hitSlop={8} onPress={openPartnerWhatsApp} style={({ pressed }) => [{ opacity: pressed ? 0.5 : 1 }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
+        <Text style={{ color: palette.secondary, fontSize: 13, fontWeight: '600' }}>{t('Quick Note', 'Kirim Kabar')}</Text>
+        {partner && <Pressable accessibilityRole="button" hitSlop={8} onPress={openPartnerWhatsApp} style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}>
           <Text style={{ color: palette.teal, fontSize: 13, fontWeight: '600' }}>WhatsApp</Text>
         </Pressable>}
       </View>
@@ -157,9 +213,10 @@ export function CirclePanel(props: SheetProps) {
           onPress={() => props.onSendPing(item.message)}
           style={({ pressed }) => [{
             minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 7,
-            paddingHorizontal: 14, borderRadius: 99,
-            backgroundColor: palette.white,
-            transform: [{ scale: pressed ? 0.94 : 1 }],
+            paddingHorizontal: 12, borderRadius: 10,
+            backgroundColor: pressed ? palette.soft : palette.white,
+            borderWidth: 1, borderColor: palette.line,
+            transform: [{ scale: pressed ? 0.96 : 1 }],
             opacity: props.busy ? 0.5 : 1,
           }]}
         >
@@ -168,7 +225,7 @@ export function CirclePanel(props: SheetProps) {
         </Pressable>)}
       </ScrollView>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: palette.white, borderRadius: 14, paddingLeft: 14, paddingRight: 6, minHeight: 46 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, borderRadius: 12, paddingLeft: 14, paddingRight: 6, minHeight: 48 }}>
         <TextInput
           accessibilityLabel={t('Write a short message', 'Tulis pesan singkat')}
           value={note}
@@ -176,7 +233,7 @@ export function CirclePanel(props: SheetProps) {
           onSubmitEditing={sendNote}
           returnKeyType="send"
           maxLength={100}
-          placeholder={t('Message...', 'Tulis kabar...')}
+          placeholder={t('Send a quick note...', 'Tulis kabar singkat...')}
           placeholderTextColor={palette.muted}
           style={{ flex: 1, color: palette.ink, fontSize: 15, paddingVertical: 10 }}
         />
@@ -186,13 +243,13 @@ export function CirclePanel(props: SheetProps) {
           disabled={!note.trim() || props.busy}
           onPress={sendNote}
           style={({ pressed }) => [{
-            width: 34, height: 34, borderRadius: 17,
+            width: 36, height: 36, borderRadius: 10,
             backgroundColor: note.trim() ? palette.teal : palette.soft,
             alignItems: 'center', justifyContent: 'center',
-            opacity: pressed ? 0.72 : 1,
+            opacity: pressed ? 0.8 : 1,
           }]}
         >
-          <AppIcon name="arrow-up" size={18} color={note.trim() ? palette.white : palette.muted} />
+          <AppIcon name="arrow-up" size={18} color={note.trim() ? palette.pureWhite : palette.muted} />
         </Pressable>
       </View>
     </View>
@@ -204,21 +261,21 @@ export function CirclePanel(props: SheetProps) {
           <Avatar member={pingMember || { user_id: '', nickname: '?' }} uri={pingMember ? props.avatars[pingMember.user_id] : undefined} size={36} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, fontWeight: '500' }}>
-              <Text style={{ fontWeight: '600' }}>{pingMember?.nickname || t('Member', 'Anggota')}</Text> {recentPing.message}
+              <Text style={{ fontWeight: '700' }}>{pingMember?.nickname || t('Member', 'Anggota')}</Text> {recentPing.message}
             </Text>
             <Text style={{ color: palette.muted, fontSize: 12, marginTop: 2, fontVariant: ['tabular-nums'] }}>{formatWhen(recentPing.created_at)}</Text>
             {recentPing.message.startsWith('SOS:') && typeof recentPing.latitude === 'number' && typeof recentPing.longitude === 'number' && <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://www.google.com/maps/search/?api=1&query=' + recentPing.latitude + ',' + recentPing.longitude)} style={{ alignSelf: 'flex-start', paddingTop: 6 }}>
-              <Text style={{ color: palette.coral, fontSize: 13, fontWeight: '600' }}>{t('Open SOS Location', 'Buka Lokasi SOS')}</Text>
+              <Text style={{ color: palette.coral, fontSize: 13, fontWeight: '700' }}>{t('Open SOS Location', 'Buka Lokasi SOS')}</Text>
             </Pressable>}
           </View>
         </View>}
         {recentEvent && <>
-          {recentPing && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 62 }} />}
+          {recentPing && <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 62 }} />}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
             <Avatar member={eventMember || { user_id: '', nickname: '?' }} uri={eventMember ? props.avatars[eventMember.user_id] : undefined} size={36} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14 }}>
-                <Text style={{ fontWeight: '600' }}>{eventMember?.nickname || t('Member', 'Anggota')}</Text> {recentEvent.kind === 'arrived' ? t('arrived at', 'tiba di') : t('left', 'pergi dari')} {eventPlace?.name || t('a place', 'tempat')}
+                <Text style={{ fontWeight: '700' }}>{eventMember?.nickname || t('Member', 'Anggota')}</Text> {recentEvent.kind === 'arrived' ? t('arrived at', 'tiba di') : t('left', 'pergi dari')} {eventPlace?.name || t('a place', 'tempat')}
               </Text>
               <Text style={{ color: palette.muted, fontSize: 12, marginTop: 2, fontVariant: ['tabular-nums'] }}>{formatWhen(recentEvent.occurred_at)}</Text>
             </View>

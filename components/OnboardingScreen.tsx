@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import { Image, Pressable, ScrollView, StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { colors } from './styles';
 
 const slides = [
   {
@@ -79,26 +80,26 @@ export function OnboardingScreen({ onDone }: Props) {
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#FFFFFF' },
+  screen: { flex: 1, backgroundColor: colors.canvas },
   topBar: { minHeight: 56, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   mark: { width: 30, height: 30, borderRadius: 15 },
-  brandName: { color: '#000000', fontSize: 18, fontWeight: '700', letterSpacing: -0.4 },
-  skip: { color: '#0D9488', fontSize: 15, fontWeight: '600' },
+  brandName: { color: colors.ink, fontSize: 18, fontWeight: '700', letterSpacing: -0.4 },
+  skip: { color: colors.teal, fontSize: 15, fontWeight: '700' },
   pager: { flex: 1 },
   pagerContent: { alignItems: 'stretch' },
   slide: { flex: 1, paddingHorizontal: 24, justifyContent: 'center', gap: 24 },
-  artWrap: { width: '100%', height: 320, borderRadius: 22, overflow: 'hidden', backgroundColor: '#F2F2F7' },
+  artWrap: { width: '100%', height: 320, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
   art: { width: '100%', height: '100%' },
   copy: { paddingHorizontal: 4 },
-  title: { color: '#000000', fontSize: 32, lineHeight: 36, fontWeight: '700', letterSpacing: -0.9 },
+  title: { color: colors.ink, fontSize: 32, lineHeight: 36, fontWeight: '700', letterSpacing: -0.9 },
   titleCompact: { fontSize: 28, lineHeight: 32 },
-  description: { color: '#8E8E93', fontSize: 15, lineHeight: 22, marginTop: 10 },
+  description: { color: colors.secondary, fontSize: 15, lineHeight: 22, marginTop: 10 },
   footer: { paddingHorizontal: 24, paddingTop: 10, paddingBottom: 16 },
   dots: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 7, height: 18, marginBottom: 16 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#E5E5EA' },
-  dotActive: { width: 22, backgroundColor: '#0D9488' },
-  button: { height: 52, borderRadius: 14, backgroundColor: '#0D9488', alignItems: 'center', justifyContent: 'center' },
-  buttonPressed: { opacity: 0.78 },
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600', letterSpacing: -0.2 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.lineStrong },
+  dotActive: { width: 22, backgroundColor: colors.tealAccent },
+  button: { height: 52, borderRadius: 12, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' },
+  buttonPressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  buttonText: { color: colors.pureWhite, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 },
 });

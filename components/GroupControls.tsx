@@ -29,14 +29,14 @@ export function GroupControls(props: Props) {
   useEffect(() => { if (props.selectedId) setExpanded(false); }, [props.selectedId]);
   useEffect(() => { if (props.initialMode) { setMode(props.initialMode); setExpanded(true); } }, [props.initialMode]);
 
-  if (!props.selectedId && props.groups.length === 0) return <View style={{ flex: 1, backgroundColor: colors.white, padding: 24, justifyContent: 'center' }}>
+  if (!props.selectedId && props.groups.length === 0) return <View style={{ flex: 1, backgroundColor: colors.canvas, padding: 24, justifyContent: 'center' }}>
     <Text style={{ color: colors.ink, fontSize: 30, lineHeight: 35, fontWeight: '700', letterSpacing: -0.8 }}>{t('Start your circle.', 'Mulai grupmu.')}</Text>
-    <Text style={{ color: colors.muted, fontSize: 15, lineHeight: 22, marginTop: 8, marginBottom: 28 }}>{t('Create a private circle or join with an invite code.', 'Buat grup privat atau masuk pakai kode undangan.')}</Text>
+    <Text style={{ color: colors.secondary, fontSize: 15, lineHeight: 22, marginTop: 8, marginBottom: 28 }}>{t('Create a private circle or join with an invite code.', 'Buat grup privat atau masuk pakai kode undangan.')}</Text>
     <View style={{ gap: 10 }}>
-      <Pressable accessibilityRole="button" onPress={() => setFormMode('create')} style={({ pressed }) => [{ minHeight: 52, borderRadius: 14, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.72 }]}>
-        <Text style={{ color: colors.white, fontWeight: '600', fontSize: 16 }}>{t('Create Circle', 'Buat Grup')}</Text>
+      <Pressable accessibilityRole="button" onPress={() => setFormMode('create')} style={({ pressed }) => [{ minHeight: 52, borderRadius: 12, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}>
+        <Text style={{ color: colors.pureWhite, fontWeight: '700', fontSize: 16 }}>{t('Create Circle', 'Buat Grup')}</Text>
       </Pressable>
-      <Pressable accessibilityRole="button" onPress={() => setFormMode('join')} style={({ pressed }) => [{ minHeight: 52, borderRadius: 14, backgroundColor: colors.canvas, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.72 }]}>
+      <Pressable accessibilityRole="button" onPress={() => setFormMode('join')} style={({ pressed }) => [{ minHeight: 52, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' }, pressed && { backgroundColor: colors.soft }]}>
         <Text style={{ color: colors.ink, fontWeight: '600', fontSize: 16 }}>{t('Join with Code', 'Gabung Pakai Kode')}</Text>
       </Pressable>
     </View>

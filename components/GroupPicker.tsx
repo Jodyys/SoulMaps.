@@ -15,8 +15,8 @@ function AvatarStack({ members, avatars }: { members: Member[]; avatars: Record<
   return <View style={{ flexDirection: 'row', alignItems: 'center' }}>
     {members.slice(0, 3).map((member, index) => {
       const uri = avatars[member.user_id];
-      return <View key={member.user_id} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: index ? -8 : 0, borderWidth: 2, borderColor: colors.white, backgroundColor: '#E5E5EA', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-        {uri ? <Image source={{ uri }} style={{ width: 28, height: 28 }} /> : <Text style={{ color: '#3C3C43', fontSize: 11, fontWeight: '600' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
+      return <View key={member.user_id} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: index ? -8 : 0, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        {uri ? <Image source={{ uri }} style={{ width: 28, height: 28 }} /> : <Text style={{ color: colors.secondary, fontSize: 11, fontWeight: '700' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
       </View>;
     })}
   </View>;
@@ -27,9 +27,9 @@ export function GroupPicker(props: Props) {
   const members = props.members || [];
   const avatars = props.avatars || {};
   return <Modal transparent statusBarTranslucent visible={props.visible} animationType="fade" onRequestClose={props.onClose}>
-    <View style={{ flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.42)' }}>
+    <View style={{ flex: 1, backgroundColor: 'rgba(25, 24, 22, 0.45)' }}>
       <Pressable style={StyleSheet.absoluteFill} onPress={props.onClose} />
-      <View style={{ backgroundColor: colors.white, marginHorizontal: 16, marginTop: 64, borderRadius: 20, overflow: 'hidden', shadowColor: '#000000', shadowOpacity: 0.2, shadowRadius: 24, shadowOffset: { width: 0, height: 10 }, elevation: 16 }}>
+      <View style={{ backgroundColor: colors.white, marginHorizontal: 16, marginTop: 64, borderRadius: 22, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', shadowColor: '#191816', shadowOpacity: 0.16, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 14 }}>
         <View style={{ paddingHorizontal: 18, paddingTop: 16, paddingBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={{ color: colors.ink, fontSize: 18, fontWeight: '700', letterSpacing: -0.4 }}>{t('Circles', 'Pilih Grup')}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Close circle picker" onPress={props.onClose} hitSlop={8} style={({ pressed }) => [{ width: 30, height: 30, backgroundColor: colors.canvas, borderRadius: 15, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.65 }]}>

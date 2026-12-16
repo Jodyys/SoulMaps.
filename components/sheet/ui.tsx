@@ -4,22 +4,24 @@ import type { Member } from '../types';
 import { AppIcon, type IconName } from '../AppIcon';
 
 export const palette = {
-  ink: '#000000',
-  secondary: '#3C3C43',
-  muted: '#8E8E93',
-  teal: '#0D9488',
-  deep: '#0A7A70',
-  line: 'rgba(60, 60, 67, 0.12)',
-  lineStrong: 'rgba(60, 60, 67, 0.22)',
-  canvas: '#F2F2F7',
-  soft: 'rgba(118, 118, 128, 0.12)',
-  white: '#FFFFFF',
-  coral: '#FF3B30',
-  coralSoft: 'rgba(255, 59, 48, 0.10)',
-  mint: 'rgba(13, 148, 136, 0.11)',
+  ink: '#191816',
+  secondary: '#47433D',
+  muted: '#666057',
+  teal: '#0B746A',
+  tealAccent: '#0D9488',
+  deep: '#085E56',
+  line: '#E6DFD5',
+  lineStrong: '#D5CCC0',
+  canvas: '#F6F3EE',
+  soft: '#EFEAE1',
+  white: '#FFFDF9',
+  pureWhite: '#FFFFFF',
+  coral: '#B42D20',
+  coralSoft: '#FDECE9',
+  mint: '#E3F4F1',
   live: '#0D9488',
-  offline: '#C7C7CC',
-  journeyLine: '#D1D1D6',
+  offline: '#B5AEA4',
+  journeyLine: '#D5CCC0',
 };
 
 export function SectionTitle({ eyebrow, title, aside }: { eyebrow?: string; title: string; aside?: string }) {
@@ -36,10 +38,10 @@ export function Card({ children, tone = 'white', flush = false }: { children: Re
   return <View style={[u.card, tone === 'soft' && u.softCard, tone === 'teal' && u.tealCard, flush && { padding: 0, overflow: 'hidden' }]}>{children}</View>;
 }
 
-export function IconTile({ name, tone = 'neutral', size = 30 }: { name: IconName; tone?: 'teal' | 'coral' | 'neutral'; size?: number }) {
+export function IconTile({ name, tone = 'neutral', size = 32 }: { name: IconName; tone?: 'teal' | 'coral' | 'neutral'; size?: number }) {
   return <View style={[
     u.iconTile,
-    { width: size, height: size, borderRadius: Math.round(size * 0.26) },
+    { width: size, height: size, borderRadius: Math.round(size * 0.28) },
     tone === 'teal' && { backgroundColor: palette.mint },
     tone === 'coral' && { backgroundColor: palette.coralSoft },
     tone === 'neutral' && { backgroundColor: palette.soft },
@@ -51,12 +53,12 @@ export function IconTile({ name, tone = 'neutral', size = 30 }: { name: IconName
 export function Avatar({ member, uri, size = 44, ring }: { member: Member; uri?: string; size?: number; ring?: string }) {
   return <View style={{
     width: size, height: size, borderRadius: size / 2,
-    backgroundColor: '#E5E5EA', justifyContent: 'center', alignItems: 'center', overflow: 'hidden',
-    borderWidth: ring ? 2 : StyleSheet.hairlineWidth, borderColor: ring || palette.line,
+    backgroundColor: palette.soft, justifyContent: 'center', alignItems: 'center', overflow: 'hidden',
+    borderWidth: ring ? 2 : 1, borderColor: ring || palette.lineStrong,
   }}>
     {uri
       ? <Image source={{ uri }} fadeDuration={0} style={{ width: size, height: size }} />
-      : <Text style={{ color: '#3C3C43', fontSize: size * 0.38, fontWeight: '600' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
+      : <Text style={{ color: palette.secondary, fontSize: size * 0.38, fontWeight: '700' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
   </View>;
 }
 
@@ -69,18 +71,18 @@ export function Action({ label, onPress, secondary = false, danger = false, icon
       u.action,
       secondary && u.secondaryAction,
       danger && u.dangerAction,
-      disabled && { opacity: 0.35 },
-      pressed && !disabled && { opacity: 0.72 },
+      disabled && { opacity: 0.4 },
+      pressed && !disabled && { opacity: 0.85, transform: [{ scale: 0.98 }] },
     ]}
   >
-    {icon && <AppIcon name={icon} size={17} color={danger ? palette.coral : secondary ? palette.ink : palette.white} />}
+    {icon && <AppIcon name={icon} size={17} color={danger ? palette.coral : secondary ? palette.ink : palette.pureWhite} />}
     <Text style={[u.actionText, secondary && { color: palette.ink }, danger && { color: palette.coral }]}>{label}</Text>
   </Pressable>;
 }
 
 export function SettingRow({ icon, title, detail, value, onChange, disabled = false }: { icon: IconName; title: string; detail?: string; value: boolean; onChange: (value: boolean) => void; disabled?: boolean }) {
   return <View style={u.settingRow}>
-    <IconTile name={icon} tone="neutral" size={30} />
+    <IconTile name={icon} tone="neutral" size={32} />
     <View style={{ flex: 1, minWidth: 0 }}>
       <Text numberOfLines={1} style={u.rowTitle}>{title}</Text>
       {detail && <Text numberOfLines={2} style={u.detail}>{detail}</Text>}
@@ -90,17 +92,26 @@ export function SettingRow({ icon, title, detail, value, onChange, disabled = fa
       value={value}
       disabled={disabled}
       onValueChange={onChange}
-      trackColor={{ false: '#E9E9EA', true: '#0D9488' }}
-      thumbColor={palette.white}
+      trackColor={{ false: palette.lineStrong, true: palette.tealAccent }}
+      thumbColor={palette.pureWhite}
     />
   </View>;
 }
 
-export function EmptyState({ icon, title, detail }: { icon: IconName; title: string; detail: string }) {
+export function EmptyState({ icon, title, detail, actionLabel, onAction }: { icon: IconName; title: string; detail: string; actionLabel?: string; onAction?: () => void }) {
   return <View style={u.empty}>
-    <AppIcon name={icon} size={28} color={palette.muted} />
-    <Text style={[u.rowTitle, { marginTop: 8 }]}>{title}</Text>
-    <Text style={[u.detail, { textAlign: 'center', maxWidth: 240 }]}>{detail}</Text>
+    <View style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' }}>
+      <AppIcon name={icon} size={22} color={palette.secondary} />
+    </View>
+    <Text style={[u.rowTitle, { marginTop: 10, fontWeight: '600' }]}>{title}</Text>
+    <Text style={[u.detail, { textAlign: 'center', maxWidth: 260 }]}>{detail}</Text>
+    {actionLabel && onAction && <Pressable
+      accessibilityRole="button"
+      onPress={onAction}
+      style={({ pressed }) => [{ marginTop: 12, minHeight: 38, paddingHorizontal: 16, borderRadius: 10, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.78 }]}
+    >
+      <Text style={{ color: palette.teal, fontSize: 13.5, fontWeight: '600' }}>{actionLabel}</Text>
+    </Pressable>}
   </View>;
 }
 
@@ -109,25 +120,26 @@ export function formatWhen(value: string) {
 }
 
 export const u = StyleSheet.create({
-  sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: 12, marginBottom: 8, paddingHorizontal: 4 },
-  eyebrow: { color: palette.muted, fontSize: 12, fontWeight: '500', marginBottom: 2 },
-  title: { color: palette.muted, fontSize: 13, fontWeight: '600', letterSpacing: -0.1 },
+  sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: 12, marginBottom: 8, paddingHorizontal: 2 },
+  eyebrow: { color: palette.muted, fontSize: 12, fontWeight: '600', marginBottom: 2 },
+  title: { color: palette.secondary, fontSize: 13, fontWeight: '600', letterSpacing: -0.1 },
   aside: { color: palette.muted, fontSize: 12, fontWeight: '500', fontVariant: ['tabular-nums'] },
   card: {
-    backgroundColor: palette.white, borderRadius: 14, padding: 16,
+    backgroundColor: palette.white, borderRadius: 18, padding: 16,
+    borderWidth: 1, borderColor: palette.line,
   },
-  softCard: { backgroundColor: palette.soft },
-  tealCard: { backgroundColor: palette.ink },
-  iconTile: { width: 30, height: 30, borderRadius: 8, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { color: palette.ink, fontSize: 15, fontWeight: '500', letterSpacing: -0.2 },
-  detail: { color: palette.muted, fontSize: 12.5, lineHeight: 17, marginTop: 2 },
-  settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46 },
+  softCard: { backgroundColor: palette.soft, borderColor: palette.line },
+  tealCard: { backgroundColor: palette.ink, borderColor: palette.ink },
+  iconTile: { width: 32, height: 32, borderRadius: 9, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { color: palette.ink, fontSize: 15, fontWeight: '600', letterSpacing: -0.2 },
+  detail: { color: palette.muted, fontSize: 12.5, lineHeight: 17.5, marginTop: 2 },
+  settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   action: {
-    minHeight: 48, borderRadius: 14, paddingHorizontal: 16, backgroundColor: palette.teal,
+    minHeight: 48, borderRadius: 12, paddingHorizontal: 16, backgroundColor: palette.teal,
     flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center',
   },
-  secondaryAction: { backgroundColor: palette.soft },
-  dangerAction: { backgroundColor: palette.coralSoft },
-  actionText: { color: palette.white, fontSize: 15, fontWeight: '600', letterSpacing: -0.2 },
-  empty: { alignItems: 'center', gap: 4, paddingVertical: 24 },
+  secondaryAction: { backgroundColor: palette.soft, borderWidth: 1, borderColor: palette.line },
+  dangerAction: { backgroundColor: palette.coralSoft, borderWidth: 1, borderColor: '#F4C7C1' },
+  actionText: { color: palette.pureWhite, fontSize: 15, fontWeight: '600', letterSpacing: -0.2 },
+  empty: { alignItems: 'center', gap: 4, paddingVertical: 22, paddingHorizontal: 12 },
 });

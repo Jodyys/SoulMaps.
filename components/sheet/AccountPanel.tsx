@@ -8,7 +8,7 @@ import { useAppDialog } from '../AppDialog';
 import { useLanguage } from '../../lib/i18n';
 
 const field = {
-  minHeight: 44, borderRadius: 10, paddingHorizontal: 12,
+  minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 12,
   backgroundColor: palette.canvas, color: palette.ink, fontSize: 15,
 };
 
@@ -18,16 +18,16 @@ function SettingsRow({ icon, tone = 'teal', title, detail, onPress, value, onCha
     accessibilityState={onChange ? { checked: value } : undefined}
     disabled={disabled || (!onPress && !onChange)}
     onPress={onPress || (onChange ? () => onChange(!value) : undefined)}
-    style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, minHeight: 54 }, pressed && { backgroundColor: '#F2F2F7' }]}
+    style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, minHeight: 54 }, pressed && { backgroundColor: palette.soft }]}
   >
-    <IconTile name={icon} tone={tone} size={30} />
+    <IconTile name={icon} tone={tone} size={32} />
     <View style={{ flex: 1, minWidth: 0 }}>
       <Text numberOfLines={1} style={u.rowTitle}>{title}</Text>
       {detail && <Text numberOfLines={1} style={u.detail}>{detail}</Text>}
     </View>
     {onChange
-      ? <Switch value={Boolean(value)} disabled={disabled} onValueChange={onChange} trackColor={{ false: '#E9E9EA', true: '#0D9488' }} thumbColor={palette.white} />
-      : <AppIcon name="chevron-forward" size={16} color={palette.offline} />}
+      ? <Switch value={Boolean(value)} disabled={disabled} onValueChange={onChange} trackColor={{ false: palette.lineStrong, true: palette.tealAccent }} thumbColor={palette.pureWhite} />
+      : <AppIcon name="chevron-forward" size={16} color={palette.muted} />}
   </Pressable>;
 }
 
@@ -58,14 +58,14 @@ export function AccountPanel(props: SheetProps) {
         <Pressable
           accessibilityRole="button"
           onPress={() => setView('profile')}
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 14, backgroundColor: pressed ? '#F2F2F7' : palette.white }]}
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 14, backgroundColor: pressed ? palette.soft : palette.white }]}
         >
-          <Avatar member={me || { user_id: props.userId, nickname: t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={54} />
+          <Avatar member={me || { user_id: props.userId, nickname: t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={54} ring={palette.tealAccent} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, fontWeight: '600', letterSpacing: -0.3 }}>{me?.nickname || t('You', 'Kamu')}</Text>
+            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, fontWeight: '700', letterSpacing: -0.3 }}>{me?.nickname || t('You', 'Kamu')}</Text>
             <Text numberOfLines={1} style={u.detail}>{props.profileEmail}</Text>
           </View>
-          <AppIcon name="chevron-forward" size={16} color={palette.offline} />
+          <AppIcon name="chevron-forward" size={16} color={palette.muted} />
         </Pressable>
       </Card>
     </View>
@@ -86,8 +86,8 @@ export function AccountPanel(props: SheetProps) {
         <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 56 }} />
         <SettingsRow icon="send-outline" tone="neutral" title={t('Background Push', 'Notifikasi Saat Tertutup')} detail={props.pushAvailable ? t('Alerts while app is closed', 'Kabar saat aplikasi tertutup') : t('Available in APK', 'Tersedia di APK')} value={props.pushEnabled} onChange={props.onPushChange} disabled={props.busy || !props.pushAvailable} />
         <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 56 }} />
-        <Pressable accessibilityRole="button" onPress={props.onTestLocalNotification} style={({ pressed }) => [{ paddingHorizontal: 14, paddingVertical: 13, backgroundColor: pressed ? '#F2F2F7' : palette.white }]}>
-          <Text style={{ color: palette.teal, fontSize: 15, fontWeight: '500', marginLeft: 42 }}>{t('Send Test Notification', 'Tes Notifikasi')}</Text>
+        <Pressable accessibilityRole="button" onPress={props.onTestLocalNotification} style={({ pressed }) => [{ paddingHorizontal: 14, paddingVertical: 13, backgroundColor: pressed ? palette.soft : palette.white }]}>
+          <Text style={{ color: palette.teal, fontSize: 15, fontWeight: '600', marginLeft: 44 }}>{t('Send Test Notification', 'Tes Notifikasi')}</Text>
         </Pressable>
       </Card>
     </View>
@@ -101,7 +101,7 @@ export function AccountPanel(props: SheetProps) {
       </Card>
     </View>
 
-    <Pressable accessibilityRole="button" disabled={props.busy} onPress={props.onSignOut} style={({ pressed }) => [{ minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.white, opacity: pressed || props.busy ? 0.6 : 1 }]}>
+    <Pressable accessibilityRole="button" disabled={props.busy} onPress={props.onSignOut} style={({ pressed }) => [{ minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.coralSoft, borderWidth: 1, borderColor: '#F4C7C1', opacity: pressed || props.busy ? 0.7 : 1 }]}>
       <Text style={{ color: palette.coral, fontSize: 15, fontWeight: '600' }}>{t('Sign Out', 'Keluar Akun')}</Text>
     </Pressable>
   </View>;
@@ -157,12 +157,12 @@ export function AccountPanel(props: SheetProps) {
 
       <View>
         <SectionTitle title={t('Language', 'Bahasa')} />
-        <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 10, padding: 2, gap: 2 }}>
-          <Pressable accessibilityRole="tab" accessibilityState={{ selected: lang === 'en' }} onPress={() => setLang('en')} style={{ flex: 1, minHeight: 36, borderRadius: 8, backgroundColor: lang === 'en' ? palette.white : 'transparent', alignItems: 'center', justifyContent: 'center', elevation: lang === 'en' ? 1 : 0 }}>
-            <Text style={{ color: lang === 'en' ? palette.ink : palette.muted, fontSize: 13.5, fontWeight: lang === 'en' ? '600' : '500' }}>English</Text>
+        <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 12, borderWidth: 1, borderColor: palette.line, padding: 3, gap: 3 }}>
+          <Pressable accessibilityRole="tab" accessibilityState={{ selected: lang === 'en' }} onPress={() => setLang('en')} style={{ flex: 1, minHeight: 38, borderRadius: 9, backgroundColor: lang === 'en' ? palette.white : 'transparent', borderWidth: lang === 'en' ? 1 : 0, borderColor: palette.line, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: lang === 'en' ? palette.ink : palette.muted, fontSize: 13.5, fontWeight: lang === 'en' ? '700' : '500' }}>English</Text>
           </Pressable>
-          <Pressable accessibilityRole="tab" accessibilityState={{ selected: lang === 'id' }} onPress={() => setLang('id')} style={{ flex: 1, minHeight: 36, borderRadius: 8, backgroundColor: lang === 'id' ? palette.white : 'transparent', alignItems: 'center', justifyContent: 'center', elevation: lang === 'id' ? 1 : 0 }}>
-            <Text style={{ color: lang === 'id' ? palette.ink : palette.muted, fontSize: 13.5, fontWeight: lang === 'id' ? '600' : '500' }}>Bahasa Indonesia</Text>
+          <Pressable accessibilityRole="tab" accessibilityState={{ selected: lang === 'id' }} onPress={() => setLang('id')} style={{ flex: 1, minHeight: 38, borderRadius: 9, backgroundColor: lang === 'id' ? palette.white : 'transparent', borderWidth: lang === 'id' ? 1 : 0, borderColor: palette.line, alignItems: 'center', justifyContent: 'center' }}>
+            <Text style={{ color: lang === 'id' ? palette.ink : palette.muted, fontSize: 13.5, fontWeight: lang === 'id' ? '700' : '500' }}>Bahasa Indonesia</Text>
           </Pressable>
         </View>
       </View>

@@ -40,18 +40,18 @@ export function PlacesPanel(props: SheetProps) {
     <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5, marginTop: -8 }}>{t('Edit Place', 'Edit Tempat')}</Text>
 
     <Card>
-      <Text style={{ color: palette.muted, fontSize: 12.5, fontWeight: '500', marginBottom: 6 }}>{t('Name', 'Nama')}</Text>
+      <Text style={{ color: palette.secondary, fontSize: 12.5, fontWeight: '600', marginBottom: 6 }}>{t('Name', 'Nama')}</Text>
       <TextInput
         value={editName}
         onChangeText={setEditName}
         maxLength={60}
         placeholder={t('e.g. Home, Office', 'Contoh: Rumah, Kantor')}
         placeholderTextColor={palette.muted}
-        style={{ minHeight: 44, borderRadius: 10, paddingHorizontal: 12, backgroundColor: palette.canvas, color: palette.ink, fontSize: 15 }}
+        style={{ minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 12, backgroundColor: palette.canvas, color: palette.ink, fontSize: 15 }}
       />
 
-      <Text style={{ color: palette.muted, fontSize: 12.5, fontWeight: '500', marginTop: 16, marginBottom: 8 }}>{t('Alert Radius', 'Radius Notifikasi')}</Text>
-      <View style={{ flexDirection: 'row', backgroundColor: palette.soft, padding: 2, borderRadius: 10, gap: 2 }}>
+      <Text style={{ color: palette.secondary, fontSize: 12.5, fontWeight: '600', marginTop: 16, marginBottom: 8 }}>{t('Alert Radius', 'Radius Notifikasi')}</Text>
+      <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 10, borderWidth: 1, borderColor: palette.line, padding: 3, gap: 3 }}>
         {[100, 150, 300, 500].map(radius => {
           const active = editRadius === radius;
           return <Pressable
@@ -59,9 +59,9 @@ export function PlacesPanel(props: SheetProps) {
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => setEditRadius(radius)}
-            style={{ flex: 1, minHeight: 34, borderRadius: 8, backgroundColor: active ? palette.white : 'transparent', alignItems: 'center', justifyContent: 'center', elevation: active ? 1 : 0 }}
+            style={{ flex: 1, minHeight: 36, borderRadius: 8, backgroundColor: active ? palette.white : 'transparent', borderWidth: active ? 1 : 0, borderColor: palette.line, alignItems: 'center', justifyContent: 'center' }}
           >
-            <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 13, fontWeight: active ? '600' : '500', fontVariant: ['tabular-nums'] }}>{radius}m</Text>
+            <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 13, fontWeight: active ? '700' : '500', fontVariant: ['tabular-nums'] }}>{radius}m</Text>
           </Pressable>;
         })}
       </View>
@@ -77,23 +77,23 @@ export function PlacesPanel(props: SheetProps) {
         if (ok) setEditing(null);
       }}
     />
-    <Pressable accessibilityRole="button" onPress={() => deletePlace(editing)} style={({ pressed }) => [{ minHeight: 46, borderRadius: 14, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 }]}>
+    <Pressable accessibilityRole="button" onPress={() => deletePlace(editing)} style={({ pressed }) => [{ minHeight: 46, borderRadius: 12, backgroundColor: palette.coralSoft, borderWidth: 1, borderColor: '#F4C7C1', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 }]}>
       <Text style={{ color: palette.coral, fontSize: 15, fontWeight: '600' }}>{t('Delete Place', 'Hapus Tempat')}</Text>
     </Pressable>
   </View>;
 
   return <View style={{ gap: 22 }}>
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 2 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>{t('Places', 'Tempat')}</Text>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={props.onStartPlace} style={({ pressed }) => [{ opacity: pressed ? 0.5 : 1 }]}>
-          <Text style={{ color: palette.teal, fontSize: 15, fontWeight: '600' }}>+ {t('Add', 'Tambah')}</Text>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={props.onStartPlace} style={({ pressed }) => [{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: palette.mint, opacity: pressed ? 0.72 : 1 }]}>
+          <Text style={{ color: palette.teal, fontSize: 13.5, fontWeight: '600' }}>+ {t('Add', 'Tambah')}</Text>
         </Pressable>
       </View>
 
       {props.draftPlace && <View style={[u.card, { gap: 12, marginBottom: 12 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <IconTile name="pin" tone="teal" size={32} />
+          <IconTile name="location" tone="teal" size={34} />
           <View style={{ flex: 1 }}>
             <Text style={u.rowTitle}>{t('New Place', 'Tempat Baru')}</Text>
             <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>
@@ -103,7 +103,7 @@ export function PlacesPanel(props: SheetProps) {
         </View>
 
         <TextInput
-          style={{ minHeight: 44, borderRadius: 10, paddingHorizontal: 12, backgroundColor: palette.canvas, color: palette.ink, fontSize: 15 }}
+          style={{ minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 12, backgroundColor: palette.canvas, color: palette.ink, fontSize: 15 }}
           placeholder={t('e.g. Home, Office, Campus', 'Contoh: Rumah, Kantor, Kampus')}
           placeholderTextColor={palette.muted}
           maxLength={60}
@@ -111,7 +111,7 @@ export function PlacesPanel(props: SheetProps) {
           onChangeText={props.onPlaceNameChange}
         />
 
-        <View style={{ flexDirection: 'row', backgroundColor: palette.soft, padding: 2, borderRadius: 10, gap: 2 }}>
+        <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 10, borderWidth: 1, borderColor: palette.line, padding: 3, gap: 3 }}>
           {[100, 150, 300, 500].map(r => {
             const active = props.placeRadius === r;
             return <Pressable
@@ -119,9 +119,9 @@ export function PlacesPanel(props: SheetProps) {
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               onPress={() => props.onPlaceRadiusChange(r)}
-              style={{ flex: 1, minHeight: 34, borderRadius: 8, backgroundColor: active ? palette.white : 'transparent', alignItems: 'center', justifyContent: 'center', elevation: active ? 1 : 0 }}
+              style={{ flex: 1, minHeight: 36, borderRadius: 8, backgroundColor: active ? palette.white : 'transparent', borderWidth: active ? 1 : 0, borderColor: palette.line, alignItems: 'center', justifyContent: 'center' }}
             >
-              <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 12.5, fontWeight: active ? '600' : '500', fontVariant: ['tabular-nums'] }}>{r}m</Text>
+              <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 12.5, fontWeight: active ? '700' : '500', fontVariant: ['tabular-nums'] }}>{r}m</Text>
             </Pressable>;
           })}
         </View>
@@ -131,26 +131,32 @@ export function PlacesPanel(props: SheetProps) {
 
       {props.places.length ? <Card flush>
         {props.places.map((place, index) => <View key={place.id}>
-          {index > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 56 }} />}
+          {index > 0 && <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 58 }} />}
           <Pressable
             accessibilityRole="button"
             onPress={() => openEdit(place)}
             style={({ pressed }) => [{
               flexDirection: 'row', alignItems: 'center', gap: 12,
               paddingHorizontal: 14, paddingVertical: 13,
-              backgroundColor: pressed ? '#F2F2F7' : palette.white,
+              backgroundColor: pressed ? palette.soft : palette.white,
             }]}
           >
-            <IconTile name={/rumah|home/i.test(place.name) ? 'home-outline' : /kampus|school|sekolah/i.test(place.name) ? 'school-outline' : 'location-outline'} tone="teal" size={32} />
+            <IconTile name={/rumah|home/i.test(place.name) ? 'home' : /kampus|school|sekolah/i.test(place.name) ? 'school' : 'location'} tone="teal" size={34} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text numberOfLines={1} style={u.rowTitle}>{place.name}</Text>
-              <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>{place.radius_m}m</Text>
+              <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>{t('Alert radius', 'Radius')} {place.radius_m}m</Text>
             </View>
-            <AppIcon name="chevron-forward" size={16} color={palette.offline} />
+            <AppIcon name="chevron-forward" size={16} color={palette.muted} />
           </Pressable>
         </View>)}
       </Card> : <Card>
-        <EmptyState icon="location-outline" title={t('No Saved Places', 'Belum Ada Tempat')} detail={t('Add home, work, or favorite spots for arrival alerts.', 'Tambah rumah, kantor, atau tempat favorit untuk kabar tiba dan pergi.')} />
+        <EmptyState
+          icon="location-outline"
+          title={t('No Saved Places', 'Belum Ada Tempat')}
+          detail={t('Add home, office, or favorite spots to get instant arrival and departure alerts.', 'Tambah rumah, kantor, atau tempat favorit untuk notifikasi tiba dan pergi otomatis.')}
+          actionLabel={`+ ${t('Add Place', 'Tambah Tempat')}`}
+          onAction={props.onStartPlace}
+        />
       </Card>}
     </View>
 

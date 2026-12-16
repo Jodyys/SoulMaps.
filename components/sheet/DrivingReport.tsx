@@ -100,7 +100,7 @@ export function DrivingReport(props: SheetProps) {
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => { if (!selected) props.onRouteChange(member.user_id); }}
-                    style={({ pressed }) => [s.memberRow, pressed && { backgroundColor: '#F2F2F7' }]}
+                    style={({ pressed }) => [s.memberRow, pressed && { backgroundColor: palette.soft }]}
                   >
                     <Avatar member={member} uri={props.avatars[member.user_id]} size={42} />
                     <View style={s.memberCopy}>
@@ -123,10 +123,10 @@ const s = StyleSheet.create({
   section: { gap: 16, paddingBottom: 8 },
   period: { color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] },
   periods: { flexDirection: 'row', gap: 6 },
-  periodButton: { flex: 1, minHeight: 34, borderRadius: 9, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  periodButtonActive: { backgroundColor: palette.teal },
+  periodButton: { flex: 1, minHeight: 36, borderRadius: 10, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  periodButtonActive: { backgroundColor: palette.teal, borderColor: palette.teal },
   periodText: { color: palette.ink, fontSize: 12.5, fontWeight: '500' },
-  periodTextActive: { color: palette.white, fontWeight: '600' },
+  periodTextActive: { color: palette.pureWhite, fontWeight: '700' },
   state: { minHeight: 110, alignItems: 'center', justifyContent: 'center', gap: 8 },
   stateText: { color: palette.muted, fontSize: 13 },
   errorText: { color: palette.coral, fontSize: 12, textAlign: 'center' },

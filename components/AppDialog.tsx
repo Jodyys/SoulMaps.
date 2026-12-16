@@ -87,7 +87,7 @@ export function AppDialogProvider({ children }: { children: ReactNode }) {
 const s = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.42)',
+    backgroundColor: 'rgba(25, 24, 22, 0.45)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 28,
@@ -96,15 +96,17 @@ const s = StyleSheet.create({
     width: '100%',
     maxWidth: 320,
     backgroundColor: palette.white,
-    borderRadius: 20,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: palette.line,
     paddingHorizontal: 20,
     paddingTop: 22,
     paddingBottom: 18,
     alignItems: 'center',
-    shadowColor: '#000000',
-    shadowOpacity: 0.2,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 10 },
+    shadowColor: '#191816',
+    shadowOpacity: 0.16,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
     elevation: 14,
   },
   title: {
@@ -136,7 +138,9 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelBtn: {
-    backgroundColor: palette.canvas,
+    backgroundColor: palette.soft,
+    borderWidth: 1,
+    borderColor: palette.line,
   },
   primaryBtn: {
     backgroundColor: palette.teal,
@@ -150,9 +154,9 @@ const s = StyleSheet.create({
     fontWeight: '600',
   },
   primaryText: {
-    color: palette.white,
+    color: palette.pureWhite,
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   pressed: {
     opacity: 0.72,
