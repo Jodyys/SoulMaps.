@@ -33,7 +33,7 @@ type Props = {
   onRenameGroup: (name: string) => void; onDeleteGroup: () => void; onTestLocalNotification: () => void; onSendPing: (message: string) => void;
 };
 
-const TAB_BAR_HEIGHT = 74;
+const TAB_BAR_HEIGHT = 82;
 
 const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName; label: string }[] = [
   { key: 'people', icon: 'people-outline', activeIcon: 'people', label: 'Circle' },
@@ -110,10 +110,10 @@ export function GroupDetail(props: Props) {
   useEffect(() => () => { if (reactionTimer.current) clearTimeout(reactionTimer.current); if (centerTapTimer.current) clearTimeout(centerTapTimer.current); }, []);
   useEffect(() => { setGroupMenu(false); setGroupFormMode(null); }, [props.group.id]);
 
-  const collapsedHeight = Math.min(height * 0.52, 390);
+  const collapsedHeight = Math.min(height * 0.36, 280);
   const expandedHeight = Math.min(height * 0.87, 760);
   const maxTranslate = Math.max(0, expandedHeight - collapsedHeight);
-  const peekTranslate = Math.max(maxTranslate, expandedHeight - tabBarHeight - 112);
+  const peekTranslate = Math.max(maxTranslate, expandedHeight - tabBarHeight - 92);
 
   // 0 = expanded, maxTranslate = collapsed (runs 100% on native UI thread via translateY)
   const translateY = useRef(new Animated.Value(maxTranslate)).current;
@@ -304,13 +304,13 @@ export function GroupDetail(props: Props) {
       </View>
     </Animated.View>}
 
-    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: tabBarHeight, height: expandedHeight - tabBarHeight, transform: [{ translateY }], backgroundColor: colors.canvas, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 1, borderColor: colors.line, elevation: 12, shadowColor: '#191816', shadowOpacity: 0.1, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, overflow: 'hidden' }}>
-      {minimized ? <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 112, backgroundColor: colors.canvas, paddingHorizontal: 20, alignItems: 'center' }}>
-        <View style={{ width: 38, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong, marginTop: 10 }} />
-        <Text numberOfLines={1} style={{ alignSelf: 'flex-start', color: colors.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5, marginTop: 14 }}>{tab === 'people' ? props.group.name : tab === 'routes' ? t('Routes', 'Rute') : tab === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
+    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: expandedHeight, transform: [{ translateY }], backgroundColor: colors.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, elevation: 14, shadowColor: '#111315', shadowOpacity: 0.14, shadowRadius: 20, shadowOffset: { width: 0, height: -4 }, overflow: 'hidden' }}>
+      {minimized ? <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 92, backgroundColor: colors.white, paddingHorizontal: 20, alignItems: 'center' }}>
+        <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong, marginTop: 10 }} />
+        <Text numberOfLines={1} style={{ alignSelf: 'flex-start', color: colors.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.6, marginTop: 12 }}>{tab === 'people' ? props.group.name : tab === 'routes' ? t('Routes', 'Rute') : tab === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
       </View> : <>
-        <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas }}><View style={{ width: 38, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong }} /></View>
-        <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={expanded ? 28 : maxTranslate + 24} onManageGroups={openGroupForm} onMemberSelect={focusMember} onSendPing={message => { props.onSendPing(message); if (!message.startsWith('SOS:')) showReaction(message); }} onRouteChange={userId => { props.onRouteChange(userId); openTab('routes'); }} /></View>
+        <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong }} /></View>
+        <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={(expanded ? 28 : maxTranslate + 24) + tabBarHeight} onManageGroups={openGroupForm} onMemberSelect={focusMember} onSendPing={message => { props.onSendPing(message); if (!message.startsWith('SOS:')) showReaction(message); }} onRouteChange={userId => { props.onRouteChange(userId); openTab('routes'); }} /></View>
       </>}
     </Animated.View>
 
@@ -325,15 +325,32 @@ export function GroupDetail(props: Props) {
       </View>
     </Animated.View>}
 
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: tabBarHeight, flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line, backgroundColor: colors.white, paddingHorizontal: 8, paddingBottom: Math.max(8, insets.bottom + 4), elevation: 14 }}>
-      {tabs.map(item => {
-        const active = tab === item.key;
-        return <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => openTab(item.key)} style={({ pressed }) => [{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingTop: 4 }, pressed && { opacity: 0.7 }]}>
-          <View style={{ width: 24, height: 3, borderRadius: 2, backgroundColor: active ? colors.tealAccent : 'transparent', marginBottom: 3 }} />
-          <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.teal : colors.muted} size={22} />
-          <Text style={{ color: active ? colors.teal : colors.muted, fontSize: 11, fontWeight: active ? '700' : '500' }}>{item.key === 'people' ? t('People', 'Orang') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
-        </Pressable>;
-      })}
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: Math.max(12, insets.bottom + 8), alignItems: 'center' }}>
+      <View style={{
+        width: '100%', maxWidth: 360, height: 62, borderRadius: 31,
+        backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8,
+        elevation: 18, shadowColor: '#000000', shadowOpacity: 0.24, shadowRadius: 18, shadowOffset: { width: 0, height: 8 },
+      }}>
+        {tabs.map(item => {
+          const active = tab === item.key;
+          return <Pressable
+            key={item.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            onPress={() => openTab(item.key)}
+            style={({ pressed }) => [{
+              flex: 1, height: 48, borderRadius: 24,
+              backgroundColor: active ? 'rgba(20, 184, 166, 0.18)' : 'transparent',
+              alignItems: 'center', justifyContent: 'center', gap: 2,
+            }, pressed && { opacity: 0.72, transform: [{ scale: 0.96 }] }]}
+          >
+            <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.tealBright : '#9CA3AF'} size={21} />
+            <Text style={{ color: active ? colors.pureWhite : '#9CA3AF', fontSize: 10.5, fontWeight: active ? '700' : '500' }}>
+              {item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}
+            </Text>
+          </Pressable>;
+        })}
+      </View>
     </View>
 
     <GroupPicker visible={groupMenu} groups={props.groups} selectedId={props.group.id} busy={props.busy} members={props.members} avatars={props.avatars} onClose={() => setGroupMenu(false)} onSelect={group => { props.onSelectGroup(group); setGroupMenu(false); }} onCreate={() => openGroupForm('create')} onJoin={() => openGroupForm('join')} />

@@ -100,55 +100,48 @@ export function CirclePanel(props: SheetProps) {
       </View>
 
       {partner && partnerMeta ? (
-        <View style={{ backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.line, overflow: 'hidden' }}>
-          <View style={{ flexDirection: 'row' }}>
-            <View style={{ width: 3.5, backgroundColor: partnerMeta.fresh ? palette.tealAccent : palette.lineStrong }} />
-            <View style={{ flex: 1 }}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => props.onMemberSelect(partner.user_id)}
-                style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 12, backgroundColor: pressed ? palette.soft : palette.white }]}
-              >
-                <View>
-                  <Avatar member={partner} uri={props.avatars[partner.user_id]} size={52} ring={partnerMeta.fresh ? palette.tealAccent : undefined} />
-                  <View style={{ position: 'absolute', right: 0, bottom: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: partnerMeta.fresh ? palette.live : palette.offline, borderWidth: 2, borderColor: palette.white }} />
-                </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, fontWeight: '700', letterSpacing: -0.3 }}>{partner.nickname}</Text>
-                  <Text numberOfLines={1} style={{ color: partnerMeta.fresh && partnerMeta.speed >= 3 ? palette.teal : palette.secondary, fontSize: 13.5, marginTop: 2 }}>{partnerMeta.status}</Text>
-                </View>
-                <View style={{ alignItems: 'flex-end', gap: 3 }}>
-                  {partnerMeta.distanceLabel && <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text>}
-                  {typeof partnerMeta.point?.battery_pct === 'number' && <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, backgroundColor: partnerMeta.lowBattery ? palette.coralSoft : palette.soft }}>
-                    <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.secondary, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
-                  </View>}
-                </View>
-              </Pressable>
-
-              <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 14, paddingBottom: 14, paddingTop: 2 }}>
-                {([
-                  { kind: 'route', icon: 'navigate', label: t('Directions', 'Arah'), primary: true },
-                  { kind: 'call', icon: 'call', label: t('Call', 'Telepon'), primary: false },
-                  { kind: 'whatsapp', icon: 'logo-whatsapp', label: 'WhatsApp', primary: false },
-                ] as const).map(action => <Pressable
-                  key={action.kind}
-                  accessibilityRole="button"
-                  onPress={() => contact(partner.user_id, action.kind)}
-                  style={({ pressed }) => [{
-                    flex: 1, minHeight: 40, borderRadius: 10,
-                    backgroundColor: action.primary ? palette.teal : palette.soft,
-                    borderWidth: action.primary ? 0 : 1,
-                    borderColor: palette.line,
-                    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5,
-                    opacity: pressed ? 0.8 : 1,
-                    transform: [{ scale: pressed ? 0.98 : 1 }],
-                  }]}
-                >
-                  <AppIcon name={action.icon} size={15} color={action.primary ? palette.pureWhite : palette.ink} />
-                  <Text style={{ color: action.primary ? palette.pureWhite : palette.ink, fontSize: 13, fontWeight: '600' }}>{action.label}</Text>
-                </Pressable>)}
-              </View>
+        <View style={{ paddingVertical: 4 }}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => props.onMemberSelect(partner.user_id)}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8, opacity: pressed ? 0.72 : 1 }]}
+          >
+            <View>
+              <Avatar member={partner} uri={props.avatars[partner.user_id]} size={56} ring={partnerMeta.fresh ? palette.tealBright : undefined} />
+              <View style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: 7, backgroundColor: partnerMeta.fresh ? palette.live : palette.offline, borderWidth: 2.5, borderColor: palette.white }} />
             </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.5 }}>{partner.nickname}</Text>
+              <Text numberOfLines={1} style={{ color: partnerMeta.fresh && partnerMeta.speed >= 3 ? palette.teal : palette.secondary, fontSize: 13.5, fontWeight: '500', marginTop: 2 }}>{partnerMeta.status}</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end', gap: 4 }}>
+              {partnerMeta.distanceLabel && <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text>}
+              {typeof partnerMeta.point?.battery_pct === 'number' && <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: partnerMeta.lowBattery ? palette.coralSoft : palette.soft }}>
+                <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.secondary, fontSize: 11.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
+              </View>}
+            </View>
+          </Pressable>
+
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+            {([
+              { kind: 'route', icon: 'navigate', label: t('Directions', 'Arah'), primary: true },
+              { kind: 'call', icon: 'call', label: t('Call', 'Telepon'), primary: false },
+              { kind: 'whatsapp', icon: 'logo-whatsapp', label: 'WhatsApp', primary: false },
+            ] as const).map(action => <Pressable
+              key={action.kind}
+              accessibilityRole="button"
+              onPress={() => contact(partner.user_id, action.kind)}
+              style={({ pressed }) => [{
+                flex: 1, minHeight: 42, borderRadius: 99,
+                backgroundColor: action.primary ? palette.ink : palette.soft,
+                flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+                opacity: pressed ? 0.8 : 1,
+                transform: [{ scale: pressed ? 0.97 : 1 }],
+              }]}
+            >
+              <AppIcon name={action.icon} size={15} color={action.primary ? palette.pureWhite : palette.ink} />
+              <Text style={{ color: action.primary ? palette.pureWhite : palette.ink, fontSize: 13.5, fontWeight: '700' }}>{action.label}</Text>
+            </Pressable>)}
           </View>
         </View>
       ) : (

@@ -28,14 +28,12 @@ export function AuthScreen({ name, email, password, busy, onNameChange, onEmailC
         showsVerticalScrollIndicator={false}
       >
         <View style={s.header}>
-          <View style={s.logoFrame}>
-            <Image source={require('../assets/soulmaps-splash.png')} fadeDuration={0} style={s.logo} />
-          </View>
-          <Text style={s.title}>{signUp ? 'Buat Akun SoulMaps' : 'Masuk ke SoulMaps'}</Text>
-          <Text style={s.subtitle}>{signUp ? 'Mulai berbagi lokasi secara privat bersama orang tersayang.' : 'Lihat lokasi dan kabar terbaru dari grupmu.'}</Text>
+          <Image source={require('../assets/soulmaps-splash.png')} fadeDuration={0} style={s.logo} />
+          <Text style={s.title}>{signUp ? 'Buat akun.' : 'Masuk dulu.'}</Text>
+          <Text style={s.subtitle}>{signUp ? 'Mulai berbagi lokasi secara privat.' : 'Lihat lokasi pasanganmu di peta.'}</Text>
         </View>
 
-        <View style={s.card}>
+        <View style={s.fields}>
           {signUp && <View style={s.fieldGroup}>
             <Text style={s.label}>Nama Panggilan</Text>
             <View style={s.field}>
@@ -95,11 +93,11 @@ export function AuthScreen({ name, email, password, busy, onNameChange, onEmailC
               </Pressable>
             </View>
           </View>
-
-          <Pressable accessibilityRole="button" disabled={busy} onPress={() => onAuthenticate(signUp)} style={({ pressed }) => [s.submit, (pressed || busy) && { opacity: 0.82, transform: [{ scale: 0.98 }] }]}>
-            <Text style={s.submitText}>{busy ? 'Tunggu sebentar...' : signUp ? 'Daftar Akun' : 'Masuk'}</Text>
-          </Pressable>
         </View>
+
+        <Pressable accessibilityRole="button" disabled={busy} onPress={() => onAuthenticate(signUp)} style={({ pressed }) => [s.submit, (pressed || busy) && { opacity: 0.85, transform: [{ scale: 0.97 }] }]}>
+          <Text style={s.submitText}>{busy ? 'Tunggu sebentar...' : signUp ? 'Daftar Akun' : 'Masuk'}</Text>
+        </Pressable>
 
         <View style={s.switchRow}>
           <Text style={s.switchText}>{signUp ? 'Sudah punya akun?' : 'Belum punya akun?'}</Text>
@@ -113,22 +111,21 @@ export function AuthScreen({ name, email, password, busy, onNameChange, onEmailC
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.canvas },
+  screen: { flex: 1, backgroundColor: colors.white },
   fill: { flex: 1 },
-  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingTop: 24 },
-  header: { alignItems: 'center', marginBottom: 26 },
-  logoFrame: { width: 82, height: 82, borderRadius: 41, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  logo: { width: 72, height: 72, borderRadius: 36 },
-  title: { color: colors.ink, fontSize: 26, fontWeight: '700', letterSpacing: -0.6, textAlign: 'center' },
-  subtitle: { color: colors.muted, fontSize: 14.5, lineHeight: 20, marginTop: 6, textAlign: 'center', maxWidth: 290 },
-  card: { backgroundColor: colors.white, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 18, gap: 14 },
+  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingTop: 24 },
+  header: { marginBottom: 30 },
+  logo: { width: 56, height: 56, borderRadius: 28, marginBottom: 18 },
+  title: { color: colors.ink, fontSize: 36, fontWeight: '800', letterSpacing: -1.2 },
+  subtitle: { color: colors.secondary, fontSize: 15.5, lineHeight: 22, marginTop: 6 },
+  fields: { gap: 16 },
   fieldGroup: { gap: 6 },
-  label: { color: colors.secondary, fontSize: 13, fontWeight: '600' },
-  field: { height: 50, borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.canvas, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 },
+  label: { color: colors.ink, fontSize: 13.5, fontWeight: '700' },
+  field: { height: 52, borderRadius: 14, backgroundColor: colors.soft, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 10 },
   input: { flex: 1, color: colors.ink, fontSize: 15.5, paddingVertical: 8 },
-  submit: { height: 52, borderRadius: 12, backgroundColor: colors.teal, marginTop: 6, alignItems: 'center', justifyContent: 'center' },
-  submitText: { color: colors.pureWhite, fontSize: 15.5, fontWeight: '700', letterSpacing: -0.2 },
+  submit: { height: 54, borderRadius: 99, backgroundColor: colors.ink, marginTop: 24, alignItems: 'center', justifyContent: 'center' },
+  submitText: { color: colors.pureWhite, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 22 },
-  switchText: { color: colors.muted, fontSize: 14 },
-  switchLink: { color: colors.teal, fontSize: 14, fontWeight: '700' },
+  switchText: { color: colors.muted, fontSize: 14.5 },
+  switchLink: { color: colors.teal, fontSize: 14.5, fontWeight: '800' },
 });
