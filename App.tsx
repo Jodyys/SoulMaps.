@@ -299,7 +299,9 @@ export default function App() {
     localStorage.removeItem(TRACKING_GROUP_KEY);
     if (!(await unregisterPush())) return;
     const { error } = await supabase.auth.signOut();
-    if (error) showError(error.message);
+    if (error) return showError(error.message);
+    localStorage.removeItem('soulmaps:onboarding:v2');
+    setShowOnboarding(true);
   }
 
   async function sendPing(message: string) {
