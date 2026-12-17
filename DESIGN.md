@@ -1,10 +1,10 @@
 # SoulMaps Design System (Map-First / Bump-Inspired)
 
-Reading this as: Private couple & close-circle live location mobile app for everyday partners in Indonesia, in a **Map-First Bold** visual language (full-screen map hero, floating dark pill dock, flat card-free sheet, chunky typography, signature tosca), dial **ENERGY 3 / RHYTHM 2 / MOTION 2**.
+Reading this as: Private couple & close-circle live location mobile app for everyday partners in Indonesia. The map remains the primary surface; the information sheet and fixed bottom navigation use quiet white surfaces, clear type, and signature tosca. Dial **ENERGY 2 / RHYTHM 2 / MOTION 2**.
 
 ## Dials
-- **Dial**: `ENERGY 3 / RHYTHM 2 / MOTION 2`
-- **ENERGY 3 (Bold)**: Full-screen map dominates (~66% default viewport), high-contrast `#111315` floating dock & primary ink, vibrant tosca `#0D9488` / `#14B8A6` accents, `800`-weight display headings.
+- **Dial**: `ENERGY 2 / RHYTHM 2 / MOTION 2`
+- **ENERGY 2 (Calm)**: Full-screen map dominates (~66% default viewport). Tosca marks the current location, active navigation, and primary actions; dark ink carries text. A white bottom bar stays legible over both map and sheet.
 - **RHYTHM 2**: Flat full-bleed rows with hairline dividers instead of repetitive boxed cards; each tab has one clear focal point.
 - **MOTION 2**: Native-thread sheet spring (`useNativeDriver: true`), a short fade-through when switching tabs, reaction toast, tactile `0.96` press scale. Movement explains a state change and stays under 220 ms except the sheet spring. Android's Reduce Motion setting removes automatic transitions while preserving all content and actions.
 

@@ -96,7 +96,7 @@ export function RoutesPanel(props: SheetProps) {
   }, 0) : 0;
 
   return <View style={{ gap: 16 }}>
-    <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 99, padding: 3, gap: 3 }}>
+    <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: palette.line }}>
       {([
         { key: 'timeline', label: t('Timeline', 'Linimasa') },
         { key: 'weekly', label: t('Weekly', 'Mingguan') },
@@ -107,13 +107,9 @@ export function RoutesPanel(props: SheetProps) {
           accessibilityRole="tab"
           accessibilityState={{ selected: active }}
           onPress={() => setMode(item.key)}
-          style={{
-            flex: 1, minHeight: 36, borderRadius: 99,
-            backgroundColor: active ? palette.ink : 'transparent',
-            alignItems: 'center', justifyContent: 'center',
-          }}
+          style={{ flex: 1, minHeight: 44, borderBottomWidth: active ? 2 : 0, borderBottomColor: palette.teal, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Text style={{ color: active ? palette.pureWhite : palette.muted, fontSize: 13.5, fontWeight: '700' }}>{item.label}</Text>
+          <Text style={{ color: active ? palette.teal : palette.muted, fontSize: 14, fontWeight: active ? '700' : '500' }}>{item.label}</Text>
         </Pressable>;
       })}
     </View>

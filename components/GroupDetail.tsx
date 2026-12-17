@@ -34,7 +34,7 @@ type Props = {
   onRenameGroup: (name: string) => void; onDeleteGroup: () => void; onTestLocalNotification: () => void; onSendPing: (message: string) => void;
 };
 
-const TAB_BAR_HEIGHT = 82;
+const TAB_BAR_HEIGHT = 66;
 
 const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName; label: string }[] = [
   { key: 'people', icon: 'people-outline', activeIcon: 'people', label: 'Circle' },
@@ -360,12 +360,7 @@ export function GroupDetail(props: Props) {
       </View>
     </Animated.View>}
 
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: Math.max(12, insets.bottom + 8), alignItems: 'center' }}>
-      <View style={{
-        width: '100%', maxWidth: 360, height: 62, borderRadius: 31,
-        backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8,
-        elevation: 18, shadowColor: '#000000', shadowOpacity: 0.24, shadowRadius: 18, shadowOffset: { width: 0, height: 8 },
-      }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: tabBarHeight, backgroundColor: colors.white, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingBottom: insets.bottom, flexDirection: 'row', paddingHorizontal: 12 }}>
         {tabs.map(item => {
           const active = tab === item.key;
           return <Pressable
@@ -374,18 +369,17 @@ export function GroupDetail(props: Props) {
             accessibilityState={{ selected: active }}
             onPress={() => openTab(item.key)}
             style={({ pressed }) => [{
-              flex: 1, height: 48, borderRadius: 24,
-              backgroundColor: active ? 'rgba(20, 184, 166, 0.18)' : 'transparent',
-              alignItems: 'center', justifyContent: 'center', gap: 2,
-            }, pressed && { opacity: 0.72, transform: [{ scale: 0.96 }] }]}
+              flex: 1, height: TAB_BAR_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 3,
+              opacity: pressed ? 0.55 : 1,
+            }]}
           >
-            <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.tealBright : '#9CA3AF'} size={21} />
-            <Text style={{ color: active ? colors.pureWhite : '#9CA3AF', fontSize: 10.5, fontWeight: active ? '700' : '500' }}>
+            <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.teal : colors.muted} size={21} />
+            <Text style={{ color: active ? colors.teal : colors.muted, fontSize: 11, fontWeight: active ? '700' : '500' }}>
               {item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}
             </Text>
+            {active && <View style={{ position: 'absolute', bottom: 4, width: 20, height: 2, borderRadius: 1, backgroundColor: colors.teal }} />}
           </Pressable>;
         })}
-      </View>
     </View>
 
     <GroupPicker visible={groupMenu} groups={props.groups} selectedId={props.group.id} busy={props.busy} members={props.members} avatars={props.avatars} onClose={() => setGroupMenu(false)} onSelect={group => { props.onSelectGroup(group); setGroupMenu(false); }} onCreate={() => openGroupForm('create')} onJoin={() => openGroupForm('join')} />

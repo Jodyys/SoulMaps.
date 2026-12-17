@@ -86,8 +86,9 @@ export function PlacesPanel(props: SheetProps) {
     <View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>{t('Places', 'Tempat')}</Text>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={props.onStartPlace} style={({ pressed }) => [{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: palette.mint, opacity: pressed ? 0.72 : 1 }]}>
-          <Text style={{ color: palette.teal, fontSize: 13.5, fontWeight: '600' }}>+ {t('Add', 'Tambah')}</Text>
+        <Pressable accessibilityRole="button" hitSlop={8} onPress={props.onStartPlace} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 8, opacity: pressed ? 0.55 : 1 }]}>
+          <AppIcon name="add" size={17} color={palette.teal} />
+          <Text style={{ color: palette.teal, fontSize: 14, fontWeight: '600' }}>{t('Add', 'Tambah')}</Text>
         </Pressable>
       </View>
 

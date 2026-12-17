@@ -122,7 +122,7 @@ export function formatWhen(value: string) {
 export const u = StyleSheet.create({
   sectionHead: { flexDirection: 'row', alignItems: 'baseline', gap: 12, marginBottom: 8 },
   eyebrow: { color: palette.muted, fontSize: 11.5, fontWeight: '700', marginBottom: 2 },
-  title: { color: palette.muted, fontSize: 12.5, fontWeight: '700', letterSpacing: 0.3, textTransform: 'uppercase' },
+  title: { color: palette.ink, fontSize: 16, fontWeight: '700', letterSpacing: -0.3 },
   aside: { color: palette.muted, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] },
   card: {
     backgroundColor: palette.white, paddingVertical: 4,

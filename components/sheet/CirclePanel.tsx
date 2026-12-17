@@ -118,14 +118,7 @@ export function CirclePanel(props: SheetProps) {
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>{t('Circle', 'Grup')}</Text>
-        <Pressable
-          accessibilityRole="button"
-          hitSlop={8}
-          onPress={() => alert(t('Invite to circle', 'Undang anggota'), t('Share code ', 'Bagikan kode ') + props.group.invite_code)}
-          style={({ pressed }) => [{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: palette.mint, opacity: pressed ? 0.72 : 1 }]}
-        >
-          <Text style={{ color: palette.teal, fontSize: 13.5, fontWeight: '600' }}>+ {t('Invite', 'Undang')}</Text>
-        </Pressable>
+        <Text style={{ color: palette.muted, fontSize: 13 }}>{props.members.length} {t('members', 'anggota')}</Text>
       </View>
 
       {partner && partnerMeta ? (
@@ -151,25 +144,19 @@ export function CirclePanel(props: SheetProps) {
             </View>
           </Pressable>
 
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 10 }}>
+          <View style={{ flexDirection: 'row', marginTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: palette.line }}>
             {([
-              { kind: 'route', icon: 'navigate', label: t('Directions', 'Arah'), primary: true },
-              { kind: 'call', icon: 'call', label: t('Call', 'Telepon'), primary: false },
-              { kind: 'whatsapp', icon: 'logo-whatsapp', label: 'WhatsApp', primary: false },
+              { kind: 'route', icon: 'navigate', label: t('Directions', 'Arah') },
+              { kind: 'call', icon: 'call', label: t('Call', 'Telepon') },
+              { kind: 'whatsapp', icon: 'logo-whatsapp', label: 'WhatsApp' },
             ] as const).map(action => <Pressable
               key={action.kind}
               accessibilityRole="button"
               onPress={() => contact(partner.user_id, action.kind)}
-              style={({ pressed }) => [{
-                flex: 1, minHeight: 42, borderRadius: 99,
-                backgroundColor: action.primary ? palette.ink : palette.soft,
-                flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                opacity: pressed ? 0.8 : 1,
-                transform: [{ scale: pressed ? 0.97 : 1 }],
-              }]}
+              style={({ pressed }) => [{ flex: 1, minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: pressed ? palette.soft : palette.white }]}
             >
-              <AppIcon name={action.icon} size={15} color={action.primary ? palette.pureWhite : palette.ink} />
-              <Text style={{ color: action.primary ? palette.pureWhite : palette.ink, fontSize: 13.5, fontWeight: '700' }}>{action.label}</Text>
+              <AppIcon name={action.icon} size={17} color={palette.teal} />
+              <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{action.label}</Text>
             </Pressable>)}
           </View>
         </View>
