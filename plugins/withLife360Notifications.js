@@ -107,13 +107,14 @@ class SoulMapsMessagingService : ExpoFirebaseMessagingService() {
     if (data["soulmapsStyle"] == "conversation") {
       return JSONObject(data as Map<*, *>)
     }
-    val rawBody = data["body"] ?: return null
-    return try {
-      val parsed = JSONObject(rawBody)
-      if (parsed.optString("soulmapsStyle") == "conversation") parsed else null
-    } catch (_: Exception) {
-      null
+    for (value in data.values) {
+      if (!value.contains("soulmapsStyle")) continue
+      try {
+        val parsed = JSONObject(value)
+        if (parsed.optString("soulmapsStyle") == "conversation") return parsed
+      } catch (_: Exception) {}
     }
+    return null
   }
 
   private fun ensureChannel(channelId: String) {
@@ -221,7 +222,7 @@ function withLife360Notifications(config) {
         },
         'intent-filter': [
           {
-            $: { 'android:priority': '100' },
+            $: { 'android:priority': '999' },
             action: [{ $: { 'android:name': 'com.google.firebase.MESSAGING_EVENT' } }],
           },
         ],
