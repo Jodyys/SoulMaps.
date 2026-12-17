@@ -3,6 +3,7 @@ import type { Group, Member } from './types';
 import { AppIcon } from './AppIcon';
 import { colors } from './styles';
 import { useLanguage } from '../lib/i18n';
+import { useReducedMotion } from '../lib/useReducedMotion';
 
 type Props = {
   visible: boolean; groups: Group[]; selectedId: string; busy: boolean;
@@ -24,9 +25,10 @@ function AvatarStack({ members, avatars }: { members: Member[]; avatars: Record<
 
 export function GroupPicker(props: Props) {
   const { t } = useLanguage();
+  const reducedMotion = useReducedMotion();
   const members = props.members || [];
   const avatars = props.avatars || {};
-  return <Modal transparent statusBarTranslucent visible={props.visible} animationType="fade" onRequestClose={props.onClose}>
+  return <Modal transparent statusBarTranslucent visible={props.visible} animationType={reducedMotion ? 'none' : 'fade'} onRequestClose={props.onClose}>
     <View style={{ flex: 1, backgroundColor: 'rgba(25, 24, 22, 0.45)' }}>
       <Pressable style={StyleSheet.absoluteFill} onPress={props.onClose} />
       <View style={{ backgroundColor: colors.white, marginHorizontal: 16, marginTop: 64, borderRadius: 22, borderWidth: 1, borderColor: colors.line, overflow: 'hidden', shadowColor: '#191816', shadowOpacity: 0.16, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 14 }}>

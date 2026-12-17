@@ -13,6 +13,7 @@ import { LeafletMap, type LeafletMapRef } from './LeafletMap';
 import { useAppDialog } from './AppDialog';
 import { useLanguage } from '../lib/i18n';
 import { SosCountdown } from './SosCountdown';
+import { useReducedMotion } from '../lib/useReducedMotion';
 
 type Props = {
   group: Group; groups: Group[]; userId: string; members: Member[]; avatars: Record<string, string>; phones: Record<string, string>;
@@ -62,6 +63,7 @@ export function GroupDetail(props: Props) {
   const { t } = useLanguage();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
   const tabBarHeight = TAB_BAR_HEIGHT + insets.bottom;
   const [tab, setTab] = useState<SheetTab>('people');
   const [expanded, setExpanded] = useState(false);
@@ -87,6 +89,16 @@ export function GroupDetail(props: Props) {
     setReaction({ icon, color: isLove ? colors.coral : colors.teal, message, senderId });
     props.mapRef.current?.playReactionSound(kind);
     if (reactionTimer.current) clearTimeout(reactionTimer.current);
+    reactionSlide.stopAnimation();
+    reactionScale.stopAnimation();
+    reactionOpacity.stopAnimation();
+    if (reducedMotion) {
+      reactionSlide.setValue(0);
+      reactionScale.setValue(1);
+      reactionOpacity.setValue(1);
+      reactionTimer.current = setTimeout(() => setReaction(null), 1600);
+      return;
+    }
     reactionSlide.setValue(18);
     reactionScale.setValue(0.86);
     reactionOpacity.setValue(0);
@@ -121,6 +133,22 @@ export function GroupDetail(props: Props) {
   const dragStart = useRef(maxTranslate);
 
   useEffect(() => {
+    if (!reducedMotion) return;
+    translateY.stopAnimation();
+    const target = expanded ? 0 : minimized ? peekTranslate : maxTranslate;
+    translateY.setValue(target);
+    currentTranslate.current = target;
+    reactionSlide.stopAnimation();
+    reactionScale.stopAnimation();
+    reactionOpacity.stopAnimation();
+    if (reaction) {
+      reactionSlide.setValue(0);
+      reactionScale.setValue(1);
+      reactionOpacity.setValue(1);
+    }
+  }, [reducedMotion]);
+
+  useEffect(() => {
     const sub = translateY.addListener(({ value }) => { currentTranslate.current = value; });
     return () => translateY.removeListener(sub);
   }, [translateY]);
@@ -134,12 +162,19 @@ export function GroupDetail(props: Props) {
   const moveSheet = (level: 'full' | 'half' | 'peek') => {
     setExpanded(level === 'full');
     setMinimized(level === 'peek');
+    const target = level === 'full' ? 0 : level === 'peek' ? peekTranslate : maxTranslate;
+    translateY.stopAnimation();
+    if (reducedMotion) {
+      translateY.setValue(target);
+      currentTranslate.current = target;
+      return;
+    }
     Animated.spring(translateY, {
-      toValue: level === 'full' ? 0 : level === 'peek' ? peekTranslate : maxTranslate,
+      toValue: target,
       useNativeDriver: true,
-      damping: 24,
-      stiffness: 240,
-      mass: 0.85,
+      damping: 26,
+      stiffness: 260,
+      mass: 0.8,
     }).start();
   };
 
