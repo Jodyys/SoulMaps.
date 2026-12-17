@@ -4,7 +4,9 @@ import Constants from 'expo-constants';
 import { supabase } from './supabase';
 
 const LOCAL_ALERTS_KEY = 'kabarin-local-alerts';
+const LOCAL_ALERTS_OFF_KEY = 'kabarin-local-alerts-off';
 const PUSH_TOKEN_KEY = 'kabarin-push-token';
+const PUSH_OFF_KEY = 'kabarin-push-off';
 const CHANNEL_ID = 'places';
 const projectId = Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId;
 const pushAvailable = Constants.appOwnership !== 'expo' && !!projectId;
@@ -56,16 +58,36 @@ export async function notifyAboutLowBattery(memberName: string, batteryPct: numb
 }
 
 export function useNotifications(userId: string | undefined, showError: (message: string) => void) {
-  const [localAlerts, setLocalAlerts] = useState(() => localStorage.getItem(LOCAL_ALERTS_KEY) === '1');
+  const [localAlerts, setLocalAlerts] = useState(() => localStorage.getItem(LOCAL_ALERTS_OFF_KEY) !== '1');
   const [pushEnabled, setPushEnabled] = useState(() => pushAvailable && !!localStorage.getItem(PUSH_TOKEN_KEY));
   const [pushBusy, setPushBusy] = useState(false);
 
   useEffect(() => {
     if (!userId) return;
-    const token = localStorage.getItem(PUSH_TOKEN_KEY);
-    if (pushAvailable && token) supabase.rpc('register_push_token', { push_token: token }).then(({ error }) => {
-      if (error) showError(`Token notifikasi belum tersambung: ${error.message}`);
-    });
+    let alive = true;
+    (async () => {
+      if (localStorage.getItem(LOCAL_ALERTS_OFF_KEY) !== '1') {
+        try {
+          await requestPermission();
+          if (!alive) return;
+          localStorage.setItem(LOCAL_ALERTS_KEY, '1');
+          setLocalAlerts(true);
+        } catch {}
+      }
+      if (pushAvailable && projectId && localStorage.getItem(PUSH_OFF_KEY) !== '1') {
+        try {
+          await requestPermission();
+          const token = localStorage.getItem(PUSH_TOKEN_KEY) || (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+          const { error } = await supabase.rpc('register_push_token', { push_token: token });
+          if (!alive) return;
+          if (!error) {
+            localStorage.setItem(PUSH_TOKEN_KEY, token);
+            setPushEnabled(true);
+          }
+        } catch {}
+      }
+    })();
+    return () => { alive = false; };
   }, [userId]);
 
   async function requestPermission() {
@@ -76,9 +98,15 @@ export function useNotifications(userId: string | undefined, showError: (message
   }
 
   async function toggleLocalAlerts(enabled: boolean) {
-    if (!enabled) { localStorage.removeItem(LOCAL_ALERTS_KEY); setLocalAlerts(false); return; }
+    if (!enabled) {
+      localStorage.removeItem(LOCAL_ALERTS_KEY);
+      localStorage.setItem(LOCAL_ALERTS_OFF_KEY, '1');
+      setLocalAlerts(false);
+      return;
+    }
     try {
       await requestPermission();
+      localStorage.removeItem(LOCAL_ALERTS_OFF_KEY);
       localStorage.setItem(LOCAL_ALERTS_KEY, '1');
       setLocalAlerts(true);
     } catch (error) {
@@ -103,13 +131,17 @@ export function useNotifications(userId: string | undefined, showError: (message
   async function togglePush(enabled: boolean) {
     setPushBusy(true);
     try {
-      if (!enabled) { await unregisterPush(); return; }
+      if (!enabled) {
+        if (await unregisterPush()) localStorage.setItem(PUSH_OFF_KEY, '1');
+        return;
+      }
       if (!pushAvailable) throw new Error('Notifikasi saat aplikasi tertutup memerlukan APK development build. Expo Go belum mendukung push jarak jauh.');
       if (!projectId) throw new Error('Project ID Expo belum ada. Jalankan eas init dan buat development build.');
       await requestPermission();
       const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
       const { error } = await supabase.rpc('register_push_token', { push_token: token });
       if (error) throw error;
+      localStorage.removeItem(PUSH_OFF_KEY);
       localStorage.setItem(PUSH_TOKEN_KEY, token);
       setPushEnabled(true);
     } catch (error) {

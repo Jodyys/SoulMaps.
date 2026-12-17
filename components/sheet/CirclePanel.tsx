@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
@@ -21,11 +21,26 @@ function distanceMeters(a: { latitude: number; longitude: number }, b: { latitud
   return Math.hypot(lat, lng);
 }
 
+const PING_LIMIT = 10;
+const PING_COOLDOWN_MS = 60_000;
+const PING_COUNT_KEY = 'soulmaps:ping-count';
+const PING_COOLDOWN_KEY = 'soulmaps:ping-cooldown';
+
 export function CirclePanel(props: SheetProps) {
   const { t } = useLanguage();
   const showDialog = useAppDialog();
   const [note, setNote] = useState('');
   const [focusedId, setFocusedId] = useState<string | null>(null);
+  const [cooldownUntil, setCooldownUntil] = useState(() => Number(localStorage.getItem(PING_COOLDOWN_KEY) || 0));
+  const [now, setNow] = useState(() => Date.now());
+  const remainingSec = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
+  const pingLocked = props.busy || remainingSec > 0;
+
+  useEffect(() => {
+    if (remainingSec <= 0) return;
+    const timer = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [remainingSec > 0]);
   const own = props.positions.find(point => point.user_id === props.userId);
   const partner = props.members.find(member => member.user_id === focusedId && member.user_id !== props.userId)
     || props.members.find(member => member.user_id !== props.userId);
@@ -41,10 +56,24 @@ export function CirclePanel(props: SheetProps) {
   function alert(title: string, message: string) {
     showDialog({ title, message, tone: 'info' });
   }
+  function sendPingLimited(message: string) {
+    if (pingLocked) return;
+    const nextCount = Number(localStorage.getItem(PING_COUNT_KEY) || 0) + 1;
+    if (nextCount >= PING_LIMIT) {
+      const until = Date.now() + PING_COOLDOWN_MS;
+      localStorage.setItem(PING_COUNT_KEY, '0');
+      localStorage.setItem(PING_COOLDOWN_KEY, String(until));
+      setCooldownUntil(until);
+      setNow(Date.now());
+    } else {
+      localStorage.setItem(PING_COUNT_KEY, String(nextCount));
+    }
+    props.onSendPing(message);
+  }
   function sendNote() {
     const message = note.trim();
-    if (!message || props.busy) return;
-    props.onSendPing(message);
+    if (!message || pingLocked) return;
+    sendPingLimited(message);
     setNote('');
   }
   function openPartnerWhatsApp() {
@@ -192,7 +221,9 @@ export function CirclePanel(props: SheetProps) {
 
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
-        <Text style={{ color: palette.secondary, fontSize: 13, fontWeight: '600' }}>{t('Quick Note', 'Kirim Kabar')}</Text>
+        <Text style={{ color: palette.secondary, fontSize: 13, fontWeight: '600' }}>
+          {remainingSec > 0 ? t(`Wait ${remainingSec}s`, `Tunggu ${remainingSec}d`) : t('Quick Note', 'Kirim Kabar')}
+        </Text>
         {partner && <Pressable accessibilityRole="button" hitSlop={8} onPress={openPartnerWhatsApp} style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}>
           <Text style={{ color: palette.teal, fontSize: 13, fontWeight: '600' }}>WhatsApp</Text>
         </Pressable>}
@@ -202,15 +233,15 @@ export function CirclePanel(props: SheetProps) {
         {quickNotes.map(item => <Pressable
           key={item.label}
           accessibilityRole="button"
-          disabled={props.busy}
-          onPress={() => props.onSendPing(item.message)}
+          disabled={pingLocked}
+          onPress={() => sendPingLimited(item.message)}
           style={({ pressed }) => [{
             minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 7,
             paddingHorizontal: 12, borderRadius: 10,
             backgroundColor: pressed ? palette.soft : palette.white,
             borderWidth: 1, borderColor: palette.line,
             transform: [{ scale: pressed ? 0.96 : 1 }],
-            opacity: props.busy ? 0.5 : 1,
+            opacity: pingLocked ? 0.45 : 1,
           }]}
         >
           <AppIcon name={item.icon} size={15} color={item.icon === 'heart' ? palette.coral : palette.teal} />
@@ -233,16 +264,16 @@ export function CirclePanel(props: SheetProps) {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('Send note', 'Kirim kabar')}
-          disabled={!note.trim() || props.busy}
+          disabled={!note.trim() || pingLocked}
           onPress={sendNote}
           style={({ pressed }) => [{
             width: 36, height: 36, borderRadius: 10,
-            backgroundColor: note.trim() ? palette.teal : palette.soft,
+            backgroundColor: note.trim() && !pingLocked ? palette.teal : palette.soft,
             alignItems: 'center', justifyContent: 'center',
             opacity: pressed ? 0.8 : 1,
           }]}
         >
-          <AppIcon name="arrow-up" size={18} color={note.trim() ? palette.pureWhite : palette.muted} />
+          <AppIcon name="arrow-up" size={18} color={note.trim() && !pingLocked ? palette.pureWhite : palette.muted} />
         </Pressable>
       </View>
     </View>

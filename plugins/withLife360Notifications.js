@@ -85,6 +85,9 @@ class SoulMapsMessagingService : ExpoFirebaseMessagingService() {
 
     val notification = NotificationCompat.Builder(this, channelId)
       .setSmallIcon(applicationInfo.icon)
+      .setLargeIcon(avatarBitmap)
+      .setContentTitle(senderName)
+      .setContentText(body)
       .setColor(0xFF0D9488.toInt())
       .setStyle(style)
       .setShortcutId(shortcutId)
