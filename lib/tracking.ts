@@ -27,7 +27,7 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, 
   if (!groupId) return;
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
-  const valid = data.locations.filter(loc => typeof loc.coords.accuracy !== 'number' || loc.coords.accuracy <= 120);
+  const valid = data.locations.filter(loc => typeof loc.coords.accuracy !== 'number' || loc.coords.accuracy <= 350);
   const latest = valid[valid.length - 1];
   if (!latest) return;
   const { battery_pct, battery_charging } = await currentBatteryInfo();

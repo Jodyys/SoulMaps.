@@ -210,9 +210,20 @@ function withLife360Notifications(config) {
   });
 
   config = withAndroidManifest(config, cfg => {
+    cfg.modResults.manifest.$ = cfg.modResults.manifest.$ || {};
+    cfg.modResults.manifest.$['xmlns:tools'] = 'http://schemas.android.com/tools';
     const app = cfg.modResults.manifest.application?.[0];
     if (!app) return cfg;
     app.service = app.service || [];
+    const expoSvc = 'expo.modules.notifications.service.ExpoFirebaseMessagingService';
+    if (!app.service.some(svc => svc.$?.['android:name'] === expoSvc)) {
+      app.service.push({
+        $: {
+          'android:name': expoSvc,
+          'tools:node': 'remove',
+        },
+      });
+    }
     const exists = app.service.some(svc => svc.$?.['android:name'] === SERVICE_CLASS);
     if (!exists) {
       app.service.push({

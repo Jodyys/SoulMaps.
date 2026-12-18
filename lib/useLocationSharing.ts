@@ -49,7 +49,10 @@ export function useLocationSharing(
     const sub = AppState.addEventListener('change', state => {
       if (state === 'active') publishOnce(selected.id, session.user.id).catch(() => {});
     });
-    return () => sub.remove();
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') publishOnce(selected.id, session.user.id).catch(() => {});
+    }, 45_000);
+    return () => { sub.remove(); clearInterval(timer); };
   }, [selected?.id, session?.user.id, sharing]);
 
   useEffect(() => {
@@ -98,7 +101,7 @@ export function useLocationSharing(
         const groupId = selected.id;
         const userId = session.user.id;
         const publish = async (position: Location.LocationObject) => {
-          if (position.coords.accuracy !== null && position.coords.accuracy > 120) return;
+          if (position.coords.accuracy !== null && position.coords.accuracy > 350) return;
           const { battery_pct, battery_charging } = await currentBatteryInfo();
           const speed_kmh = position.coords.speed !== null && position.coords.speed >= 0 ? Math.round(position.coords.speed * 3.6) : null;
           const payload = {
@@ -113,10 +116,10 @@ export function useLocationSharing(
           refresh(groupId);
         };
         const initialPosition = await Promise.race([
-          Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).catch(() => null),
-          new Promise<null>(resolve => setTimeout(() => resolve(null), 8000)),
+          Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(() => null),
+          new Promise<null>(resolve => setTimeout(() => resolve(null), 6000)),
         ]) || await Location.getLastKnownPositionAsync().catch(() => null);
-        if (initialPosition && Date.now() - initialPosition.timestamp < 60_000) await publish(initialPosition);
+        if (initialPosition && Date.now() - initialPosition.timestamp < 120_000) await publish(initialPosition);
         if (await TaskManager.isAvailableAsync()) {
           const backgroundPermission = silent
             ? await Location.getBackgroundPermissionsAsync().catch(() => ({ status: 'denied' as const }))
@@ -125,8 +128,8 @@ export function useLocationSharing(
             localStorage.setItem(TRACKING_GROUP_KEY, groupId);
             try {
               await Location.startLocationUpdatesAsync(LOCATION_TASK, {
-                accuracy: Location.Accuracy.High,
-                timeInterval: 5000,
+                accuracy: Location.Accuracy.Balanced,
+                timeInterval: 10000,
                 distanceInterval: 10,
                 deferredUpdatesInterval: 0,
                 deferredUpdatesDistance: 0,
