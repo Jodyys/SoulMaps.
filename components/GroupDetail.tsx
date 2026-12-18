@@ -403,12 +403,9 @@ export function GroupDetail(props: Props) {
 
     {settingsOpen && <View style={StyleSheet.absoluteFill}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('Close settings', 'Tutup setelan')} onPress={closeSettings} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(17,19,21,0.38)' }]} />
-      <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: drawerWidth, backgroundColor: colors.white, paddingTop: insets.top + 12, paddingBottom: insets.bottom, transform: [{ translateX: drawerX }], elevation: 20, shadowColor: colors.ink, shadowOpacity: 0.2, shadowRadius: 18, shadowOffset: { width: 4, height: 0 } }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={t('Close settings', 'Tutup setelan')} onPress={closeSettings} style={{ alignSelf: 'flex-end', width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
-          <AppIcon name="close" size={22} color={colors.ink} />
-        </Pressable>
+      <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: drawerWidth, backgroundColor: colors.white, paddingTop: insets.top + 24, paddingBottom: insets.bottom, transform: [{ translateX: drawerX }], elevation: 20, shadowColor: colors.ink, shadowOpacity: 0.2, shadowRadius: 18, shadowOffset: { width: 4, height: 0 } }}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 28 }}>
-          <AccountPanel {...props} tab="settings" onManageGroups={openGroupForm} onMemberSelect={focusMember} />
+          <AccountPanel {...props} tab="settings" onCloseSettings={closeSettings} onManageGroups={openGroupForm} onMemberSelect={focusMember} />
         </ScrollView>
       </Animated.View>
     </View>}
