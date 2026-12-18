@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, IconTile, formatWhen, palette } from './ui';
 import { AppIcon } from '../AppIcon';
@@ -95,8 +95,8 @@ export function RoutesPanel(props: SheetProps) {
     return sum + trip.durationMin;
   }, 0) : 0;
 
-  return <View style={{ gap: 16 }}>
-    <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: palette.line }}>
+  return <View style={{ gap: 20 }}>
+    <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 12, padding: 3 }}>
       {([
         { key: 'timeline', label: t('Timeline', 'Linimasa') },
         { key: 'weekly', label: t('Weekly', 'Mingguan') },
@@ -107,9 +107,9 @@ export function RoutesPanel(props: SheetProps) {
           accessibilityRole="tab"
           accessibilityState={{ selected: active }}
           onPress={() => setMode(item.key)}
-          style={{ flex: 1, minHeight: 44, borderBottomWidth: active ? 2 : 0, borderBottomColor: palette.teal, alignItems: 'center', justifyContent: 'center' }}
+          style={{ flex: 1, minHeight: 42, borderRadius: 9, backgroundColor: active ? palette.white : 'transparent', alignItems: 'center', justifyContent: 'center' }}
         >
-          <Text style={{ color: active ? palette.teal : palette.muted, fontSize: 14, fontWeight: active ? '700' : '500' }}>{item.label}</Text>
+          <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 14, fontWeight: active ? '700' : '500' }}>{item.label}</Text>
         </Pressable>;
       })}
     </View>
@@ -140,7 +140,7 @@ export function RoutesPanel(props: SheetProps) {
         })}
       </ScrollView>}
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 2, borderTopWidth: 1, borderBottomWidth: 1, borderColor: palette.line, paddingVertical: 6 }}>
         {calendarDays.map(day => {
           const active = day.dateKey === selectedDay;
           const match = days.find(d => d.dateKey === day.dateKey);
@@ -151,24 +151,24 @@ export function RoutesPanel(props: SheetProps) {
             accessibilityState={{ selected: active }}
             onPress={() => setSelectedDay(day.dateKey)}
             style={({ pressed }) => [{
-              flex: 1, paddingVertical: 8, borderRadius: 12,
+              flex: 1, minHeight: 58, paddingVertical: 6, borderRadius: 8,
               alignItems: 'center', justifyContent: 'center', gap: 2,
-              backgroundColor: active ? palette.teal : palette.soft,
+              backgroundColor: active ? palette.ink : 'transparent',
               opacity: pressed ? 0.8 : 1,
             }]}
           >
-            <Text numberOfLines={1} style={{ color: active ? 'rgba(255,255,255,0.88)' : palette.muted, fontSize: 9.5, fontWeight: '700' }}>
+            <Text numberOfLines={1} style={{ color: active ? palette.pureWhite : palette.muted, fontSize: 9.5, fontWeight: '700' }}>
               {day.top === 'HARI INI' ? 'HARI' : day.top === 'TODAY' ? 'NOW' : day.top === 'KEMARIN' ? 'KMRN' : day.top.slice(0, 3)}
             </Text>
             <Text style={{ color: active ? palette.pureWhite : (hasActivity ? palette.ink : palette.muted), fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{day.num}</Text>
-            <View style={{ width: 4, height: 4, borderRadius: 2, marginTop: 1, backgroundColor: active ? palette.pureWhite : (hasActivity ? palette.tealAccent : 'transparent') }} />
+            <View style={{ width: 4, height: 4, borderRadius: 2, marginTop: 1, backgroundColor: active ? palette.tealBright : (hasActivity ? palette.tealAccent : 'transparent') }} />
           </Pressable>;
         })}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
-        <Text style={{ color: palette.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.5 }}>{activeDay?.label || activeCalendar.label}</Text>
-        <Text style={{ color: palette.muted, fontSize: 12.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+      <View style={{ gap: 4 }}>
+        <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.6 }}>{activeDay?.label || activeCalendar.label}</Text>
+        <Text style={{ color: palette.secondary, fontSize: 12.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
           {activeDay
             ? (movingTrips > 0
               ? `${movingTrips} ${movingTrips === 1 ? t('trip', 'perjalanan') : t('trips', 'perjalanan')} · ${activeDay.totalKm.toFixed(1)} km`

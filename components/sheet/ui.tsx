@@ -43,12 +43,12 @@ export function Card({ children, tone = 'white', flush = false }: { children: Re
 export function IconTile({ name, tone = 'neutral', size = 34 }: { name: IconName; tone?: 'teal' | 'coral' | 'neutral'; size?: number }) {
   return <View style={[
     u.iconTile,
-    { width: size, height: size, borderRadius: size / 2 },
+    { width: size, height: size, borderRadius: Math.round(size * 0.27) },
     tone === 'teal' && { backgroundColor: palette.mint },
     tone === 'coral' && { backgroundColor: palette.coralSoft },
     tone === 'neutral' && { backgroundColor: palette.soft },
   ]}>
-    <AppIcon name={name} size={Math.round(size * 0.52)} color={tone === 'coral' ? palette.coral : tone === 'teal' ? palette.teal : palette.ink} />
+    <AppIcon name={name} size={Math.round(size * 0.58)} color={tone === 'coral' ? palette.coral : tone === 'teal' ? palette.teal : palette.ink} />
   </View>;
 }
 
@@ -129,7 +129,7 @@ export const u = StyleSheet.create({
   },
   softCard: { backgroundColor: palette.soft, borderRadius: 16, padding: 14 },
   tealCard: { backgroundColor: palette.ink, borderRadius: 16, padding: 14 },
-  iconTile: { width: 34, height: 34, borderRadius: 17, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
+  iconTile: { width: 34, height: 34, borderRadius: 9, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { color: palette.ink, fontSize: 15.5, fontWeight: '700', letterSpacing: -0.3 },
   detail: { color: palette.muted, fontSize: 13, lineHeight: 18, marginTop: 2 },
   settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50 },
