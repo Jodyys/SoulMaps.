@@ -52,6 +52,7 @@ export function PremiumSheet(props: SheetProps & { bottomPadding?: number }) {
       {props.tab === 'routes' && <RoutesPanel {...props} />}
       {props.tab === 'places' && <PlacesPanel {...props} />}
       {props.tab === 'account' && <AccountPanel {...props} />}
+      {props.tab === 'settings' && <AccountPanel {...props} />}
     </Animated.View>
   </ScrollView>;
 }

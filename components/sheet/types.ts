@@ -1,6 +1,6 @@
 import type { Group, Journey, Member, Ping, Place, PlaceEvent, Position, RoutePoint } from '../types';
 
-export type SheetTab = 'people' | 'routes' | 'places' | 'account';
+export type SheetTab = 'people' | 'routes' | 'places' | 'account' | 'settings';
 
 export type SheetProps = {
   tab: SheetTab; group: Group; userId: string; members: Member[]; avatars: Record<string, string>; phones: Record<string, string>;

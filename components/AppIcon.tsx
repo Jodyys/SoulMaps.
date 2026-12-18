@@ -22,6 +22,7 @@ const iconMap: Partial<Record<IconName, CommunityName>> = {
   'location-outline': 'map-marker-outline',
   location: 'map-marker',
   'settings-outline': 'cog-outline',
+  'settings': 'cog',
   'layers-outline': 'layers-outline',
   'notifications-outline': 'bell-outline',
   'home': 'home-outline',

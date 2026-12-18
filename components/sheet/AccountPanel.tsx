@@ -39,7 +39,7 @@ export function AccountPanel(props: SheetProps) {
   const [phone, setPhone] = useState(props.phones[props.userId] || '');
   const [groupName, setGroupName] = useState(props.group.name);
   const [copied, setCopied] = useState(false);
-  const [view, setView] = useState<'home' | 'profile' | 'group' | 'invite'>('home');
+  const [view, setView] = useState<'settings' | 'profile' | 'group' | 'invite'>(props.tab === 'account' ? 'profile' : 'settings');
   useEffect(() => setName(me?.nickname || ''), [me?.nickname, props.group.id]);
   useEffect(() => setPhone(props.phones[props.userId] || ''), [props.phones[props.userId], props.userId]);
   useEffect(() => setGroupName(props.group.name), [props.group.id, props.group.name]);
@@ -51,24 +51,8 @@ export function AccountPanel(props: SheetProps) {
     setTimeout(() => setCopied(false), 1800);
   }
 
-  if (view === 'home') return <View style={{ gap: 22 }}>
-    <View>
-      <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5, marginBottom: 10, paddingHorizontal: 2 }}>{t('Account', 'Akun')}</Text>
-      <Card flush>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setView('profile')}
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 14, backgroundColor: pressed ? palette.soft : palette.white }]}
-        >
-          <Avatar member={me || { user_id: props.userId, nickname: t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={54} ring={palette.tealAccent} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, fontWeight: '700', letterSpacing: -0.3 }}>{me?.nickname || t('You', 'Kamu')}</Text>
-            <Text numberOfLines={1} style={u.detail}>{props.profileEmail}</Text>
-          </View>
-          <AppIcon name="chevron-forward" size={16} color={palette.muted} />
-        </Pressable>
-      </Card>
-    </View>
+  if (view === 'settings') return <View style={{ gap: 22 }}>
+    <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5, paddingHorizontal: 2 }}>{t('Settings', 'Pengaturan')}</Text>
 
     <View>
       <SectionTitle title={t('Location', 'Lokasi')} />
@@ -101,19 +85,16 @@ export function AccountPanel(props: SheetProps) {
       </Card>
     </View>
 
-    <Pressable accessibilityRole="button" disabled={props.busy} onPress={props.onSignOut} style={({ pressed }) => [{ minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.coralSoft, borderWidth: 1, borderColor: '#F4C7C1', opacity: pressed || props.busy ? 0.7 : 1 }]}>
-      <Text style={{ color: palette.coral, fontSize: 15, fontWeight: '600' }}>{t('Sign Out', 'Keluar Akun')}</Text>
-    </Pressable>
   </View>;
 
   return <View style={{ gap: 18 }}>
-    <Pressable accessibilityRole="button" onPress={() => setView('home')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 }}>
+    {view !== 'profile' && <Pressable accessibilityRole="button" onPress={() => setView('settings')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 }}>
       <AppIcon name="chevron-back" size={22} color={palette.teal} />
-      <Text style={{ color: palette.teal, fontSize: 16, fontWeight: '500' }}>{t('Account', 'Akun')}</Text>
-    </Pressable>
+      <Text style={{ color: palette.teal, fontSize: 16, fontWeight: '500' }}>{t('Settings', 'Pengaturan')}</Text>
+    </Pressable>}
 
     <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5, marginTop: -8 }}>
-      {view === 'profile' ? t('Edit Profile', 'Edit Profil') : view === 'group' ? t('Manage Circle', 'Kelola Grup') : t('Invite Code', 'Kode Undangan')}
+      {view === 'profile' ? t('Account', 'Akun') : view === 'group' ? t('Manage Circle', 'Kelola Grup') : t('Invite Code', 'Kode Undangan')}
     </Text>
 
     {view === 'profile' && <>
@@ -166,6 +147,10 @@ export function AccountPanel(props: SheetProps) {
           </Pressable>
         </View>
       </View>
+
+      <Pressable accessibilityRole="button" disabled={props.busy} onPress={props.onSignOut} style={({ pressed }) => [{ minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.coralSoft, borderWidth: 1, borderColor: '#F4C7C1', opacity: pressed || props.busy ? 0.7 : 1 }]}>
+        <Text style={{ color: palette.coral, fontSize: 15, fontWeight: '600' }}>{t('Sign Out', 'Keluar Akun')}</Text>
+      </Pressable>
     </>}
 
     {view === 'invite' && <Card>
