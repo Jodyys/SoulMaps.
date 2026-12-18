@@ -15,6 +15,7 @@ import { useAppDialog } from './AppDialog';
 import { useLanguage } from '../lib/i18n';
 import { SosCountdown } from './SosCountdown';
 import { useReducedMotion } from '../lib/useReducedMotion';
+import * as Clipboard from 'expo-clipboard';
 
 type Props = {
   group: Group; groups: Group[]; userId: string; members: Member[]; avatars: Record<string, string>; phones: Record<string, string>;
@@ -312,7 +313,7 @@ export function GroupDetail(props: Props) {
       <AppIcon name="chevron-down" size={16} color={colors.muted} />
     </Pressable>
     <View style={{ position: 'absolute', top: 14, right: 16 }}>
-      <FloatingButton icon="person-add-outline" label="Invite member" onPress={() => showDialog({ title: t('Invite to circle', 'Undang ke grup'), message: t(`Share code ${props.group.invite_code} with someone you trust.`, `Bagikan kode ${props.group.invite_code} ke orang yang kamu percaya.`), tone: 'info' })} />
+      <FloatingButton icon="person-add-outline" label={t('Invite member', 'Undang anggota')} onPress={() => showDialog({ title: t('Invite to circle', 'Undang ke grup'), message: t(`Circle code: ${props.group.invite_code}. Copy it to share with someone you trust.`, `Kode grup: ${props.group.invite_code}. Salin untuk dibagikan ke orang yang kamu percaya.`), tone: 'info', confirmLabel: t('Copy code', 'Salin kode'), onConfirm: () => { Clipboard.setStringAsync(props.group.invite_code).then(() => showDialog({ title: t('Code copied', 'Kode disalin'), message: t('Share it with someone you trust.', 'Bagikan ke orang yang kamu percaya.'), tone: 'success' })); } })} />
     </View></>
 
     {!expanded && <Animated.View style={{ position: 'absolute', left: 16, bottom: expandedHeight + 14, transform: [{ translateY }] }}>

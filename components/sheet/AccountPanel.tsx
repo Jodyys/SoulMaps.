@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import type { SheetProps } from './types';
-import { Action, Avatar, Card, IconTile, SectionTitle, palette, u } from './ui';
+import { Action, Avatar, Card, SectionTitle, palette, u } from './ui';
 import { AppIcon, type IconName } from '../AppIcon';
 import { useAppDialog } from '../AppDialog';
 import { useLanguage } from '../../lib/i18n';
@@ -18,11 +18,11 @@ function SettingsRow({ icon, tone = 'teal', title, detail, onPress, value, onCha
     accessibilityState={onChange ? { checked: value } : undefined}
     disabled={disabled || (!onPress && !onChange)}
     onPress={onPress || (onChange ? () => onChange(!value) : undefined)}
-    style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11, minHeight: 54 }, pressed && { backgroundColor: palette.soft }]}
+    style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4, paddingVertical: 12, minHeight: 58 }, pressed && { backgroundColor: palette.soft }]}
   >
-    <IconTile name={icon} tone={tone} size={32} />
+    <View style={{ width: 24, alignItems: 'center' }}><AppIcon name={icon} size={20} color={tone === 'coral' ? palette.coral : tone === 'neutral' ? palette.secondary : palette.teal} /></View>
     <View style={{ flex: 1, minWidth: 0 }}>
-      <Text numberOfLines={1} style={u.rowTitle}>{title}</Text>
+      <Text numberOfLines={2} style={[u.rowTitle, { fontSize: 14.5 }]}>{title}</Text>
       {detail && <Text numberOfLines={1} style={u.detail}>{detail}</Text>}
     </View>
     {onChange
@@ -52,13 +52,13 @@ export function AccountPanel(props: SheetProps) {
   }
 
   if (view === 'settings') return <View style={{ gap: 22 }}>
-    <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5, paddingHorizontal: 2 }}>{t('Settings', 'Pengaturan')}</Text>
+    <View style={{ paddingHorizontal: 2, gap: 3 }}><Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 }}>{t('Settings', 'Pengaturan')}</Text><Text style={{ color: palette.muted, fontSize: 12.5 }}>{props.group.name}</Text></View>
 
     <View>
       <SectionTitle title={t('Location', 'Lokasi')} />
       <Card flush>
         <SettingsRow icon="navigate-outline" title={t('Share My Location', 'Bagikan Lokasiku')} detail={props.sharing ? props.backgroundSharing ? t('Active in background', 'Aktif di latar belakang') : t('While app is open', 'Saat aplikasi terbuka') : t('Paused', 'Dijeda')} value={props.sharing} onChange={props.onSharingChange} disabled={props.busy} />
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 56 }} />
+        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
         <SettingsRow icon="location-outline" tone="neutral" title={t('Phone Permissions', 'Izin Lokasi')} detail={props.backgroundSharing ? t('Always allowed', 'Diizinkan di latar belakang') : t('Open device settings', 'Periksa pengaturan HP')} onPress={() => Linking.openSettings()} />
       </Card>
     </View>
@@ -67,11 +67,11 @@ export function AccountPanel(props: SheetProps) {
       <SectionTitle title={t('Notifications', 'Notifikasi')} />
       <Card flush>
         <SettingsRow icon="notifications-outline" title={t('Place Alerts', 'Kabar Tempat')} detail={t('Arrivals and departures', 'Saat anggota tiba atau pergi')} value={props.localAlerts} onChange={props.onLocalAlertsChange} disabled={props.busy} />
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 56 }} />
+        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
         <SettingsRow icon="send-outline" tone="neutral" title={t('Background Push', 'Notifikasi Saat Tertutup')} detail={props.pushAvailable ? t('Alerts while app is closed', 'Kabar saat aplikasi tertutup') : t('Available in APK', 'Tersedia di APK')} value={props.pushEnabled} onChange={props.onPushChange} disabled={props.busy || !props.pushAvailable} />
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 56 }} />
+        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
         <Pressable accessibilityRole="button" onPress={props.onTestLocalNotification} style={({ pressed }) => [{ paddingHorizontal: 14, paddingVertical: 13, backgroundColor: pressed ? palette.soft : palette.white }]}>
-          <Text style={{ color: palette.teal, fontSize: 15, fontWeight: '600', marginLeft: 44 }}>{t('Send Test Notification', 'Tes Notifikasi')}</Text>
+          <Text style={{ color: palette.teal, fontSize: 14, fontWeight: '600', marginLeft: 20 }}>{t('Send Test Notification', 'Tes Notifikasi')}</Text>
         </Pressable>
       </Card>
     </View>
@@ -80,7 +80,7 @@ export function AccountPanel(props: SheetProps) {
       <SectionTitle title={t('Circle', 'Grup')} />
       <Card flush>
         <SettingsRow icon="people-outline" title={t('Manage Circle', 'Kelola Grup')} detail={`${props.group.name} · ${props.members.length} ${t('members', 'anggota')}`} onPress={() => setView('group')} />
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 56 }} />
+        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
         <SettingsRow icon="ticket-outline" tone="neutral" title={t('Invite Code', 'Kode Undangan')} detail={props.group.invite_code} onPress={() => setView('invite')} />
       </Card>
     </View>
@@ -98,8 +98,8 @@ export function AccountPanel(props: SheetProps) {
     </Text>
 
     {view === 'profile' && <>
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <View style={{ gap: 20 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 16, backgroundColor: palette.soft }}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Change profile photo', 'Ganti foto profil')} disabled={props.busy} onPress={props.onChangeAvatar} style={({ pressed }) => [{ position: 'relative' }, (pressed || props.busy) && { opacity: 0.7 }]}>
             <Avatar member={me || { user_id: props.userId, nickname: name || t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={60} />
             <View style={{ position: 'absolute', right: -2, bottom: -2, width: 22, height: 22, borderRadius: 11, backgroundColor: palette.teal, borderWidth: 2, borderColor: palette.white, alignItems: 'center', justifyContent: 'center' }}>
@@ -112,8 +112,8 @@ export function AccountPanel(props: SheetProps) {
           </View>
         </View>
 
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginVertical: 14 }} />
-
+        <View>
+        <SectionTitle title={t('Personal details', 'Data pribadi')} />
         <Text style={{ color: palette.muted, fontSize: 12.5, fontWeight: '500', marginBottom: 6 }}>{t('Display Name', 'Nama Tampilan')}</Text>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <TextInput style={[field, { flex: 1 }]} value={name} onChangeText={setName} placeholder={t('Your name', 'Nama kamu')} placeholderTextColor={palette.muted} maxLength={40} />
@@ -134,7 +134,8 @@ export function AccountPanel(props: SheetProps) {
             <Text style={{ color: palette.white, fontSize: 14, fontWeight: '600' }}>{t('Save', 'Simpan')}</Text>
           </Pressable>
         </View>
-      </Card>
+        </View>
+      </View>
 
       <View>
         <SectionTitle title={t('Language', 'Bahasa')} />

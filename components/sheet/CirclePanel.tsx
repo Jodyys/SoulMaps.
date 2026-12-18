@@ -2,19 +2,20 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
-import { AppIcon, type IconName } from '../AppIcon';
+import { AppIcon } from '../AppIcon';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { stayLabel } from '../../lib/stayDuration';
 import { useLanguage } from '../../lib/i18n';
 import { useAppDialog } from '../AppDialog';
 import { whatsAppUrl } from '../../lib/contactPhone';
 import { roadDistanceKm } from '../../lib/roadMatch';
 
-const quickNotes: { icon: IconName; label: string; message: string }[] = [
+const quickNotes = [
   { icon: 'heart-outline', label: 'Sayang kamu', message: 'Sayang kamu!' },
-  { icon: 'shield-checkmark-outline', label: 'Hati-hati', message: 'Hati-hati ya!' },
-  { icon: 'navigate-outline', label: 'Aku otw', message: 'Aku otw!' },
-  { icon: 'call-outline', label: 'Telepon aku', message: 'Telepon aku ya!' },
-];
+  { icon: 'alert-outline', label: 'Hati-hati', message: 'Hati-hati ya!' },
+  { icon: 'bike-fast', label: 'Aku otw', message: 'Aku otw!' },
+  { icon: 'phone-outline', label: 'Telepon aku', message: 'Telepon aku ya!' },
+] as const;
 
 function distanceMeters(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
   const lat = (a.latitude - b.latitude) * 111_320;
@@ -230,15 +231,15 @@ export function CirclePanel(props: SheetProps) {
           disabled={pingLocked}
           onPress={() => sendPingLimited(item.message)}
           style={({ pressed }) => [{
-            minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 7,
-            paddingHorizontal: 12, borderRadius: 10,
+            minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 8,
+            paddingHorizontal: 12, borderRadius: 8,
             backgroundColor: pressed ? palette.soft : palette.white,
             borderWidth: 1, borderColor: palette.line,
             transform: [{ scale: pressed ? 0.96 : 1 }],
             opacity: pingLocked ? 0.45 : 1,
           }]}
         >
-          <AppIcon name={item.icon} size={16} color={palette.teal} />
+          <MaterialCommunityIcons name={item.icon} size={17} color={palette.ink} />
           <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{item.label}</Text>
         </Pressable>)}
       </ScrollView>

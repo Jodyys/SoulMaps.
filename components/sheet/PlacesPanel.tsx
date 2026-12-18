@@ -82,17 +82,17 @@ export function PlacesPanel(props: SheetProps) {
     </Pressable>
   </View>;
 
-  return <View style={{ gap: 22 }}>
+  return <View style={{ gap: 26 }}>
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 2 }}>
-        <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>{t('Places', 'Tempat')}</Text>
-        <Pressable accessibilityRole="button" hitSlop={8} onPress={props.onStartPlace} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 8, opacity: pressed ? 0.55 : 1 }]}>
-          <AppIcon name="add" size={17} color={palette.teal} />
-          <Text style={{ color: palette.teal, fontSize: 14, fontWeight: '600' }}>{t('Add', 'Tambah')}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18, paddingHorizontal: 2 }}>
+        <View><Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 }}>{t('Places', 'Tempat')}</Text><Text style={{ color: palette.muted, fontSize: 12.5, marginTop: 2 }}>{props.places.length} {t('saved places', 'tempat tersimpan')}</Text></View>
+        <Pressable accessibilityRole="button" onPress={props.onStartPlace} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: 12, borderRadius: 10, backgroundColor: palette.ink, opacity: pressed ? 0.7 : 1 }]}>
+          <AppIcon name="add" size={18} color={palette.white} />
+          <Text style={{ color: palette.white, fontSize: 13.5, fontWeight: '700' }}>{t('Add', 'Tambah')}</Text>
         </Pressable>
       </View>
 
-      {props.draftPlace && <View style={[u.card, { gap: 12, marginBottom: 12 }]}>
+      {props.draftPlace && <View style={{ gap: 12, marginBottom: 20, padding: 16, borderRadius: 16, backgroundColor: palette.soft }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <IconTile name="location" tone="teal" size={34} />
           <View style={{ flex: 1 }}>
@@ -112,7 +112,8 @@ export function PlacesPanel(props: SheetProps) {
           onChangeText={props.onPlaceNameChange}
         />
 
-        <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 10, borderWidth: 1, borderColor: palette.line, padding: 3, gap: 3 }}>
+        <Text style={{ color: palette.secondary, fontSize: 12.5, fontWeight: '600' }}>{t('Alert radius', 'Radius notifikasi')}</Text>
+        <View style={{ flexDirection: 'row', backgroundColor: palette.white, borderRadius: 10, padding: 3, gap: 3 }}>
           {[100, 150, 300, 500].map(r => {
             const active = props.placeRadius === r;
             return <Pressable
@@ -130,7 +131,7 @@ export function PlacesPanel(props: SheetProps) {
         <Action label={t('Save Place', 'Simpan Tempat')} disabled={props.busy || !props.placeName.trim()} onPress={props.onSavePlace} />
       </View>}
 
-      {props.places.length ? <Card flush>
+      {props.places.length ? <><SectionTitle title={t('Saved places', 'Tempat tersimpan')} /><Card flush>
         {props.places.map((place, index) => <View key={place.id}>
           {index > 0 && <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 58 }} />}
           <Pressable
@@ -138,7 +139,7 @@ export function PlacesPanel(props: SheetProps) {
             onPress={() => openEdit(place)}
             style={({ pressed }) => [{
               flexDirection: 'row', alignItems: 'center', gap: 12,
-              paddingHorizontal: 14, paddingVertical: 13,
+              paddingHorizontal: 4, paddingVertical: 15,
               backgroundColor: pressed ? palette.soft : palette.white,
             }]}
           >
@@ -150,7 +151,7 @@ export function PlacesPanel(props: SheetProps) {
             <AppIcon name="chevron-forward" size={16} color={palette.muted} />
           </Pressable>
         </View>)}
-      </Card> : <Card>
+      </Card></> : <Card>
         <EmptyState
           icon="location-outline"
           title={t('No Saved Places', 'Belum Ada Tempat')}
