@@ -11,6 +11,7 @@ export type DrivingSummary = {
   distanceKm: number;
   topSpeedKmh: number;
   minutes: number;
+  tripPoints: DrivingPoint[][];
 };
 
 export function weekBounds(weeksAgo: number, now = new Date()) {
@@ -46,6 +47,8 @@ export function summarizeDriving(points: DrivingPoint[], userIds: string[]): Dri
     let movingSamples = 0;
     let tripExtent = 0;
     let tripOrigin: DrivingPoint | null = null;
+    let currentTrip: DrivingPoint[] = [];
+    const tripPoints: DrivingPoint[][] = [];
 
     const finish = () => {
       if (movingSamples >= 3 && tripDistance >= 1 && tripExtent >= 0.75 && lastMove - tripStart >= 3 * 60_000) {
@@ -53,6 +56,7 @@ export function summarizeDriving(points: DrivingPoint[], userIds: string[]): Dri
         distance += tripDistance;
         topSpeed = Math.max(topSpeed, tripTopSpeed);
         minutes += Math.round((lastMove - tripStart) / 60_000);
+        tripPoints.push(currentTrip);
       }
       tripStart = 0;
       lastMove = 0;
@@ -61,6 +65,7 @@ export function summarizeDriving(points: DrivingPoint[], userIds: string[]): Dri
       movingSamples = 0;
       tripExtent = 0;
       tripOrigin = null;
+      currentTrip = [];
     };
 
     for (let i = 1; i < own.length; i++) {
@@ -77,8 +82,9 @@ export function summarizeDriving(points: DrivingPoint[], userIds: string[]): Dri
         continue;
       }
       if (lastMove && currentTime - lastMove > 10 * 60_000) finish();
-      if (!movingSamples) { tripStart = Date.parse(previous.recorded_at); tripOrigin = previous; }
+      if (!movingSamples) { tripStart = Date.parse(previous.recorded_at); tripOrigin = previous; currentTrip = [previous]; }
       lastMove = currentTime;
+      currentTrip.push(current);
       tripDistance += segmentKm;
       if (tripOrigin) tripExtent = Math.max(tripExtent, distanceKm(tripOrigin, current));
       tripTopSpeed = Math.max(tripTopSpeed, speed);
@@ -86,6 +92,6 @@ export function summarizeDriving(points: DrivingPoint[], userIds: string[]): Dri
     }
     finish();
 
-    return { userId, drives, distanceKm: Math.round(distance * 10) / 10, topSpeedKmh: Math.round(topSpeed), minutes };
+    return { userId, drives, distanceKm: Math.round(distance * 10) / 10, topSpeedKmh: Math.round(topSpeed), minutes, tripPoints };
   });
 }

@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { summarizeDriving, weekBounds, type DrivingPoint } from '../../lib/drivingReport';
 import { useLanguage } from '../../lib/i18n';
 import { AppIcon } from '../AppIcon';
+import { roadDistanceKm } from '../../lib/roadMatch';
 import type { SheetProps } from './types';
 import { Avatar, Card, SectionTitle, palette } from './ui';
 
@@ -52,6 +53,23 @@ export function DrivingReport(props: SheetProps) {
   }, [props.group.id, bounds.start.getTime(), bounds.end.getTime()]);
 
   const summaries = useMemo(() => summarizeDriving(points, props.members.map(member => member.user_id)), [points, props.members]);
+  const [roadDistances, setRoadDistances] = useState<Record<string, number | null>>({});
+  useEffect(() => {
+    let cancelled = false;
+    setRoadDistances({});
+    const trips = summaries.flatMap(summary => summary.tripPoints.map((trip, index) => ({ key: `${summary.userId}-${index}`, trip })));
+    Promise.all(trips.map(async item => [item.key, await roadDistanceKm(item.trip)] as const)).then(results => {
+      if (!cancelled) setRoadDistances(Object.fromEntries(results));
+    });
+    return () => { cancelled = true; };
+  }, [summaries]);
+  const allTrips = summaries.flatMap(summary => summary.tripPoints.map((_, index) => `${summary.userId}-${index}`));
+  const roadReady = allTrips.every(key => roadDistances[key] !== undefined);
+  const roadComplete = allTrips.every(key => typeof roadDistances[key] === 'number');
+  const displayedDistances = summaries.map(summary => ({
+    userId: summary.userId,
+    km: summary.tripPoints.reduce((sum, _, index) => sum + (roadDistances[`${summary.userId}-${index}`] ?? 0), 0),
+  }));
   const totals = summaries.reduce((sum, item) => ({
     drives: sum.drives + item.drives,
     distanceKm: sum.distanceKm + item.distanceKm,
@@ -80,7 +98,8 @@ export function DrivingReport(props: SheetProps) {
               <Text style={s.distanceLabel}>{t('Total distance', 'Total jarak')}</Text>
               <Text style={s.period}>{weekLabel}</Text>
             </View>
-            <Text style={s.distanceValue}>{totals.distanceKm.toFixed(1)} <Text style={s.distanceUnit}>km</Text></Text>
+            <Text style={s.distanceValue}>{(roadComplete ? displayedDistances.reduce((sum, item) => sum + item.km, 0) : totals.distanceKm).toFixed(1)} <Text style={s.distanceUnit}>km</Text></Text>
+            <Text style={s.distanceSource}>{roadComplete ? t('Estimated road distance', 'Estimasi jarak jalan') : roadReady ? t('GPS estimate · road route unavailable', 'Estimasi GPS · rute jalan tak tersedia') : t('GPS estimate · calculating road distance', 'Estimasi GPS · menghitung jarak jalan')}</Text>
             <View style={s.summaryDivider} />
             <View style={s.summaryDetails}>
               <Metric label={t('Drives', 'Perjalanan')} value={String(totals.drives)} />
@@ -106,7 +125,7 @@ export function DrivingReport(props: SheetProps) {
                     <View style={s.memberCopy}>
                       <Text numberOfLines={1} style={s.memberName}>{member.nickname}</Text>
                       <Text style={s.memberStats}>
-                        {data?.drives ? `${data.drives} ${t('drives', 'perjalanan')} · ${data.distanceKm.toFixed(1)} km · max ${data.topSpeedKmh} km/h` : t('No drives this week', 'Belum ada perjalanan')}
+                        {data?.drives ? `${data.drives} ${t('drives', 'perjalanan')} · ${(roadComplete ? displayedDistances.find(item => item.userId === member.user_id)?.km ?? data.distanceKm : data.distanceKm).toFixed(1)} km · max ${data.topSpeedKmh} km/h` : t('No drives this week', 'Belum ada perjalanan')}
                       </Text>
                     </View>
                     <AppIcon name="chevron-forward" size={16} color={palette.muted} />
@@ -133,6 +152,7 @@ const s = StyleSheet.create({
   distanceLabel: { color: palette.muted, fontSize: 13, fontWeight: '500' },
   distanceValue: { color: palette.ink, fontSize: 38, fontWeight: '700', fontVariant: ['tabular-nums'], letterSpacing: -1.2, marginTop: 4 },
   distanceUnit: { color: palette.teal, fontSize: 19, fontWeight: '600' },
+  distanceSource: { color: palette.muted, fontSize: 12, marginTop: 2 },
   summaryDivider: { height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginVertical: 14 },
   summaryDetails: { flexDirection: 'row' },
   metric: { flex: 1, gap: 2 },

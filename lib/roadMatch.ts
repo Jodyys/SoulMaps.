@@ -3,6 +3,34 @@ import type { RoutePoint } from '../components/types';
 export type RoadPoint = { latitude: number; longitude: number };
 const cache = new Map<string, Promise<RoadPoint[][]>>();
 const MAX_REQUESTS_PER_ROUTE = 12;
+const distanceCache = new Map<string, Promise<number | null>>();
+
+// OSRM measures the drivable road, while GPS point sums measure chords between samples.
+export function roadDistanceKm(points: RoutePoint[]): Promise<number | null> {
+  if (points.length < 2) return Promise.resolve(null);
+  const step = Math.max(1, Math.ceil((points.length - 1) / 18));
+  const sampled = points.filter((_, index) => index % step === 0);
+  if (sampled[sampled.length - 1] !== points[points.length - 1]) sampled.push(points[points.length - 1]);
+  const key = sampled.map(point => `${point.longitude.toFixed(5)},${point.latitude.toFixed(5)}`).join(';');
+  const existing = distanceCache.get(key);
+  if (existing) return existing;
+  const request = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      const response = await fetch(`https://router.project-osrm.org/route/v1/driving/${key}?overview=false&steps=false`, { signal: controller.signal });
+      if (!response.ok) return null;
+      const data = await response.json() as { code?: string; routes?: { distance?: number }[] };
+      const meters = data.code === 'Ok' ? data.routes?.[0]?.distance : undefined;
+      return typeof meters === 'number' && Number.isFinite(meters) && meters > 0 ? meters / 1000 : null;
+    } catch { return null; }
+    finally { clearTimeout(timer); }
+  })();
+  distanceCache.set(key, request);
+  request.then(value => { if (value === null && distanceCache.get(key) === request) distanceCache.delete(key); });
+  if (distanceCache.size > 80) distanceCache.delete(distanceCache.keys().next().value!);
+  return request;
+}
 
 function meters(a: RoadPoint, b: RoadPoint) {
   const lat = (a.latitude - b.latitude) * 111_320;

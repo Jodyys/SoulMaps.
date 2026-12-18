@@ -2,17 +2,17 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
-import { AppIcon, type IconName } from '../AppIcon';
+import { AppIcon } from '../AppIcon';
 import { stayLabel } from '../../lib/stayDuration';
 import { useLanguage } from '../../lib/i18n';
 import { useAppDialog } from '../AppDialog';
 import { whatsAppUrl } from '../../lib/contactPhone';
+import { roadDistanceKm } from '../../lib/roadMatch';
 
-const quickNotes: { icon: IconName; label: string; message: string }[] = [
-  { icon: 'heart', label: 'Sayang kamu', message: 'Sayang kamu!' },
-  { icon: 'shield-checkmark', label: 'Hati-hati', message: 'Hati-hati ya!' },
-  { icon: 'navigate', label: 'Lagi ke sana', message: 'Aku lagi ke sana!' },
-  { icon: 'call', label: 'Telepon aku', message: 'Telepon aku ya!' },
+const quickNotes: { label: string; message: string }[] = [
+  { label: 'Sayang kamu', message: 'Sayang kamu!' },
+  { label: 'Hati-hati', message: 'Hati-hati ya!' },
+  { label: 'Aku OTW', message: 'Aku OTW!' },
 ];
 
 function distanceMeters(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
@@ -33,6 +33,7 @@ export function CirclePanel(props: SheetProps) {
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(() => Number(localStorage.getItem(PING_COOLDOWN_KEY) || 0));
   const [now, setNow] = useState(() => Date.now());
+  const [memberRoadDistances, setMemberRoadDistances] = useState<Record<string, number | null>>({});
   const remainingSec = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
   const pingLocked = props.busy || remainingSec > 0;
 
@@ -42,6 +43,19 @@ export function CirclePanel(props: SheetProps) {
     return () => clearInterval(timer);
   }, [remainingSec > 0]);
   const own = props.positions.find(point => point.user_id === props.userId);
+  useEffect(() => {
+    let cancelled = false;
+    setMemberRoadDistances({});
+    if (!own) return;
+    const others = props.positions.filter(point => point.user_id !== props.userId);
+    Promise.all(others.map(async point => [point.user_id, await roadDistanceKm([
+      { latitude: own.latitude, longitude: own.longitude, recorded_at: own.updated_at },
+      { latitude: point.latitude, longitude: point.longitude, recorded_at: point.updated_at },
+    ])] as const)).then(results => {
+      if (!cancelled) setMemberRoadDistances(Object.fromEntries(results));
+    });
+    return () => { cancelled = true; };
+  }, [props.positions, props.userId]);
   const partner = props.members.find(member => member.user_id === focusedId && member.user_id !== props.userId)
     || props.members.find(member => member.user_id !== props.userId);
   const others = props.members
@@ -82,7 +96,7 @@ export function CirclePanel(props: SheetProps) {
     if (!phone) return alert('Nomor WhatsApp belum ada', 'Minta ' + partner.nickname + ' mengisi nomor di profil.');
     Linking.openURL(whatsAppUrl(phone)).catch(() => alert('WhatsApp tidak terbuka', 'Periksa aplikasi WhatsApp di ponselmu.'));
   }
-  function contact(memberId: string, kind: 'route' | 'call' | 'whatsapp') {
+  function contact(memberId: string, kind: 'route' | 'whatsapp') {
     const member = props.members.find(person => person.user_id === memberId);
     const point = props.positions.find(position => position.user_id === memberId);
     const phone = props.phones[memberId];
@@ -91,7 +105,7 @@ export function CirclePanel(props: SheetProps) {
     const freshOwn = own && Date.now() - Date.parse(own.updated_at) < 10 * 60_000 ? own : null;
     const url = kind === 'route'
       ? `https://www.google.com/maps/dir/?api=1${freshOwn ? `&origin=${freshOwn.latitude},${freshOwn.longitude}` : ''}&destination=${point!.latitude},${point!.longitude}&travelmode=driving`
-      : kind === 'call' ? 'tel:' + phone : whatsAppUrl(phone!);
+      : whatsAppUrl(phone!);
     Linking.openURL(url).catch(() => alert('Aplikasi tidak terbuka', 'Periksa aplikasi tujuan di ponselmu.'));
   }
 
@@ -107,9 +121,12 @@ export function CirclePanel(props: SheetProps) {
       : place ? `${place.name}${stay ? ' · ' + stay : ''}`
       : stay || formatWhen(point.updated_at);
     const distance = !isMe && own && point ? distanceMeters(own, point) : null;
-    const distanceLabel = distance === null ? null : distance < 1000 ? `${Math.round(distance)} m` : `${(distance / 1000).toFixed(1)} km`;
+    const roadDistance = memberRoadDistances[memberId];
+    const shownDistance = typeof roadDistance === 'number' ? roadDistance * 1000 : distance;
+    const distanceLabel = shownDistance === null ? null : shownDistance < 1000 ? `${Math.round(shownDistance)} m` : `${(shownDistance / 1000).toFixed(1)} km`;
+    const distanceSource = typeof roadDistance === 'number' ? t('by road', 'via jalan') : t('straight line', 'garis lurus');
     const lowBattery = typeof point?.battery_pct === 'number' && !point.battery_charging && point.battery_pct <= 20;
-    return { point, fresh, speed, status, distanceLabel, lowBattery };
+    return { point, fresh, speed, status, distanceLabel, distanceSource, lowBattery };
   }
 
   const partnerMeta = partner ? memberMeta(partner.user_id, false) : null;
@@ -137,7 +154,7 @@ export function CirclePanel(props: SheetProps) {
               <Text numberOfLines={1} style={{ color: partnerMeta.fresh && partnerMeta.speed >= 3 ? palette.teal : palette.secondary, fontSize: 13.5, fontWeight: '500', marginTop: 2 }}>{partnerMeta.status}</Text>
             </View>
             <View style={{ alignItems: 'flex-end', gap: 4 }}>
-              {partnerMeta.distanceLabel && <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text>}
+              {partnerMeta.distanceLabel && <View style={{ alignItems: 'flex-end' }}><Text style={{ color: palette.ink, fontSize: 16, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text><Text style={{ color: palette.muted, fontSize: 10 }}>{partnerMeta.distanceSource}</Text></View>}
               {typeof partnerMeta.point?.battery_pct === 'number' && <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: partnerMeta.lowBattery ? palette.coralSoft : palette.soft }}>
                 <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.secondary, fontSize: 11.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
               </View>}
@@ -147,7 +164,6 @@ export function CirclePanel(props: SheetProps) {
           <View style={{ flexDirection: 'row', marginTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: palette.line }}>
             {([
               { kind: 'route', icon: 'navigate', label: t('Directions', 'Arah') },
-              { kind: 'call', icon: 'call', label: t('Call', 'Telepon') },
               { kind: 'whatsapp', icon: 'logo-whatsapp', label: 'WhatsApp' },
             ] as const).map(action => <Pressable
               key={action.kind}
@@ -197,7 +213,7 @@ export function CirclePanel(props: SheetProps) {
                 </Text>
               </View>
               <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                {meta.distanceLabel && <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{meta.distanceLabel}</Text>}
+                {meta.distanceLabel && <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{meta.distanceLabel} <Text style={{ color: palette.muted, fontSize: 10, fontWeight: '400' }}>· {meta.distanceSource}</Text></Text>}
                 {typeof meta.point?.battery_pct === 'number' && <Text style={{ color: meta.lowBattery ? palette.coral : palette.muted, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{meta.point.battery_pct}%</Text>}
               </View>
             </Pressable>
@@ -231,7 +247,6 @@ export function CirclePanel(props: SheetProps) {
             opacity: pingLocked ? 0.45 : 1,
           }]}
         >
-          <AppIcon name={item.icon} size={15} color={item.icon === 'heart' ? palette.coral : palette.teal} />
           <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{item.label}</Text>
         </Pressable>)}
       </ScrollView>

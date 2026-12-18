@@ -8,6 +8,7 @@ import { useLanguage } from '../../lib/i18n';
 import { formatClock, groupRouteByDay, regionForPoints } from '../../lib/routeTimeline';
 import { coordKey, reverseAddress } from '../../lib/geocode';
 import { DrivingReport } from './DrivingReport';
+import { roadDistanceKm } from '../../lib/roadMatch';
 
 function formatDuration(minutes: number, lang: 'en' | 'id') {
   if (minutes >= 60) {
@@ -46,6 +47,7 @@ export function RoutesPanel(props: SheetProps) {
   const [selectedDay, setSelectedDay] = useState<string>(calendarDays[0].dateKey);
   const [expandedMaps, setExpandedMaps] = useState<Record<string, boolean>>({});
   const [addresses, setAddresses] = useState<Record<string, string>>({});
+  const [roadDistances, setRoadDistances] = useState<Record<string, number | null>>({});
 
   useEffect(() => {
     if (!props.routeUser && props.members.length) props.onRouteChange(props.members[0].user_id);
@@ -59,6 +61,18 @@ export function RoutesPanel(props: SheetProps) {
   const activeCalendar = calendarDays.find(d => d.dateKey === selectedDay) || calendarDays[0];
   const activeMember = props.members.find(member => member.user_id === props.routeUser) || props.members[0];
   const activePoint = activeMember ? props.positions.find(p => p.user_id === activeMember.user_id) : undefined;
+
+  useEffect(() => {
+    let cancelled = false;
+    setRoadDistances({});
+    if (!activeDay) return;
+    const trips = activeDay.trips.filter(trip => trip.distanceKm >= 0.1);
+    Promise.all(trips.map(async trip => [trip.id, await roadDistanceKm(trip.points)] as const)).then(results => {
+      if (cancelled) return;
+      setRoadDistances(Object.fromEntries(results));
+    });
+    return () => { cancelled = true; };
+  }, [activeDay, props.routeUser]);
 
   useEffect(() => {
     if (!activeDay || mode !== 'timeline') return;
@@ -83,6 +97,9 @@ export function RoutesPanel(props: SheetProps) {
   };
 
   const movingTrips = activeDay ? activeDay.trips.filter(trip => trip.distanceKm >= 0.1).length : 0;
+  const roadReady = activeDay && activeDay.trips.filter(trip => trip.distanceKm >= 0.1).every(trip => roadDistances[trip.id] !== undefined);
+  const roadComplete = activeDay && activeDay.trips.filter(trip => trip.distanceKm >= 0.1).every(trip => typeof roadDistances[trip.id] === 'number');
+  const displayedTotalKm = activeDay?.trips.reduce((sum, trip) => sum + (roadDistances[trip.id] ?? trip.distanceKm), 0) ?? 0;
   const totalMinutes = activeDay ? activeDay.trips.reduce((sum, trip, index) => {
     const isStay = trip.distanceKm < 0.1;
     const isLatest = index === 0 && activeDay.dateKey === days[0]?.dateKey;
@@ -166,15 +183,17 @@ export function RoutesPanel(props: SheetProps) {
         })}
       </View>
 
-      <View style={{ gap: 4 }}>
-        <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.6 }}>{activeDay?.label || activeCalendar.label}</Text>
-        <Text style={{ color: palette.secondary, fontSize: 12.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
-          {activeDay
-            ? (movingTrips > 0
-              ? `${movingTrips} ${movingTrips === 1 ? t('trip', 'perjalanan') : t('trips', 'perjalanan')} · ${activeDay.totalKm.toFixed(1)} km`
-              : `${activeDay.trips.length} ${t('stop', 'lokasi')} · ${formatDuration(totalMinutes, lang)}`)
-            : (activePoint ? `${t('Updated', 'Diperbarui')} ${formatWhen(activePoint.updated_at)}` : t('No activity', 'Belum ada aktivitas'))}
-        </Text>
+      <View style={{ backgroundColor: palette.ink, borderRadius: 18, padding: 18, gap: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <Text style={{ color: palette.pureWhite, fontSize: 20, fontWeight: '800', letterSpacing: -0.5 }}>{activeDay?.label || activeCalendar.label}</Text>
+          <AppIcon name="compass-outline" size={20} color={palette.tealBright} />
+        </View>
+        {activeDay && movingTrips > 0 ? <View style={{ gap: 4 }}>
+          <Text style={{ color: palette.pureWhite, fontSize: 32, fontWeight: '800', fontVariant: ['tabular-nums'], letterSpacing: -1 }}>{displayedTotalKm.toFixed(1)} <Text style={{ fontSize: 16, fontWeight: '600' }}>km</Text></Text>
+          <Text style={{ color: '#CBD5D5', fontSize: 12.5 }}>{movingTrips} {t('trips', 'perjalanan')} · {roadComplete ? t('Estimated road distance', 'Estimasi jarak jalan') : roadReady ? t('GPS estimate · road route unavailable', 'Estimasi GPS · rute jalan tak tersedia') : t('GPS estimate · road distance loading', 'Estimasi GPS · menghitung jarak jalan')}</Text>
+        </View> : <Text style={{ color: '#CBD5D5', fontSize: 13 }}>
+          {activeDay ? `${activeDay.trips.length} ${t('stop', 'lokasi')} · ${formatDuration(totalMinutes, lang)}` : (activePoint ? `${t('Updated', 'Diperbarui')} ${formatWhen(activePoint.updated_at)}` : t('No activity', 'Belum ada aktivitas'))}
+        </Text>}
       </View>
 
       {activeDay ? <View style={{ gap: 12 }}>
@@ -189,6 +208,7 @@ export function RoutesPanel(props: SheetProps) {
             ? Math.max(trip.durationMin, Math.round((Date.now() - Date.parse(stayStart)) / 60_000))
             : trip.durationMin;
           const duration = formatDuration(effectiveDurationMin, lang);
+          const displayKm = roadDistances[trip.id] ?? trip.distanceKm;
           const placeTitle = displayPlace(trip.endLabel, trip.points[trip.points.length - 1]);
 
           if (isStay) {
@@ -219,8 +239,12 @@ export function RoutesPanel(props: SheetProps) {
           }
 
           const showMiniMap = trip.points.length > 1 && (index < 3 || expandedMaps[trip.id]);
-          return <View key={trip.id} style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: palette.line, gap: 10 }}>
-            {showMiniMap ? <View style={{ height: 156, borderRadius: 16, overflow: 'hidden', backgroundColor: palette.soft, position: 'relative' }}>
+          return <View key={trip.id} style={{ borderWidth: 1, borderColor: palette.line, borderRadius: 18, overflow: 'hidden', backgroundColor: palette.white }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12 }}>
+              <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '700' }}>{t('Trip', 'Perjalanan')} {movingTrips - activeDay.trips.slice(0, index).filter(item => item.distanceKm >= 0.1).length}</Text>
+              <Text style={{ color: palette.secondary, fontSize: 12.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{displayKm.toFixed(1)} km · {duration}</Text>
+            </View>
+            {showMiniMap ? <View style={{ height: 166, overflow: 'hidden', backgroundColor: palette.soft, position: 'relative' }}>
               <View pointerEvents="none" style={{ flex: 1 }}>
                 <LeafletMap
                   interactive={false}
@@ -229,25 +253,12 @@ export function RoutesPanel(props: SheetProps) {
                   matchRoads
                 />
               </View>
-              <View style={{
-                position: 'absolute', left: 10, bottom: 10,
-                flexDirection: 'row', alignItems: 'center', gap: 5,
-                backgroundColor: 'rgba(25, 24, 22, 0.86)',
-                paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8,
-              }}>
-                <AppIcon name="navigate" size={11} color="#5EEAD4" />
-                <Text style={{ color: palette.pureWhite, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
-                  {trip.distanceKm.toFixed(1)} km · {duration}{trip.avgSpeedKmh > 0 ? ` · ${trip.avgSpeedKmh} km/h` : ''}
-                </Text>
-              </View>
             </View> : trip.points.length > 1 && <Pressable
               accessibilityRole="button"
               onPress={() => setExpandedMaps(cur => ({ ...cur, [trip.id]: true }))}
               style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 10, backgroundColor: palette.soft, opacity: pressed ? 0.75 : 1 }]}
             >
-              <Text style={{ color: palette.ink, fontSize: 12.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
-                {trip.distanceKm.toFixed(1)} km · {duration}{trip.avgSpeedKmh > 0 ? ` · ${trip.avgSpeedKmh} km/h` : ''}
-              </Text>
+              <AppIcon name="map-outline" size={17} color={palette.teal} />
               <Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>{t('Show map', 'Lihat peta')}</Text>
             </Pressable>}
 
