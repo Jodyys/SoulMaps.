@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import notifee, { AndroidImportance, AndroidStyle } from '@notifee/react-native';
 import { supabase } from './supabase';
 
 const LOCAL_ALERTS_KEY = 'kabarin-local-alerts';
@@ -13,10 +15,52 @@ const pushAvailable = Constants.appOwnership !== 'expo' && !!projectId;
 
 async function prepareChannel() {
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, { name: 'Kabar tempat', importance: Notifications.AndroidImportance.HIGH, sound: 'default' });
+  if (Platform.OS === 'android') {
+    await notifee.createChannel({ id: CHANNEL_ID, name: 'Kabar tempat', importance: AndroidImportance.HIGH, sound: 'default' }).catch(() => {});
+  }
+}
+
+export async function displayLife360Notification(params: { senderName: string; body: string; avatarUrl?: string }) {
+  await prepareChannel();
+  if (Platform.OS !== 'android') {
+    await Notifications.scheduleNotificationAsync({
+      content: { title: params.senderName, body: params.body, sound: 'default', priority: Notifications.AndroidNotificationPriority.HIGH },
+      trigger: { channelId: CHANNEL_ID },
+    });
+    return;
+  }
+  const person = { name: params.senderName, ...(params.avatarUrl ? { icon: params.avatarUrl } : {}) };
+  await notifee.displayNotification({
+    title: params.senderName,
+    body: params.body,
+    android: {
+      channelId: CHANNEL_ID,
+      importance: AndroidImportance.HIGH,
+      pressAction: { id: 'default' },
+      color: '#0D9488',
+      ...(params.avatarUrl ? { largeIcon: params.avatarUrl, circularLargeIcon: true } : {}),
+      style: {
+        type: AndroidStyle.MESSAGING,
+        person,
+        messages: [{ text: params.body, timestamp: Date.now(), person }],
+      },
+    },
+  });
 }
 
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+  handleNotification: async notification => {
+    const data = notification.request.content.data as Record<string, unknown> | undefined;
+    if (Platform.OS === 'android' && data?.soulmapsStyle === 'conversation' && typeof data.senderName === 'string' && typeof data.body === 'string') {
+      displayLife360Notification({
+        senderName: data.senderName,
+        body: data.body,
+        avatarUrl: typeof data.avatarUrl === 'string' ? data.avatarUrl : undefined,
+      }).catch(() => {});
+      return { shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false };
+    }
+    return { shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false };
+  },
 });
 
 export async function notifyAboutNewActivity(activity: { memberName: string; placeName: string; kind: 'arrived' | 'left' }) {

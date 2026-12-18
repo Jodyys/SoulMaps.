@@ -34,7 +34,6 @@
     },
     "plugins": [
       "expo-notifications",
-      "./plugins/withLife360Notifications",
       [
         "expo-location",
         {

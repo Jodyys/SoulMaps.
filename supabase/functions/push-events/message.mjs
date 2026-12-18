@@ -7,6 +7,7 @@ export function pushMessage(token, { senderId, memberName, placeName, kind, avat
     sound: 'default',
     priority: 'high',
     channelId: 'places',
+    ...(avatarUrl ? { richContent: { image: avatarUrl } } : {}),
     data: {
       soulmapsStyle: 'conversation',
       type: 'place',
@@ -39,6 +40,7 @@ export function pingPushMessage(token, { senderId, memberName, message, avatarUr
     sound: 'default',
     priority: 'high',
     channelId: 'places',
+    ...(avatarUrl ? { richContent: { image: avatarUrl } } : {}),
     data: {
       soulmapsStyle: 'conversation',
       type: 'ping',
