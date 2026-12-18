@@ -1,10 +1,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { pingPushMessage, pushMessage, sosPushMessage } from './message.mjs';
+import { sendFcmMessages } from './fcm.mjs';
 
 const url = Deno.env.get('SUPABASE_URL');
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const webhookSecret = Deno.env.get('WEBHOOK_SECRET');
 const expoAccessToken = Deno.env.get('EXPO_ACCESS_TOKEN');
+const firebaseServiceAccount = Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
 
 Deno.serve(async request => {
   console.info('Push webhook invoked', { method: request.method });
@@ -13,8 +15,8 @@ Deno.serve(async request => {
     console.warn('Push webhook rejected: secret missing or mismatched');
     return new Response('Unauthorized', { status: 401 });
   }
-  if (!url || !serviceKey || !expoAccessToken) {
-    console.error('Push webhook missing server configuration', { url: !!url, serviceKey: !!serviceKey, expoAccessToken: !!expoAccessToken });
+  if (!url || !serviceKey || (!expoAccessToken && !firebaseServiceAccount)) {
+    console.error('Push webhook missing server configuration', { url: !!url, serviceKey: !!serviceKey, expoAccessToken: !!expoAccessToken, firebaseServiceAccount: !!firebaseServiceAccount });
     return new Response('Missing server configuration', { status: 500 });
   }
 
@@ -76,25 +78,45 @@ Deno.serve(async request => {
   }
 
   let sent = 0;
-  for (let offset = 0; offset < devices.length; offset += 100) {
-    const batch = devices.slice(offset, offset + 100);
-    const response = await fetch('https://exp.host/--/api/v2/push/send', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${expoAccessToken}` },
-      body: JSON.stringify(batch.map(device => isPing ? event.message.startsWith('SOS:') ? sosPushMessage(device.token, details) : pingPushMessage(device.token, { ...details, avatarUrl }) : pushMessage(device.token, { ...details, avatarUrl }))),
-    });
-    if (!response.ok) {
-      console.error('Expo push request failed', { status: response.status, table: payload.table });
-      return Response.json({ sent, error: 'expo_request_failed', status: response.status }, { status: 502 });
+  const buildMsg = (token: string) => isPing
+    ? event.message.startsWith('SOS:') ? sosPushMessage(token, details) : pingPushMessage(token, { ...details, avatarUrl })
+    : pushMessage(token, { ...details, avatarUrl });
+
+  const expoDevices = devices.filter(d => d.token.startsWith('ExponentPushToken['));
+  const fcmDevices = devices.filter(d => !d.token.startsWith('ExponentPushToken['));
+
+  if (fcmDevices.length && firebaseServiceAccount) {
+    const fcmResults = await sendFcmMessages(firebaseServiceAccount, fcmDevices.map(d => buildMsg(d.token)));
+    for (const r of fcmResults) {
+      if (r.ok) sent++;
+      else {
+        console.error('FCM send failed', { table: payload.table, error: r.error });
+        if (r.unregistered) await db.from('push_tokens').delete().eq('token', r.token);
+      }
     }
-    const result = await response.json();
-    const tickets = Array.isArray(result.data) ? result.data : [];
-    if (!tickets.length) console.error('Expo push returned no tickets', { table: payload.table, errors: result.errors?.map((item: { code?: string }) => item.code) });
-    for (let index = 0; index < tickets.length; index++) {
-      if (tickets[index]?.status === 'ok') sent++;
-      if (tickets[index]?.status === 'error') console.error('Expo push ticket failed', { table: payload.table, code: tickets[index]?.details?.error || 'unknown' });
-      if (tickets[index]?.details?.error === 'DeviceNotRegistered') {
-        await db.from('push_tokens').delete().eq('token', batch[index].token);
+  }
+
+  if (expoDevices.length && expoAccessToken) {
+    for (let offset = 0; offset < expoDevices.length; offset += 100) {
+      const batch = expoDevices.slice(offset, offset + 100);
+      const response = await fetch('https://exp.host/--/api/v2/push/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${expoAccessToken}` },
+        body: JSON.stringify(batch.map(device => buildMsg(device.token))),
+      });
+      if (!response.ok) {
+        console.error('Expo push request failed', { status: response.status, table: payload.table });
+        return Response.json({ sent, error: 'expo_request_failed', status: response.status }, { status: 502 });
+      }
+      const result = await response.json();
+      const tickets = Array.isArray(result.data) ? result.data : [];
+      if (!tickets.length) console.error('Expo push returned no tickets', { table: payload.table, errors: result.errors?.map((item: { code?: string }) => item.code) });
+      for (let index = 0; index < tickets.length; index++) {
+        if (tickets[index]?.status === 'ok') sent++;
+        if (tickets[index]?.status === 'error') console.error('Expo push ticket failed', { table: payload.table, code: tickets[index]?.details?.error || 'unknown' });
+        if (tickets[index]?.details?.error === 'DeviceNotRegistered') {
+          await db.from('push_tokens').delete().eq('token', batch[index].token);
+        }
       }
     }
   }

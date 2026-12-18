@@ -1,8 +1,19 @@
 import { registerRootComponent } from 'expo';
 import { createElement } from 'react';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppDialogProvider } from './components/AppDialog';
 import { LanguageProvider } from './lib/i18n';
+import { handleRemoteMessage } from './lib/useNotifications';
+
+if (Platform.OS === 'android') {
+  try {
+    const messaging = require('@react-native-firebase/messaging').default;
+    messaging().setBackgroundMessageHandler(async remoteMessage => {
+      await handleRemoteMessage(remoteMessage);
+    });
+  } catch {}
+}
 
 const configured = process.env.EXPO_PUBLIC_SUPABASE_URL && process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const App = configured ? require('./App').default : require('./Preview').default;

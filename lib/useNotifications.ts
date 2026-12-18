@@ -13,6 +13,34 @@ const CHANNEL_ID = 'places';
 const projectId = Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId;
 const pushAvailable = Constants.appOwnership !== 'expo' && !!projectId;
 
+async function getPushToken(): Promise<string> {
+  if (Platform.OS === 'android') {
+    try {
+      const messaging = require('@react-native-firebase/messaging').default;
+      const fcmToken: string = await messaging().getToken();
+      if (fcmToken) return fcmToken;
+    } catch {}
+  }
+  if (!projectId) throw new Error('Project ID Expo belum ada. Jalankan eas init dan buat development build.');
+  return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+}
+
+export async function handleRemoteMessage(remoteMessage: { data?: Record<string, unknown>; notification?: { title?: string; body?: string } } | null) {
+  if (!remoteMessage) return;
+  const data = remoteMessage.data || {};
+  if (data.soulmapsStyle === 'conversation' && typeof data.senderName === 'string' && typeof data.body === 'string') {
+    await displayLife360Notification({
+      senderName: data.senderName,
+      body: data.body,
+      avatarUrl: typeof data.avatarUrl === 'string' ? data.avatarUrl : undefined,
+    });
+    return;
+  }
+  const title = remoteMessage.notification?.title || (typeof data.title === 'string' ? data.title : 'SoulMaps');
+  const body = remoteMessage.notification?.body || (typeof data.body === 'string' ? data.body : '');
+  if (body) await displayLife360Notification({ senderName: title, body });
+}
+
 async function prepareChannel() {
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, { name: 'Kabar tempat', importance: Notifications.AndroidImportance.HIGH, sound: 'default' });
   if (Platform.OS === 'android') {
@@ -118,10 +146,14 @@ export function useNotifications(userId: string | undefined, showError: (message
           setLocalAlerts(true);
         } catch {}
       }
-      if (pushAvailable && projectId && localStorage.getItem(PUSH_OFF_KEY) !== '1') {
+      if (pushAvailable && localStorage.getItem(PUSH_OFF_KEY) !== '1') {
         try {
           await requestPermission();
-          const token = localStorage.getItem(PUSH_TOKEN_KEY) || (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+          const token = await getPushToken();
+          const prev = localStorage.getItem(PUSH_TOKEN_KEY);
+          if (prev && prev !== token) {
+            await supabase.rpc('unregister_push_token', { push_token: prev });
+          }
           const { error } = await supabase.rpc('register_push_token', { push_token: token });
           if (!alive) return;
           if (!error) {
@@ -131,7 +163,25 @@ export function useNotifications(userId: string | undefined, showError: (message
         } catch {}
       }
     })();
-    return () => { alive = false; };
+    let unsubMessage: (() => void) | undefined;
+    let unsubRefresh: (() => void) | undefined;
+    if (Platform.OS === 'android') {
+      try {
+        const messaging = require('@react-native-firebase/messaging').default;
+        unsubMessage = messaging().onMessage((remoteMessage: { data?: Record<string, unknown>; notification?: { title?: string; body?: string } }) => {
+          handleRemoteMessage(remoteMessage).catch(() => {});
+        });
+        unsubRefresh = messaging().onTokenRefresh((nextToken: string) => {
+          if (localStorage.getItem(PUSH_OFF_KEY) === '1') return;
+          const prev = localStorage.getItem(PUSH_TOKEN_KEY);
+          if (prev && prev !== nextToken) supabase.rpc('unregister_push_token', { push_token: prev });
+          supabase.rpc('register_push_token', { push_token: nextToken }).then(({ error }) => {
+            if (!error) localStorage.setItem(PUSH_TOKEN_KEY, nextToken);
+          });
+        });
+      } catch {}
+    }
+    return () => { alive = false; unsubMessage?.(); unsubRefresh?.(); };
   }, [userId]);
 
   async function requestPermission() {
@@ -182,7 +232,7 @@ export function useNotifications(userId: string | undefined, showError: (message
       if (!pushAvailable) throw new Error('Notifikasi saat aplikasi tertutup memerlukan APK development build. Expo Go belum mendukung push jarak jauh.');
       if (!projectId) throw new Error('Project ID Expo belum ada. Jalankan eas init dan buat development build.');
       await requestPermission();
-      const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+      const token = await getPushToken();
       const { error } = await supabase.rpc('register_push_token', { push_token: token });
       if (error) throw error;
       localStorage.removeItem(PUSH_OFF_KEY);
