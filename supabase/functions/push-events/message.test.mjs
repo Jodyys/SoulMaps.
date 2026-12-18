@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pingPushMessage, pushMessage, sosPushMessage } from './message.mjs';
 
-test('place alert includes title/body fallback and Life360 conversation data', () => {
+test('place alert sends data-only payload for native Life360 MessagingStyle service', () => {
   const msg = pushMessage('ExponentPushToken[abc]', {
     senderId: 'user-1',
     memberName: 'Mela',
@@ -10,9 +10,8 @@ test('place alert includes title/body fallback and Life360 conversation data', (
     kind: 'arrived',
     avatarUrl: 'https://example.com/mela.jpg',
   });
-  assert.equal(msg.title, 'Mela · SoulMaps');
-  assert.equal(msg.body, '📍 Arrived at Rumah Bubub');
-  assert.equal(msg.sound, 'default');
+  assert.equal(msg.title, undefined);
+  assert.equal(msg.body, undefined);
   assert.equal(msg.data.soulmapsStyle, 'conversation');
   assert.equal(msg.data.senderName, 'Mela');
   assert.equal(msg.data.body, '📍 Arrived at Rumah Bubub');
@@ -25,15 +24,15 @@ test('SOS alert keeps standard high-priority alert payload', () => {
   assert.equal(msg.data.type, 'sos');
 });
 
-test('quick note alert includes title/body fallback and conversation data', () => {
+test('quick note alert sends data-only payload for native Life360 MessagingStyle service', () => {
   const msg = pingPushMessage('ExponentPushToken[abc]', {
     senderId: 'user-2',
     memberName: 'Jody',
     message: 'Sayang kamu!',
     avatarUrl: 'https://example.com/jody.jpg',
   });
-  assert.equal(msg.title, 'Jody · SoulMaps');
-  assert.equal(msg.body, 'Sayang kamu!');
+  assert.equal(msg.title, undefined);
+  assert.equal(msg.body, undefined);
   assert.equal(msg.data.soulmapsStyle, 'conversation');
   assert.equal(msg.data.senderName, 'Jody');
 });
