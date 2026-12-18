@@ -185,6 +185,7 @@ export function GroupDetail(props: Props) {
 
   const moveSheet = (level: 'full' | 'half' | 'peek') => {
     setExpanded(level === 'full');
+    if (level === 'full') setStyleMenuOpen(false);
     setMinimized(level === 'peek');
     const target = level === 'full' ? 0 : level === 'peek' ? peekTranslate : maxTranslate;
     translateY.stopAnimation();
@@ -327,19 +328,21 @@ export function GroupDetail(props: Props) {
         <Text style={{ color: colors.coral, fontSize: 13, fontWeight: '700', letterSpacing: 0.2 }}>SOS</Text>
       </Pressable>
     </Animated.View>}
-    {!expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
-      {styleMenuOpen && <View style={{ position: 'absolute', right: 56, bottom: 38, width: 154, padding: 5, borderRadius: 14, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, elevation: 8, shadowColor: colors.ink, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
+    {styleMenuOpen && !expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 160, width: Math.min(width - 32, 276), padding: 12, borderRadius: 16, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, elevation: 8, shadowColor: colors.ink, shadowOpacity: 0.14, shadowRadius: 16, shadowOffset: { width: 0, height: 5 }, transform: [{ translateY }] }}>
+      <Text style={{ color: colors.ink, fontSize: 13.5, fontWeight: '700', marginBottom: 10 }}>{t('Map style', 'Tampilan peta')}</Text>
+      <View style={{ flexDirection: 'row', padding: 3, borderRadius: 11, backgroundColor: colors.soft }}>
         {(['liberty', 'bright', 'positron'] as const).map(style => <Pressable
           key={style}
           accessibilityRole="button"
           accessibilityState={{ selected: mapStyle === style }}
           onPress={() => { setMapStyle(style); setStyleMenuOpen(false); }}
-          style={({ pressed }) => [{ minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, borderRadius: 9, backgroundColor: mapStyle === style ? colors.mint : pressed ? colors.soft : colors.white }]}
+          style={({ pressed }) => [{ flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: mapStyle === style ? colors.white : 'transparent', opacity: pressed ? 0.65 : 1 }]}
         >
-          <Text style={{ color: mapStyle === style ? colors.teal : colors.ink, fontSize: 13.5, fontWeight: mapStyle === style ? '700' : '500' }}>{style[0].toUpperCase() + style.slice(1)}</Text>
-          {mapStyle === style && <AppIcon name="checkmark" size={16} color={colors.teal} />}
+          <Text style={{ color: mapStyle === style ? colors.teal : colors.secondary, fontSize: 12.5, fontWeight: mapStyle === style ? '700' : '500' }}>{style[0].toUpperCase() + style.slice(1)}</Text>
         </Pressable>)}
-      </View>}
+      </View>
+    </Animated.View>}
+    {!expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
       <View style={{
         width: 44, borderRadius: 14, backgroundColor: colors.white,
         borderWidth: 1, borderColor: colors.line,
