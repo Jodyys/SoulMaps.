@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Animated, Image, PanResponder, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, PanResponder, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Group, Journey, Member, Ping, Place, PlaceEvent, Position, RoutePoint } from './types';
 import { PremiumSheet, type SheetTab } from './sheet/PremiumSheet';
+import { AccountPanel } from './sheet/AccountPanel';
 import { GroupPicker } from './GroupPicker';
 import { GroupFormScreen } from './GroupFormScreen';
 import { colors, styles } from './styles';
@@ -41,7 +42,6 @@ const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName; label: string
   { key: 'routes', icon: 'compass-outline', activeIcon: 'compass', label: 'Routes' },
   { key: 'places', icon: 'location-outline', activeIcon: 'location', label: 'Places' },
   { key: 'account', icon: 'person-circle-outline', activeIcon: 'person-circle', label: 'Account' },
-  { key: 'settings', icon: 'settings-outline', activeIcon: 'settings', label: 'Settings' },
 ];
 
 function FloatingButton({ icon, label, onPress, color, bg }: { icon: IconName; label: string; onPress: () => void; color?: string; bg?: string }) {
@@ -62,7 +62,7 @@ function FloatingButton({ icon, label, onPress, color, bg }: { icon: IconName; l
 export function GroupDetail(props: Props) {
   const showDialog = useAppDialog();
   const { t } = useLanguage();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const tabBarHeight = TAB_BAR_HEIGHT + insets.bottom;
@@ -73,6 +73,23 @@ export function GroupDetail(props: Props) {
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
   const [sosOpen, setSosOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const drawerWidth = Math.min(width * 0.74, 360);
+  const drawerX = useRef(new Animated.Value(-drawerWidth)).current;
+  const openSettings = () => {
+    drawerX.stopAnimation();
+    drawerX.setValue(-drawerWidth);
+    setSettingsOpen(true);
+    if (reducedMotion) drawerX.setValue(0);
+    else Animated.timing(drawerX, { toValue: 0, duration: 240, useNativeDriver: true }).start();
+  };
+  const closeSettings = () => {
+    drawerX.stopAnimation();
+    if (reducedMotion) { setSettingsOpen(false); return; }
+    Animated.timing(drawerX, { toValue: -drawerWidth, duration: 200, useNativeDriver: true }).start(({ finished }) => {
+      if (finished) setSettingsOpen(false);
+    });
+  };
   const [reaction, setReaction] = useState<{ icon: IconName; color: string; message: string; senderId?: string } | null>(null);
   const reactionSlide = useRef(new Animated.Value(18)).current;
   const reactionScale = useRef(new Animated.Value(0.86)).current;
@@ -83,7 +100,7 @@ export function GroupDetail(props: Props) {
   const showReaction = (message: string, senderId?: string) => {
     const isLove = message.includes('Sayang') || message.includes('Love');
     const isSafe = message.includes('Hati-hati') || message.includes('Safe');
-    const isWay = message.includes('sana') || message.includes('Way');
+    const isWay = message.includes('sana') || message.includes('Way') || /\botw\b/i.test(message);
     const isCall = message.includes('Telepon') || message.includes('Call');
     const kind = isLove ? 'love' : isSafe ? 'safe' : isWay ? 'way' : isCall ? 'call' : 'note';
     const icon: IconName = isLove ? 'heart' : isSafe ? 'shield-checkmark-outline' : isWay ? 'navigate-outline' : isCall ? 'call-outline' : 'send-outline';
@@ -121,7 +138,7 @@ export function GroupDetail(props: Props) {
     lastSeenPing.current = latest.id;
   }, [props.pings, props.userId]);
   useEffect(() => () => { if (reactionTimer.current) clearTimeout(reactionTimer.current); if (centerTapTimer.current) clearTimeout(centerTapTimer.current); }, []);
-  useEffect(() => { setGroupMenu(false); setGroupFormMode(null); }, [props.group.id]);
+  useEffect(() => { setGroupMenu(false); setGroupFormMode(null); setSettingsOpen(false); }, [props.group.id]);
 
   const collapsedHeight = Math.min(height * 0.36, 280);
   const expandedHeight = Math.min(height * 0.87, 760);
@@ -268,11 +285,14 @@ export function GroupDetail(props: Props) {
       matchRoads={tab === 'routes'}
     />
 
-    <><Pressable
+    <><View style={{ position: 'absolute', top: 14, left: 16 }}>
+      <FloatingButton icon="settings-outline" label={t('Settings', 'Setelan')} onPress={openSettings} />
+    </View>
+    <Pressable
       accessibilityRole="button"
       onPress={() => setGroupMenu(true)}
       style={({ pressed }) => [{
-        position: 'absolute', top: 14, left: 16, right: 72, height: 44,
+        position: 'absolute', top: 14, left: 72, right: 72, height: 44,
         backgroundColor: colors.white, borderRadius: 22,
         borderWidth: 1, borderColor: colors.line,
         paddingLeft: 8, paddingRight: 14,
@@ -340,7 +360,7 @@ export function GroupDetail(props: Props) {
     <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: expandedHeight, transform: [{ translateY }], backgroundColor: colors.white, borderTopLeftRadius: 28, borderTopRightRadius: 28, elevation: 14, shadowColor: '#111315', shadowOpacity: 0.14, shadowRadius: 20, shadowOffset: { width: 0, height: -4 }, overflow: 'hidden' }}>
       {minimized ? <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 92, backgroundColor: colors.white, paddingHorizontal: 20, alignItems: 'center' }}>
         <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong, marginTop: 10 }} />
-        <Text numberOfLines={1} style={{ alignSelf: 'flex-start', color: colors.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.6, marginTop: 12 }}>{tab === 'people' ? props.group.name : tab === 'routes' ? t('Routes', 'Rute') : tab === 'places' ? t('Places', 'Tempat') : tab === 'settings' ? t('Settings', 'Pengaturan') : t('Account', 'Akun')}</Text>
+        <Text numberOfLines={1} style={{ alignSelf: 'flex-start', color: colors.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.6, marginTop: 12 }}>{tab === 'people' ? props.group.name : tab === 'routes' ? t('Routes', 'Rute') : tab === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
       </View> : <>
         <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong }} /></View>
         <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={(expanded ? 28 : maxTranslate + 24) + tabBarHeight} onManageGroups={openGroupForm} onMemberSelect={focusMember} onSendPing={message => { props.onSendPing(message); if (!message.startsWith('SOS:')) showReaction(message); }} onRouteChange={userId => { props.onRouteChange(userId); openTab('routes'); }} /></View>
@@ -373,12 +393,24 @@ export function GroupDetail(props: Props) {
           >
             <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.teal : colors.muted} size={21} />
             <Text style={{ color: active ? colors.teal : colors.muted, fontSize: 11, fontWeight: active ? '700' : '500' }}>
-              {item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : item.key === 'settings' ? t('Settings', 'Setelan') : t('Account', 'Akun')}
+              {item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}
             </Text>
             {active && <View style={{ position: 'absolute', bottom: 4, width: 20, height: 2, borderRadius: 1, backgroundColor: colors.teal }} />}
           </Pressable>;
         })}
     </View>
+
+    {settingsOpen && <View style={StyleSheet.absoluteFill}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('Close settings', 'Tutup setelan')} onPress={closeSettings} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(17,19,21,0.38)' }]} />
+      <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: drawerWidth, backgroundColor: colors.white, paddingTop: insets.top + 12, paddingBottom: insets.bottom, transform: [{ translateX: drawerX }], elevation: 20, shadowColor: colors.ink, shadowOpacity: 0.2, shadowRadius: 18, shadowOffset: { width: 4, height: 0 } }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Close settings', 'Tutup setelan')} onPress={closeSettings} style={{ alignSelf: 'flex-end', width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
+          <AppIcon name="close" size={22} color={colors.ink} />
+        </Pressable>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 28 }}>
+          <AccountPanel {...props} tab="settings" onManageGroups={openGroupForm} onMemberSelect={focusMember} />
+        </ScrollView>
+      </Animated.View>
+    </View>}
 
     <GroupPicker visible={groupMenu} groups={props.groups} selectedId={props.group.id} busy={props.busy} members={props.members} avatars={props.avatars} onClose={() => setGroupMenu(false)} onSelect={group => { props.onSelectGroup(group); setGroupMenu(false); }} onCreate={() => openGroupForm('create')} onJoin={() => openGroupForm('join')} />
     <SosCountdown visible={sosOpen} onCancel={() => setSosOpen(false)} onSend={() => { setSosOpen(false); props.onSendPing('SOS: Butuh bantuan sekarang!'); }} />

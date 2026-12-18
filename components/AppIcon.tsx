@@ -28,6 +28,7 @@ const iconMap: Partial<Record<IconName, CommunityName>> = {
   'home': 'home-outline',
   'school': 'school-outline',
   'heart': 'heart-outline',
+  'heart-outline': 'heart-outline',
   'shield-checkmark': 'shield-check-outline',
   'shield-checkmark-outline': 'shield-check-outline',
   'send-outline': 'send-outline',

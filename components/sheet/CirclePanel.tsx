@@ -2,17 +2,18 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
-import { AppIcon } from '../AppIcon';
+import { AppIcon, type IconName } from '../AppIcon';
 import { stayLabel } from '../../lib/stayDuration';
 import { useLanguage } from '../../lib/i18n';
 import { useAppDialog } from '../AppDialog';
 import { whatsAppUrl } from '../../lib/contactPhone';
 import { roadDistanceKm } from '../../lib/roadMatch';
 
-const quickNotes: { label: string; message: string }[] = [
-  { label: 'Sayang kamu', message: 'Sayang kamu!' },
-  { label: 'Hati-hati', message: 'Hati-hati ya!' },
-  { label: 'Aku OTW', message: 'Aku OTW!' },
+const quickNotes: { icon: IconName; label: string; message: string }[] = [
+  { icon: 'heart-outline', label: 'Sayang kamu', message: 'Sayang kamu!' },
+  { icon: 'shield-checkmark-outline', label: 'Hati-hati', message: 'Hati-hati ya!' },
+  { icon: 'navigate-outline', label: 'Aku otw', message: 'Aku otw!' },
+  { icon: 'call-outline', label: 'Telepon aku', message: 'Telepon aku ya!' },
 ];
 
 function distanceMeters(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
@@ -90,12 +91,6 @@ export function CirclePanel(props: SheetProps) {
     sendPingLimited(message);
     setNote('');
   }
-  function openPartnerWhatsApp() {
-    if (!partner) return;
-    const phone = props.phones[partner.user_id];
-    if (!phone) return alert('Nomor WhatsApp belum ada', 'Minta ' + partner.nickname + ' mengisi nomor di profil.');
-    Linking.openURL(whatsAppUrl(phone)).catch(() => alert('WhatsApp tidak terbuka', 'Periksa aplikasi WhatsApp di ponselmu.'));
-  }
   function contact(memberId: string, kind: 'route' | 'whatsapp') {
     const member = props.members.find(person => person.user_id === memberId);
     const point = props.positions.find(position => position.user_id === memberId);
@@ -131,19 +126,19 @@ export function CirclePanel(props: SheetProps) {
 
   const partnerMeta = partner ? memberMeta(partner.user_id, false) : null;
 
-  return <View style={{ gap: 20, paddingBottom: 10 }}>
-    <View style={{ gap: 10 }}>
+  return <View style={{ gap: 26, paddingBottom: 10 }}>
+    <View style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>{t('Circle', 'Grup')}</Text>
         <Text style={{ color: palette.muted, fontSize: 13 }}>{props.members.length} {t('members', 'anggota')}</Text>
       </View>
 
       {partner && partnerMeta ? (
-        <View style={{ paddingVertical: 4 }}>
+        <View style={{ borderWidth: 1, borderColor: palette.line, borderRadius: 18, overflow: 'hidden', backgroundColor: palette.white }}>
           <Pressable
             accessibilityRole="button"
             onPress={() => props.onMemberSelect(partner.user_id)}
-            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8, opacity: pressed ? 0.72 : 1 }]}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12, backgroundColor: pressed ? palette.soft : palette.white }]}
           >
             <View>
               <Avatar member={partner} uri={props.avatars[partner.user_id]} size={56} ring={partnerMeta.fresh ? palette.tealBright : undefined} />
@@ -153,15 +148,14 @@ export function CirclePanel(props: SheetProps) {
               <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.5 }}>{partner.nickname}</Text>
               <Text numberOfLines={1} style={{ color: partnerMeta.fresh && partnerMeta.speed >= 3 ? palette.teal : palette.secondary, fontSize: 13.5, fontWeight: '500', marginTop: 2 }}>{partnerMeta.status}</Text>
             </View>
-            <View style={{ alignItems: 'flex-end', gap: 4 }}>
-              {partnerMeta.distanceLabel && <View style={{ alignItems: 'flex-end' }}><Text style={{ color: palette.ink, fontSize: 16, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text><Text style={{ color: palette.muted, fontSize: 10 }}>{partnerMeta.distanceSource}</Text></View>}
-              {typeof partnerMeta.point?.battery_pct === 'number' && <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: partnerMeta.lowBattery ? palette.coralSoft : palette.soft }}>
-                <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.secondary, fontSize: 11.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
-              </View>}
-            </View>
           </Pressable>
 
-          <View style={{ flexDirection: 'row', marginTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: palette.line }}>
+          {(partnerMeta.distanceLabel || typeof partnerMeta.point?.battery_pct === 'number') && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 14 }}>
+            {partnerMeta.distanceLabel && <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}><Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text><Text style={{ color: palette.muted, fontSize: 11 }}>{partnerMeta.distanceSource}</Text></View>}
+            {typeof partnerMeta.point?.battery_pct === 'number' && <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.muted, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}% {t('battery', 'baterai')}</Text>}
+          </View>}
+
+          <View style={{ flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.line }}>
             {([
               { kind: 'route', icon: 'navigate', label: t('Directions', 'Arah') },
               { kind: 'whatsapp', icon: 'logo-whatsapp', label: 'WhatsApp' },
@@ -169,7 +163,7 @@ export function CirclePanel(props: SheetProps) {
               key={action.kind}
               accessibilityRole="button"
               onPress={() => contact(partner.user_id, action.kind)}
-              style={({ pressed }) => [{ flex: 1, minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: pressed ? palette.soft : palette.white }]}
+              style={({ pressed }) => [{ flex: 1, minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: pressed ? palette.soft : palette.white, borderLeftWidth: action.kind === 'whatsapp' ? StyleSheet.hairlineWidth : 0, borderLeftColor: palette.line }]}
             >
               <AppIcon name={action.icon} size={17} color={palette.teal} />
               <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{action.label}</Text>
@@ -188,7 +182,7 @@ export function CirclePanel(props: SheetProps) {
         </Card>
       )}
 
-      {others.length > 0 && <Card flush>
+      {others.length > 0 && <View style={{ marginTop: 4 }}><SectionTitle title={t('Other members', 'Anggota lain')} /><Card flush>
         {others.map((member, index) => {
           const isMe = member.user_id === props.userId;
           const meta = memberMeta(member.user_id, isMe);
@@ -219,17 +213,14 @@ export function CirclePanel(props: SheetProps) {
             </Pressable>
           </View>;
         })}
-      </Card>}
+      </Card></View>}
     </View>
 
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
-        <Text style={{ color: palette.secondary, fontSize: 13, fontWeight: '600' }}>
+        <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 }}>
           {remainingSec > 0 ? t(`Wait ${remainingSec}s`, `Tunggu ${remainingSec}d`) : t('Quick Note', 'Kirim Kabar')}
         </Text>
-        {partner && <Pressable accessibilityRole="button" hitSlop={8} onPress={openPartnerWhatsApp} style={({ pressed }) => [{ opacity: pressed ? 0.6 : 1 }]}>
-          <Text style={{ color: palette.teal, fontSize: 13, fontWeight: '600' }}>WhatsApp</Text>
-        </Pressable>}
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
@@ -247,6 +238,7 @@ export function CirclePanel(props: SheetProps) {
             opacity: pingLocked ? 0.45 : 1,
           }]}
         >
+          <AppIcon name={item.icon} size={16} color={palette.teal} />
           <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{item.label}</Text>
         </Pressable>)}
       </ScrollView>

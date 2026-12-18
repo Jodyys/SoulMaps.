@@ -113,6 +113,7 @@ export function RoutesPanel(props: SheetProps) {
   }, 0) : 0;
 
   return <View style={{ gap: 20 }}>
+    <Text style={{ color: palette.ink, fontSize: 21, fontWeight: '800', letterSpacing: -0.5, paddingHorizontal: 2 }}>{mode === 'timeline' ? 'Daily Driving Report' : 'Weekly Driving Report'}</Text>
     <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 12, padding: 3 }}>
       {([
         { key: 'timeline', label: t('Timeline', 'Linimasa') },
