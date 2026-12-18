@@ -2,6 +2,9 @@ export function pushMessage(token, { senderId, memberName, placeName, kind, avat
   const text = `${kind === 'left' ? '💨 Left' : '📍 Arrived at'} ${placeName}`;
   return {
     to: token,
+    title: `${memberName} · SoulMaps`,
+    body: text,
+    sound: 'default',
     priority: 'high',
     channelId: 'places',
     data: {
@@ -31,6 +34,9 @@ export function sosPushMessage(token, { memberName, latitude, longitude }) {
 export function pingPushMessage(token, { senderId, memberName, message, avatarUrl }) {
   return {
     to: token,
+    title: `${memberName} · SoulMaps`,
+    body: message,
+    sound: 'default',
     priority: 'high',
     channelId: 'places',
     data: {
