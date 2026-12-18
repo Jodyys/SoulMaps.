@@ -162,11 +162,11 @@ const HTML = `<!DOCTYPE html>
         ).addTo(map);
         return;
       }
-      // shortcut: static mini-maps skip WebGL Positron to avoid hitting Android WebView WebGL context limit, upgrade if virtualized
+      // Static mini-maps skip WebGL to avoid hitting Android WebView's context limit.
       if (interactive && L.maplibreGL && window.WebGLRenderingContext) {
         try {
           tileLayer = L.maplibreGL({
-            style: 'https://tiles.openfreemap.org/styles/positron',
+            style: 'https://tiles.openfreemap.org/styles/liberty',
             attribution: '© OpenStreetMap contributors © OpenMapTiles'
           }).addTo(map);
           return;
