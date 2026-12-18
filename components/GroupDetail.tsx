@@ -10,7 +10,7 @@ import { colors, styles } from './styles';
 import { AppIcon, type IconName } from './AppIcon';
 import { stayLabel } from '../lib/stayDuration';
 import { groupRouteByDay } from '../lib/routeTimeline';
-import { LeafletMap, type LeafletMapRef } from './LeafletMap';
+import { LeafletMap, type LeafletMapRef, type MapStyle } from './LeafletMap';
 import { useAppDialog } from './AppDialog';
 import { useLanguage } from '../lib/i18n';
 import { SosCountdown } from './SosCountdown';
@@ -70,7 +70,12 @@ export function GroupDetail(props: Props) {
   const [tab, setTab] = useState<SheetTab>('people');
   const [expanded, setExpanded] = useState(false);
   const [minimized, setMinimized] = useState(false);
-  const [satellite, setSatellite] = useState(false);
+  const [mapStyle, setMapStyle] = useState<MapStyle>(() => {
+    const saved = localStorage.getItem('soulmaps:map-style');
+    return saved === 'liberty' || saved === 'bright' ? saved : 'positron';
+  });
+  const [styleMenuOpen, setStyleMenuOpen] = useState(false);
+  useEffect(() => { localStorage.setItem('soulmaps:map-style', mapStyle); }, [mapStyle]);
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
   const [sosOpen, setSosOpen] = useState(false);
@@ -275,7 +280,7 @@ export function GroupDetail(props: Props) {
     <LeafletMap
       key={props.group.id}
       ref={props.mapRef}
-      satellite={satellite}
+      mapStyle={mapStyle}
       style={StyleSheet.absoluteFill}
       initialRegion={{ latitude: ownPosition?.latitude || props.positions[0]?.latitude || -6.2, longitude: ownPosition?.longitude || props.positions[0]?.longitude || 106.8, latitudeDelta: 0.08, longitudeDelta: 0.08 }}
       markers={markers}
@@ -323,6 +328,18 @@ export function GroupDetail(props: Props) {
       </Pressable>
     </Animated.View>}
     {!expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
+      {styleMenuOpen && <View style={{ position: 'absolute', right: 56, bottom: 38, width: 154, padding: 5, borderRadius: 14, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, elevation: 8, shadowColor: colors.ink, shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }}>
+        {(['liberty', 'bright', 'positron'] as const).map(style => <Pressable
+          key={style}
+          accessibilityRole="button"
+          accessibilityState={{ selected: mapStyle === style }}
+          onPress={() => { setMapStyle(style); setStyleMenuOpen(false); }}
+          style={({ pressed }) => [{ minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, borderRadius: 9, backgroundColor: mapStyle === style ? colors.mint : pressed ? colors.soft : colors.white }]}
+        >
+          <Text style={{ color: mapStyle === style ? colors.teal : colors.ink, fontSize: 13.5, fontWeight: mapStyle === style ? '700' : '500' }}>{style[0].toUpperCase() + style.slice(1)}</Text>
+          {mapStyle === style && <AppIcon name="checkmark" size={16} color={colors.teal} />}
+        </Pressable>)}
+      </View>}
       <View style={{
         width: 44, borderRadius: 14, backgroundColor: colors.white,
         borderWidth: 1, borderColor: colors.line,
@@ -340,11 +357,12 @@ export function GroupDetail(props: Props) {
         <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: 8 }} />
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Toggle map style"
-          onPress={() => setSatellite(current => !current)}
+          accessibilityLabel={t('Choose map style', 'Pilih gaya peta')}
+          accessibilityState={{ expanded: styleMenuOpen }}
+          onPress={() => setStyleMenuOpen(current => !current)}
           style={({ pressed }) => [{ height: 44, alignItems: 'center', justifyContent: 'center' }, pressed && { backgroundColor: colors.soft }]}
         >
-          <AppIcon name={satellite ? 'map' : 'layers-outline'} size={19} color={satellite ? colors.teal : colors.ink} />
+          <AppIcon name="layers-outline" size={19} color={styleMenuOpen ? colors.teal : colors.ink} />
         </Pressable>
         <View style={{ height: 1, backgroundColor: colors.line, marginHorizontal: 8 }} />
         <Pressable

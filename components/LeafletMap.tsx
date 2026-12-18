@@ -7,6 +7,7 @@ import { reactionSounds } from '../lib/reactionSounds';
 const WebView = RNWebView as unknown as ComponentType<any>;
 
 export type MapRegion = { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number };
+export type MapStyle = 'liberty' | 'bright' | 'positron';
 
 export type LeafletMarkerItem = {
   id: string;
@@ -37,7 +38,7 @@ export type LeafletMapRef = {
 type Props = {
   style?: StyleProp<ViewStyle>;
   initialRegion: MapRegion;
-  satellite?: boolean;
+  mapStyle?: MapStyle;
   interactive?: boolean;
   markers?: LeafletMarkerItem[];
   circles?: LeafletCircleItem[];
@@ -110,7 +111,7 @@ const HTML = `<!DOCTYPE html>
   <script>
     var map, tileLayer, layerGroup, markerGroup;
     var markersById = {};
-    var currentSat = null;
+    var currentStyle = null;
     var hasFitMembers = false;
     var memberPositions = [];
     var lastRoadKey = '';
@@ -151,22 +152,15 @@ const HTML = `<!DOCTYPE html>
       }
     }
 
-    function setTiles(sat, interactive) {
-      if (currentSat === sat && tileLayer) return;
-      currentSat = sat;
+    function setTiles(style, interactive) {
+      if (currentStyle === style && tileLayer) return;
+      currentStyle = style;
       if (tileLayer) { map.removeLayer(tileLayer); tileLayer = null; }
-      if (sat) {
-        tileLayer = L.tileLayer(
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-          { maxZoom: 19, attribution: '© Esri' }
-        ).addTo(map);
-        return;
-      }
       // Static mini-maps skip WebGL to avoid hitting Android WebView's context limit.
       if (interactive && L.maplibreGL && window.WebGLRenderingContext) {
         try {
           tileLayer = L.maplibreGL({
-            style: 'https://tiles.openfreemap.org/styles/liberty',
+            style: 'https://tiles.openfreemap.org/styles/' + (['liberty', 'bright', 'positron'].indexOf(style) >= 0 ? style : 'positron'),
             attribution: '© OpenStreetMap contributors © OpenMapTiles'
           }).addTo(map);
           return;
@@ -180,7 +174,7 @@ const HTML = `<!DOCTYPE html>
 
     window.updateScene = function(payload) {
       initMap(payload.init.lat, payload.init.lng, payload.init.zoom, payload.interactive);
-      setTiles(payload.satellite, payload.interactive);
+      setTiles(payload.mapStyle, payload.interactive);
       layerGroup.clearLayers();
 
       (payload.circles || []).forEach(function(c) {
@@ -374,7 +368,7 @@ export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(p
       zoom: deltaToZoom(props.initialRegion.latitudeDelta),
     },
     interactive: props.interactive !== false,
-    satellite: Boolean(props.satellite),
+    mapStyle: props.mapStyle || 'positron',
     markers: props.markers || [],
     circles: props.circles || [],
     showPlaceLabels: Boolean(props.showPlaceLabels),
@@ -383,7 +377,7 @@ export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(p
     matchRoads: Boolean(props.matchRoads),
     roadSegments: props.matchRoads ? roadSegments : [],
     roadKey: props.matchRoads ? routeKey : '',
-  }), [props.satellite, props.interactive, props.markers, props.circles, props.showPlaceLabels, props.draftPlace, props.route, props.matchRoads, roadSegments, routeKey]);
+  }), [props.mapStyle, props.interactive, props.markers, props.circles, props.showPlaceLabels, props.draftPlace, props.route, props.matchRoads, roadSegments, routeKey]);
 
   useEffect(() => {
     if (!ready || sceneJson === lastJson.current) return;
