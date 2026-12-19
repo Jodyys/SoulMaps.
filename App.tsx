@@ -23,6 +23,10 @@ import { styles } from './components/styles';
 import { UiButton } from './components/UiButton';
 import type { Group, Journey, Member, Ping, Position, Place, PlaceEvent, RoutePoint } from './components/types';
 
+function isConnectionError(message: string) {
+  return /fetch failed|failed to fetch|network request failed|unknownhostexception|unable to resolve host/i.test(message);
+}
+
 export default function App() {
   const showDialog = useAppDialog();
   const [session, setSession] = useState<Session | null>(null);
@@ -50,6 +54,7 @@ export default function App() {
   const [placeRadius, setPlaceRadius] = useState(150);
   const [draftPlace, setDraftPlace] = useState<{ latitude: number; longitude: number } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [connectionIssue, setConnectionIssue] = useState(false);
   const { localAlerts, pushEnabled, pushBusy, pushAvailable, toggleLocalAlerts, togglePush, testLocalNotification, unregisterPush } = useNotifications(session?.user.id, showError);
   const { sharing, backgroundSharing, trackingBusy, toggleSharing } = useLocationSharing(
     selected, session, refresh, () => { if (routeUser === session?.user.id) setRoute([]); }, showError,
@@ -183,7 +188,7 @@ export default function App() {
       const { data, error } = await supabase.from('location_history')
         .select('latitude,longitude,recorded_at').eq('group_id', groupId).eq('user_id', routeUser)
         .order('recorded_at', { ascending: false }).limit(2000);
-      if (error) return showError(error.message);
+      if (error) { if (isConnectionError(error.message)) { setConnectionIssue(true); return; } return showError(error.message); }
       if (!active) return;
       setRoute((data || []).reverse());
     };
@@ -196,7 +201,8 @@ export default function App() {
 
   async function loadGroups() {
     const { data, error } = await supabase.from('groups').select('id,name,invite_code,created_by').order('created_at');
-    if (error) return showError(error.message);
+    if (error) { if (isConnectionError(error.message)) { setConnectionIssue(true); return; } return showError(error.message); }
+    setConnectionIssue(false);
     setGroups(data || []);
     setSelected(current => (data || []).find(group => group.id === current?.id) || data?.[0] || null);
   }
@@ -218,7 +224,12 @@ export default function App() {
     const recentPings = recentPingsRaw.error
       ? await supabase.from('pings').select('id,user_id,message,created_at').eq('group_id', groupId).order('created_at', { ascending: false }).limit(10)
       : recentPingsRaw;
-    if (people.error || points.error || savedPlaces.error || recentEvents.error) return showError(people.error?.message || points.error?.message || savedPlaces.error?.message || recentEvents.error?.message || 'Gagal memuat data grup');
+    if (people.error || points.error || savedPlaces.error || recentEvents.error) {
+      const message = people.error?.message || points.error?.message || savedPlaces.error?.message || recentEvents.error?.message || 'Gagal memuat data grup';
+      if (isConnectionError(message)) { setConnectionIssue(true); return; }
+      return showError(message);
+    }
+    setConnectionIssue(false);
     if (activeGroup.current !== groupId) return;
     if (!recentPings.error) {
       const newestPingId = Math.max(0, ...(recentPings.data || []).map(p => p.id));
@@ -288,7 +299,10 @@ export default function App() {
     } finally { refreshing.current = false; }
   }
 
-  function showError(message: string) { showDialog({ title: 'Something went wrong', message, tone: 'warning' }); }
+  function showError(message: string) {
+    const offline = isConnectionError(message);
+    showDialog({ title: offline ? 'Koneksi bermasalah' : 'Something went wrong', message: offline ? 'Tidak bisa menghubungi server. Periksa internet atau DNS pribadi/VPN di HP, lalu coba lagi.' : message, tone: 'warning' });
+  }
 
 
   async function signOut() {
@@ -538,7 +552,7 @@ export default function App() {
       places={places} events={events} pings={pings} route={route} routeUser={routeUser}
       draftPlace={draftPlace} placeName={placeName} placeRadius={placeRadius} sharing={sharing}
       backgroundSharing={backgroundSharing} localAlerts={localAlerts} pushEnabled={pushEnabled} pushAvailable={pushAvailable}
-      busy={uiBusy} mapRef={map}
+      busy={uiBusy} connectionIssue={connectionIssue} mapRef={map}
       onRotateCode={rotateCode} onLeaveGroup={leaveGroup} onRenameGroup={renameGroup} onDeleteGroup={deleteGroup}
       onChangeAvatar={changeAvatar} onRenameMember={renameMember} onSaveContactPhone={saveContactPhone} profileEmail={session.user.email || ''} onTestLocalNotification={testLocalNotification} onSendPing={sendPing}
       onSharingChange={toggleSharing} onLocalAlertsChange={toggleLocalAlerts} onPushChange={togglePush}

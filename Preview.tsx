@@ -47,7 +47,7 @@ export default function Preview() {
     <GroupDetail group={group} groups={[group]} userId={me} members={members} avatars={{}} phones={{}} positions={positions} stays={{ [me]: new Date(Date.now() - 23 * 60_000).toISOString(), [friend]: new Date(Date.now() - 75 * 60_000).toISOString() }} journeys={{}} places={places} events={events} pings={[]}
       route={routeUser ? positions.map(point => ({ latitude: point.latitude, longitude: point.longitude, recorded_at: point.updated_at })) : []}
       routeUser={routeUser} draftPlace={draftPlace} placeName={placeName} placeRadius={150} sharing={sharing} backgroundSharing={false}
-      localAlerts={false} pushEnabled={false} pushAvailable={false} busy={false} mapRef={map}
+      localAlerts={false} pushEnabled={false} pushAvailable={false} busy={false} connectionIssue={false} mapRef={map}
       onRotateCode={() => setGroup(current => ({ ...current, invite_code: 'BARU12345' }))}
       onLeaveGroup={() => {}} onSharingChange={setSharing} onLocalAlertsChange={() => {}} onPushChange={() => {}}
       onDraftPlaceChange={setDraftPlace} onStartPlace={() => setDraftPlace({ latitude: positions[0].latitude, longitude: positions[0].longitude })} onPlaceNameChange={setPlaceName} onPlaceRadiusChange={() => {}}

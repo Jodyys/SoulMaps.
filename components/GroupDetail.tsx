@@ -21,7 +21,7 @@ type Props = {
   group: Group; groups: Group[]; userId: string; members: Member[]; avatars: Record<string, string>; phones: Record<string, string>;
   positions: Position[]; stays: Record<string, string>; journeys: Record<string, Journey>; places: Place[]; events: PlaceEvent[]; pings: Ping[]; route: RoutePoint[]; routeUser: string | null;
   draftPlace: { latitude: number; longitude: number } | null; placeName: string; placeRadius: number; sharing: boolean;
-  backgroundSharing: boolean; localAlerts: boolean; pushEnabled: boolean; pushAvailable: boolean; busy: boolean; mapRef: RefObject<LeafletMapRef | null>;
+  backgroundSharing: boolean; localAlerts: boolean; pushEnabled: boolean; pushAvailable: boolean; busy: boolean; connectionIssue: boolean; mapRef: RefObject<LeafletMapRef | null>;
   onRotateCode: () => void; onLeaveGroup: () => void; onSharingChange: (value: boolean) => void;
   onLocalAlertsChange: (value: boolean) => void; onPushChange: (value: boolean) => void;
   onDraftPlaceChange: (value: { latitude: number; longitude: number }) => void;
@@ -291,6 +291,11 @@ export function GroupDetail(props: Props) {
       route={latestDayRoute}
       matchRoads={tab === 'routes'}
     />
+
+    {props.connectionIssue && <View pointerEvents="none" style={{ position: 'absolute', top: 70, left: 16, right: 16, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, borderRadius: 10, backgroundColor: '#FFF8EB', borderWidth: 1, borderColor: '#E8D8B8' }}>
+      <AppIcon name="cloud-offline-outline" size={17} color={colors.secondary} />
+      <Text style={{ flex: 1, color: colors.ink, fontSize: 12.5, fontWeight: '600' }}>{t('Connection lost · showing last known data', 'Koneksi terputus · menampilkan data terakhir')}</Text>
+    </View>}
 
     <><View style={{ position: 'absolute', top: 14, left: 16 }}>
       <FloatingButton icon="settings-outline" label={t('Settings', 'Setelan')} onPress={openSettings} />
