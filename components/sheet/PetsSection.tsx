@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
+import * as Notifications from 'expo-notifications';
 import { AppIcon, type IconName } from '../AppIcon';
 import { supabase } from '../../lib/supabase';
 import { palette } from './ui';
 import { PetModel3D } from './PetModel3D';
 
-type PetRoutine = { id: string; title: string; time: string; note?: string; target?: string; doneDate?: string };
+type PetRoutine = { id: string; title: string; time: string; note?: string; target?: string; doneDate?: string; doneBy?: string; doneAt?: string };
 type Pet = { id: string; group_id: string; name: string; kind: 'Anjing' | 'Kucing' | 'Lainnya'; photo_url?: string | null; routines: PetRoutine[] };
 
 const KINDS: { key: Pet['kind']; label: string; icon: IconName }[] = [
@@ -26,6 +27,30 @@ const ROUTINE_TYPES: { title: string; icon: IconName }[] = [
 const TIME_PRESETS = ['07:00', '12:00', '18:00', '20:00'];
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
+const nowHHMM = () => {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+async function scheduleRoutineReminder(petName: string, routine: PetRoutine) {
+  const [h, m] = routine.time.split(':').map(Number);
+  if (!Number.isFinite(h) || !Number.isFinite(m)) return;
+  try {
+    await Notifications.scheduleNotificationAsync({
+      identifier: `pet-routine-${routine.id}`,
+      content: {
+        title: `${petName} · ${routine.title}`,
+        body: routine.note || `Waktunya ${routine.title.toLowerCase()} untuk ${petName}`,
+        sound: 'default',
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DAILY,
+        hour: h,
+        minute: m,
+      },
+    });
+  } catch {}
+}
 const todayLabel = () => new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
 
 async function pickPetPhoto(): Promise<string | null> {
@@ -35,7 +60,7 @@ async function pickPetPhoto(): Promise<string | null> {
   return asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : asset.uri;
 }
 
-export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPing: (message: string) => void }) {
+export function PetsSection({ groupId, memberName, onSendPing }: { groupId: string; memberName: string; onSendPing: (message: string) => void }) {
   const insets = useSafeAreaInsets();
   const [pets, setPets] = useState<Pet[]>([]);
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -141,7 +166,13 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
     const today = todayKey();
     const target = pet.routines.find(r => r.id === routineId);
     const markingDone = target?.doneDate !== today;
-    const nextRoutines = pet.routines.map(r => r.id !== routineId ? r : { ...r, doneDate: markingDone ? today : undefined });
+    const at = nowHHMM();
+    const nextRoutines = pet.routines.map(r => r.id !== routineId ? r : {
+      ...r,
+      doneDate: markingDone ? today : undefined,
+      doneBy: markingDone ? memberName : undefined,
+      doneAt: markingDone ? at : undefined,
+    });
     setPets(prev => prev.map(p => p.id === pet.id ? { ...p, routines: nextRoutines } : p));
     await supabase.from('pets').update({ routines: nextRoutines, updated_at: new Date().toISOString() }).eq('id', pet.id);
     if (markingDone && target) onSendPing(`${pet.name}: ${target.title} selesai`);
@@ -150,11 +181,13 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
   async function saveNewRoutine(pet: Pet) {
     const title = routineTitle.trim() || 'Perawatan';
     const time = /^\d{2}:\d{2}$/.test(routineTime.trim()) ? routineTime.trim() : '07:00';
-    const nextRoutines = [...pet.routines, { id: `${Date.now()}`, title, time, note: routineNote.trim() || undefined, target: routineTarget }];
+    const created: PetRoutine = { id: `${Date.now()}`, title, time, note: routineNote.trim() || undefined, target: routineTarget };
+    const nextRoutines = [...pet.routines, created];
     setPets(prev => prev.map(p => p.id === pet.id ? { ...p, routines: nextRoutines } : p));
     setRoutineStep(0);
     setRoutineTitle('');
     setRoutineNote('');
+    scheduleRoutineReminder(pet.name, created);
     await supabase.from('pets').update({ routines: nextRoutines, updated_at: new Date().toISOString() }).eq('id', pet.id);
   }
 
@@ -397,7 +430,11 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
                           <AppIcon name={done ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={done ? palette.teal : palette.muted} />
                           <View style={{ flex: 1, minWidth: 0 }}>
                             <Text style={{ color: done ? palette.muted : palette.ink, fontSize: 14.5, fontWeight: '700', textDecorationLine: done ? 'line-through' : 'none' }}>{r.title}</Text>
-                            {r.note ? <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, marginTop: 1 }}>{r.note}</Text> : null}
+                            {done && r.doneBy ? (
+                              <Text numberOfLines={1} style={{ color: palette.teal, fontSize: 12, fontWeight: '600', marginTop: 1 }}>{r.doneBy}{r.doneAt ? ` · ${r.doneAt}` : ''}</Text>
+                            ) : r.note ? (
+                              <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, marginTop: 1 }}>{r.note}</Text>
+                            ) : null}
                           </View>
                           <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{r.time}</Text>
                           {editing && (

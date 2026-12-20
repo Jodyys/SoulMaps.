@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppDialogProvider } from './components/AppDialog';
 import { LanguageProvider } from './lib/i18n';
+import { ThemeProvider } from './lib/theme';
 import { handleRemoteMessage } from './lib/useNotifications';
 
 if (Platform.OS === 'android') {
@@ -17,4 +18,4 @@ if (Platform.OS === 'android') {
 
 const configured = process.env.EXPO_PUBLIC_SUPABASE_URL && process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const App = configured ? require('./App').default : require('./Preview').default;
-registerRootComponent(() => createElement(SafeAreaProvider, null, createElement(LanguageProvider, null, createElement(AppDialogProvider, null, createElement(App)))));
+registerRootComponent(() => createElement(SafeAreaProvider, null, createElement(ThemeProvider, null, createElement(LanguageProvider, null, createElement(AppDialogProvider, null, createElement(App))))));

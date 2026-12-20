@@ -7,6 +7,7 @@ import { Action, Avatar, Card, SectionTitle, palette, u } from './ui';
 import { AppIcon, type IconName } from '../AppIcon';
 import { useAppDialog } from '../AppDialog';
 import { useLanguage } from '../../lib/i18n';
+import { THEMES, useTheme, type ThemeId } from '../../lib/theme';
 
 const field = {
   minHeight: 44, borderRadius: 10, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 12,
@@ -36,6 +37,7 @@ function SettingsSectionLabel({ title }: { title: string }) {
 export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void }) {
   const showDialog = useAppDialog();
   const { lang, setLang, t } = useLanguage();
+  const { themeId, setThemeId } = useTheme();
   const me = props.members.find(member => member.user_id === props.userId);
   const [name, setName] = useState(me?.nickname || '');
   const [phone, setPhone] = useState(props.phones[props.userId] || '');
@@ -119,6 +121,28 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
         <SettingsRow icon="people-outline" title={t('Manage Circle', 'Kelola Grup')} detail={`${props.group.name} · ${props.members.length} ${t('members', 'anggota')}`} onPress={() => setView('group')} />
         <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
         <SettingsRow icon="ticket-outline" tone="neutral" title={t('Invite Code', 'Kode Undangan')} detail={props.group.invite_code} onPress={() => setView('invite')} />
+      </Card>
+    </View>
+
+    <View>
+      <SettingsSectionLabel title={t('Appearance', 'Tampilan')} />
+      <Card>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {(['teal', 'warm', 'dark'] as ThemeId[]).map(id => {
+            const item = THEMES[id];
+            const active = themeId === id;
+            return <Pressable
+              key={id}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              onPress={() => setThemeId(id)}
+              style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, borderRadius: 12, borderWidth: active ? 2 : 1, borderColor: active ? item.teal : palette.line, backgroundColor: item.canvas }}
+            >
+              <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: item.teal }} />
+              <Text numberOfLines={1} style={{ color: item.ink, fontSize: 12, fontWeight: active ? '700' : '600' }}>{item.label}</Text>
+            </Pressable>;
+          })}
+        </View>
       </Card>
     </View>
 

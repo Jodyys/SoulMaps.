@@ -15,7 +15,7 @@ function buildHtml(dataUri: string) {
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 <style>
   html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #FFFFFF; overflow: hidden; }
-  model-viewer { width: 100%; height: 100%; --poster-color: transparent; background: #FFFFFF; }
+  model-viewer { width: 100%; height: 100%; --poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent; background: #FFFFFF; }
 </style>
 </head>
 <body>
@@ -30,7 +30,7 @@ function buildHtml(dataUri: string) {
     shadow-intensity="0.8"
     exposure="1.08"
     interaction-prompt="none"
-  ></model-viewer>
+  ><div slot="progress-bar"></div></model-viewer>
 </body>
 </html>`;
 }

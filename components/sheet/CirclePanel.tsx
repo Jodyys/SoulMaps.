@@ -12,6 +12,8 @@ import { whatsAppUrl } from '../../lib/contactPhone';
 import { roadDistanceKm } from '../../lib/roadMatch';
 import { supabase } from '../../lib/supabase';
 
+const STATUS_PRESETS = ['Lagi kerja', 'Di jalan', 'Istirahat', 'Sibuk'] as const;
+
 const quickNotes: { icon: IconName; color: string; label: string; message: string }[] = [
   { icon: 'heart', color: palette.coral, label: 'Sayang kamu', message: 'Sayang kamu!' },
   { icon: 'shield-checkmark', color: palette.teal, label: 'Hati-hati', message: 'Hati-hati ya!' },
@@ -180,6 +182,9 @@ export function CirclePanel(props: SheetProps) {
     ping.message === `TRIP_ARRIVED:${partnerTripPlaceId}` || ping.message === `TRIP_CANCEL:${partnerTripPlaceId}`
   ));
   const partnerTripPlace = !partnerTripFinished ? props.places.find(place => place.id === partnerTripPlaceId) : undefined;
+  const partnerStatusPing = partner ? props.pings.find(ping => ping.user_id === partner.user_id && ping.message.startsWith('STATUS:') && now - Date.parse(ping.created_at) < 8 * 3600_000) : null;
+  const partnerStatusText = partnerStatusPing ? partnerStatusPing.message.slice('STATUS:'.length).trim() : null;
+  const meMember = props.members.find(member => member.user_id === props.userId);
   useEffect(() => {
     let alive = true;
     setTripDistanceKm(null);
@@ -392,7 +397,14 @@ export function CirclePanel(props: SheetProps) {
               )}
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.5 }}>{partner.nickname}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.5 }}>{partner.nickname}</Text>
+                {partnerStatusText ? (
+                  <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: palette.mint }}>
+                    <Text numberOfLines={1} style={{ color: palette.teal, fontSize: 11, fontWeight: '700' }}>{partnerStatusText}</Text>
+                  </View>
+                ) : null}
+              </View>
               <Text numberOfLines={1} style={{ color: partnerMeta.fresh && partnerMeta.speed >= 3 ? palette.teal : palette.secondary, fontSize: 13.5, fontWeight: '500', marginTop: 2 }}>{partnerMeta.status}</Text>
             </View>
           </Pressable>
@@ -464,7 +476,27 @@ export function CirclePanel(props: SheetProps) {
       </Card></View>}
     </View>}
 
-    {section === 'pets' && <PetsSection groupId={props.group.id} onSendPing={props.onSendPing} />}
+    {section === 'pets' && <PetsSection groupId={props.group.id} memberName={meMember?.nickname || 'Anggota'} onSendPing={props.onSendPing} />}
+    {section === 'kabar' && <View style={{ gap: 8 }}>
+      <SectionTitle title="Status singkat" />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
+        {STATUS_PRESETS.map(status => (
+          <Pressable
+            key={status}
+            accessibilityRole="button"
+            disabled={pingLocked}
+            onPress={() => sendPingLimited(`STATUS: ${status}`)}
+            style={({ pressed }) => [{
+              minHeight: 36, paddingHorizontal: 13, borderRadius: 999, justifyContent: 'center',
+              backgroundColor: pressed ? palette.line : palette.mint,
+              opacity: pingLocked ? 0.45 : 1,
+            }]}
+          >
+            <Text style={{ color: palette.teal, fontSize: 13, fontWeight: '700' }}>{status}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>}
     {section === 'kabar' && <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 }}>

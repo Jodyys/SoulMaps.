@@ -14,6 +14,7 @@ import { groupRouteByDay } from '../lib/routeTimeline';
 import { LeafletMap, type LeafletMapRef, type MapStyle } from './LeafletMap';
 import { useAppDialog } from './AppDialog';
 import { useLanguage } from '../lib/i18n';
+import { useTheme } from '../lib/theme';
 import { SosCountdown } from './SosCountdown';
 import { NotificationCenter } from './NotificationCenter';
 import { useReducedMotion } from '../lib/useReducedMotion';
@@ -67,6 +68,7 @@ function FloatingButton({ icon, label, onPress, color, bg }: { icon: IconName; l
 export function GroupDetail(props: Props) {
   const showDialog = useAppDialog();
   const { t, lang } = useLanguage();
+  const { theme } = useTheme();
   const { height, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
@@ -415,12 +417,12 @@ export function GroupDetail(props: Props) {
       </View>
     </Animated.View>}
 
-    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: expandedHeight, transform: [{ translateY }], backgroundColor: '#F6F7F8', borderTopLeftRadius: 28, borderTopRightRadius: 28, elevation: 14, shadowColor: '#111315', shadowOpacity: 0.14, shadowRadius: 20, shadowOffset: { width: 0, height: -4 }, overflow: 'hidden' }}>
-      {minimized ? <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 92, backgroundColor: '#F6F7F8', paddingHorizontal: 20, alignItems: 'center' }}>
-        <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong, marginTop: 10 }} />
-        <Text numberOfLines={1} style={{ alignSelf: 'flex-start', color: colors.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.6, marginTop: 12 }}>{tab === 'people' ? props.group.name : tab === 'routes' ? t('Routes', 'Rute') : tab === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
+    <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: expandedHeight, transform: [{ translateY }], backgroundColor: theme.canvas, borderTopLeftRadius: 28, borderTopRightRadius: 28, elevation: 14, shadowColor: '#111315', shadowOpacity: 0.14, shadowRadius: 20, shadowOffset: { width: 0, height: -4 }, overflow: 'hidden' }}>
+      {minimized ? <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 92, backgroundColor: theme.canvas, paddingHorizontal: 20, alignItems: 'center' }}>
+        <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: theme.lineStrong, marginTop: 10 }} />
+        <Text numberOfLines={1} style={{ alignSelf: 'flex-start', color: theme.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.6, marginTop: 12 }}>{tab === 'people' ? props.group.name : tab === 'routes' ? t('Routes', 'Rute') : tab === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>
       </View> : <>
-        <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F6F7F8' }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong }} /></View>
+        <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.canvas }}><View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: theme.lineStrong }} /></View>
         <View style={styles.flex}><PremiumSheet {...props} tab={tab} bottomPadding={(expanded ? 28 : maxTranslate + 24) + tabBarHeight} onManageGroups={openGroupForm} onMemberSelect={focusMember} onSendPing={message => { props.onSendPing(message); if (!message.startsWith('SOS:')) showReaction(message); }} onRouteChange={userId => { props.onRouteChange(userId); openTab('routes'); }} /></View>
       </>}
     </Animated.View>
@@ -436,7 +438,7 @@ export function GroupDetail(props: Props) {
       </View>
     </Animated.View>}
 
-    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: tabBarHeight, backgroundColor: colors.white, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingBottom: insets.bottom, flexDirection: 'row', paddingHorizontal: 12 }}>
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: tabBarHeight, backgroundColor: theme.white, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.line, paddingBottom: insets.bottom, flexDirection: 'row', paddingHorizontal: 12 }}>
         {tabs.map(item => {
           const active = tab === item.key;
           return <Pressable
@@ -449,10 +451,10 @@ export function GroupDetail(props: Props) {
               opacity: pressed ? 0.55 : 1,
             }]}
           >
-            <View style={{ paddingHorizontal: 14, paddingVertical: 4, borderRadius: 999, backgroundColor: active ? colors.mint : 'transparent' }}>
-              <AppIcon name={active ? item.activeIcon : item.icon} color={active ? colors.teal : colors.muted} size={20} />
+            <View style={{ paddingHorizontal: 14, paddingVertical: 4, borderRadius: 999, backgroundColor: active ? theme.mint : 'transparent' }}>
+              <AppIcon name={active ? item.activeIcon : item.icon} color={active ? theme.teal : theme.muted} size={20} />
             </View>
-            <Text style={{ color: active ? colors.teal : colors.muted, fontSize: 11, fontWeight: active ? '700' : '500' }}>
+            <Text style={{ color: active ? theme.teal : theme.muted, fontSize: 11, fontWeight: active ? '700' : '500' }}>
               {item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}
             </Text>
           </Pressable>;
@@ -461,7 +463,7 @@ export function GroupDetail(props: Props) {
 
     {settingsOpen && <View style={StyleSheet.absoluteFill}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('Close settings', 'Tutup setelan')} onPress={closeSettings} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(17,19,21,0.38)' }]} />
-      <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: drawerWidth, backgroundColor: '#F6F7F8', paddingTop: insets.top + 24, paddingBottom: insets.bottom, transform: [{ translateX: drawerX }], elevation: 20, shadowColor: colors.ink, shadowOpacity: 0.2, shadowRadius: 18, shadowOffset: { width: 4, height: 0 } }}>
+      <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: drawerWidth, backgroundColor: theme.canvas, paddingTop: insets.top + 24, paddingBottom: insets.bottom, transform: [{ translateX: drawerX }], elevation: 20, shadowColor: colors.ink, shadowOpacity: 0.2, shadowRadius: 18, shadowOffset: { width: 4, height: 0 } }}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 28 }}>
           <AccountPanel {...props} tab="settings" onCloseSettings={closeSettings} onManageGroups={openGroupForm} onMemberSelect={focusMember} />
         </ScrollView>
