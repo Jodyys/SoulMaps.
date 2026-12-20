@@ -588,7 +588,7 @@ export default function App() {
       onRouteChange={userId => setRouteUser(current => current === userId ? null : userId)}
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}
       onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}
-      onChangeGroup={changeGroup} onSelectGroup={async group => { if (sharing) await toggleSharing(false); setSelected(group); }}
+      onChangeGroup={changeGroup} onSelectGroup={async group => { if (sharing) await toggleSharing(false, { manual: false }); setSelected(group); }}
       onSignOut={signOut}
     /> : null}
   </SafeAreaView>;

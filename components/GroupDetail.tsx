@@ -9,6 +9,7 @@ import { GroupFormScreen } from './GroupFormScreen';
 import { colors, styles } from './styles';
 import { AppIcon, type IconName } from './AppIcon';
 import { stayLabel } from '../lib/stayDuration';
+import { friendlyPingText } from '../lib/activityText';
 import { groupRouteByDay } from '../lib/routeTimeline';
 import { LeafletMap, type LeafletMapRef, type MapStyle } from './LeafletMap';
 import { useAppDialog } from './AppDialog';
@@ -65,7 +66,7 @@ function FloatingButton({ icon, label, onPress, color, bg }: { icon: IconName; l
 
 export function GroupDetail(props: Props) {
   const showDialog = useAppDialog();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { height, width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
@@ -114,7 +115,7 @@ export function GroupDetail(props: Props) {
     const isCall = message.includes('Telepon') || message.includes('Call');
     const kind = isLove ? 'love' : isSafe ? 'safe' : isWay ? 'way' : isCall ? 'call' : 'note';
     const icon: IconName = isLove ? 'heart' : isSafe ? 'shield-checkmark-outline' : isWay ? 'navigate-outline' : isCall ? 'call-outline' : 'send-outline';
-    setReaction({ icon, color: isLove ? colors.coral : colors.teal, message, senderId });
+    setReaction({ icon, color: isLove ? colors.coral : colors.teal, message: friendlyPingText(message), senderId });
     props.mapRef.current?.playReactionSound(kind);
     if (reactionTimer.current) clearTimeout(reactionTimer.current);
     reactionSlide.stopAnimation();
@@ -261,7 +262,7 @@ export function GroupDetail(props: Props) {
       ? `${t('Driving', 'Berkendara')} · ${speed} km/h`
       : fresh && speed >= 3
         ? `${t('Moving', 'Bergerak')} · ${speed} km/h`
-        : fresh ? (stayLabel(props.stays[point.user_id]) || `${t('Updated', 'Diperbarui')} ${agoText} ${t('ago', 'lalu')}`)
+        : fresh ? (stayLabel(props.stays[point.user_id], Date.now(), lang) || `${t('Updated', 'Diperbarui')} ${agoText} ${t('ago', 'lalu')}`)
           : Number.isFinite(elapsed) ? `${t('Last seen', 'Terakhir terlihat')} ${agoText} ${t('ago', 'lalu')}` : null;
     return {
       id: point.user_id,
@@ -274,7 +275,7 @@ export function GroupDetail(props: Props) {
       batteryCharging: Boolean(point.battery_charging),
       accent: fresh ? colors.teal : colors.muted,
     };
-  }), [props.positions, props.members, props.avatars, props.stays, props.journeys, t]);
+  }), [props.positions, props.members, props.avatars, props.stays, props.journeys, t, lang]);
 
   const latestDayRoute = useMemo(() => {
     if (tab !== 'routes' || !props.route.length) return [];

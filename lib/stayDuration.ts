@@ -29,13 +29,13 @@ export function stationarySince(current: CurrentPoint[], history: HistoryPoint[]
   return result;
 }
 
-export function stayLabel(since?: string, now = Date.now()) {
+export function stayLabel(since?: string, now = Date.now(), lang: 'id' | 'en' = 'id') {
   if (!since) return null;
   const minutes = Math.max(0, Math.floor((now - Date.parse(since)) / 60_000));
   if (!Number.isFinite(minutes)) return null;
-  if (minutes < 1) return 'Just arrived';
-  if (minutes < 60) return `Here for ${minutes}m`;
+  if (minutes < 1) return lang === 'id' ? 'Baru tiba' : 'Just arrived';
+  if (minutes < 60) return lang === 'id' ? `Di sini ${minutes} menit` : `Here for ${minutes}m`;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return `Here for ${hours}h${rest ? ` ${rest}m` : ''}`;
+  return lang === 'id' ? `Di sini ${hours} jam${rest ? ` ${rest} menit` : ''}` : `Here for ${hours}h${rest ? ` ${rest}m` : ''}`;
 }

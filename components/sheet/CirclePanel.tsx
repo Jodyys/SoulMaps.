@@ -5,6 +5,7 @@ import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './u
 import { AppIcon } from '../AppIcon';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { stayLabel } from '../../lib/stayDuration';
+import { friendlyPingText } from '../../lib/activityText';
 import { useLanguage } from '../../lib/i18n';
 import { useAppDialog } from '../AppDialog';
 import { whatsAppUrl } from '../../lib/contactPhone';
@@ -30,7 +31,7 @@ const PING_COUNT_KEY = 'soulmaps:ping-count';
 const PING_COOLDOWN_KEY = 'soulmaps:ping-cooldown';
 
 export function CirclePanel(props: SheetProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const showDialog = useAppDialog();
   const [note, setNote] = useState('');
   const [tripPickerOpen, setTripPickerOpen] = useState(false);
@@ -139,7 +140,7 @@ export function CirclePanel(props: SheetProps) {
     const point = props.positions.find(position => position.user_id === memberId);
     const fresh = Boolean(point && Date.now() - Date.parse(point.updated_at) < 5 * 60_000);
     const place = point && props.places.find(saved => distanceMeters(saved, point) <= Math.max(saved.radius_m, 150));
-    const stay = stayLabel(props.stays[memberId]);
+    const stay = stayLabel(props.stays[memberId], Date.now(), lang);
     const speed = point?.speed_kmh ?? props.journeys[memberId]?.speedKmh ?? 0;
     const status = !point ? t('Location paused', 'Lokasi dijeda')
       : !fresh ? `${t('Last updated', 'Terakhir diperbarui')} ${formatWhen(point.updated_at)}`
@@ -190,7 +191,7 @@ export function CirclePanel(props: SheetProps) {
   return <View style={{ gap: 26, paddingBottom: 10 }}>
     <View style={{ flexDirection: 'column-reverse', gap: 26 }}>
     <View style={{ gap: 9 }}>
-      <SectionTitle title={t('Stay in touch', 'Tetap terhubung')} />
+      <SectionTitle title={t('Check on each other', 'Saling kabar')} />
       {checkInRequest && !checkInAnswered && <Card><Text style={{ color: palette.ink, fontWeight: '700' }}>{t('Your circle asked for a check-in', 'Pasangan minta kabar darimu')}</Text><Text style={{ color: palette.muted, marginTop: 3 }}>{formatWhen(checkInRequest.created_at)}</Text></Card>}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Pressable accessibilityRole="button" disabled={pingLocked} onPress={() => sendPingLimited('CHECKIN_REQUEST: Tolong kabari kalau aman')} style={{ flex: 1, padding: 13, borderRadius: 10, backgroundColor: palette.soft, opacity: pingLocked ? 0.5 : 1 }}><Text style={{ color: palette.ink, fontWeight: '700', textAlign: 'center' }}>Tanya kabar</Text></Pressable>
@@ -204,7 +205,7 @@ export function CirclePanel(props: SheetProps) {
     </View>
     <View style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
-        <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>{t('Circle', 'Grup')}</Text>
+        <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>{t('Your circle', 'Lingkaranmu')}</Text>
         <Text style={{ color: palette.muted, fontSize: 13 }}>{props.members.length} {t('members', 'anggota')}</Text>
       </View>
 
@@ -258,7 +259,7 @@ export function CirclePanel(props: SheetProps) {
         </Card>
       )}
 
-      {others.length > 0 && <View style={{ marginTop: 4 }}><SectionTitle title={t('Other members', 'Anggota lain')} /><Card flush>
+      {others.length > 0 && <View style={{ marginTop: 4 }}><SectionTitle title={t('Also here', 'Juga di sini')} /><Card flush>
         {others.map((member, index) => {
           const isMe = member.user_id === props.userId;
           const meta = memberMeta(member.user_id, isMe);
@@ -356,7 +357,7 @@ export function CirclePanel(props: SheetProps) {
           <Avatar member={pingMember || { user_id: '', nickname: '?' }} uri={pingMember ? props.avatars[pingMember.user_id] : undefined} size={36} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, fontWeight: '500' }}>
-              <Text style={{ fontWeight: '700' }}>{pingMember?.nickname || t('Member', 'Anggota')}</Text> {recentPing.message.startsWith('TRIP_') ? (recentPing.message.startsWith('TRIP_START:') ? 'memulai perjalanan' : recentPing.message.startsWith('TRIP_ARRIVED:') ? 'sudah tiba' : 'mengakhiri perjalanan') : recentPing.message.startsWith('BATTERY_LOW:') ? `baterainya tinggal ${recentPing.message.slice('BATTERY_LOW:'.length)}%` : recentPing.message.replace(/^CHECKIN_REQUEST: /, '').replace(/^CHECKIN: /, '')}
+              <Text style={{ fontWeight: '700' }}>{pingMember?.nickname || t('Member', 'Anggota')}</Text> · {friendlyPingText(recentPing.message)}
             </Text>
             <Text style={{ color: palette.muted, fontSize: 12, marginTop: 2, fontVariant: ['tabular-nums'] }}>{formatWhen(recentPing.created_at)}</Text>
             {(recentPing.message.startsWith('SOS:') || recentPing.message.startsWith('CHECKIN:')) && typeof recentPing.latitude === 'number' && typeof recentPing.longitude === 'number' && <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://www.google.com/maps/search/?api=1&query=' + recentPing.latitude + ',' + recentPing.longitude)} style={{ alignSelf: 'flex-start', paddingTop: 6 }}>

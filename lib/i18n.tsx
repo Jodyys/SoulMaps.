@@ -11,9 +11,9 @@ type LanguageContextValue = {
 };
 
 const LanguageContext = createContext<LanguageContextValue>({
-  lang: 'en',
+  lang: 'id',
   setLang: () => {},
-  t: en => en,
+  t: (_en, id) => id,
 });
 
 export function useLanguage() {
@@ -21,7 +21,7 @@ export function useLanguage() {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => (localStorage.getItem(LANG_KEY) === 'id' ? 'id' : 'en'));
+  const [lang, setLangState] = useState<Lang>(() => (localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'id'));
 
   function setLang(next: Lang) {
     localStorage.setItem(LANG_KEY, next);

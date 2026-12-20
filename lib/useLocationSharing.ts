@@ -21,7 +21,6 @@ export function useLocationSharing(
   const [trackingBusy, setTrackingBusy] = useState(false);
   const watcher = useRef<LocationSubscription | null>(null);
   const watcherGeneration = useRef(0);
-  const autoTried = useRef<string | null>(null);
 
   async function publishPosition(groupId: string, userId: string, position: Location.LocationObject) {
     if (position.coords.accuracy !== null && position.coords.accuracy > 350) return;
@@ -92,6 +91,19 @@ export function useLocationSharing(
   }, [selected?.id, session?.user.id, sharing]);
 
   useEffect(() => {
+    if (!selected || !session || sharing || trackingBusy) return;
+    const sub = AppState.addEventListener('change', async state => {
+      if (state !== 'active') return;
+      const [permission, servicesOn] = await Promise.all([
+        Location.getForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const })),
+        Location.hasServicesEnabledAsync().catch(() => false),
+      ]);
+      if (permission.status === 'granted' && servicesOn) toggleSharing(true, { silent: true });
+    });
+    return () => sub.remove();
+  }, [selected?.id, session?.user.id, sharing, trackingBusy]);
+
+  useEffect(() => {
     let alive = true;
     watcherGeneration.current++;
     watcher.current?.remove(); watcher.current = null;
@@ -109,8 +121,9 @@ export function useLocationSharing(
         publishOnce(groupId, userId).catch(() => {});
         return;
       }
-      if (autoTried.current === groupId || localStorage.getItem(PAUSED_KEY_PREFIX + groupId) === '1') return;
-      autoTried.current = groupId;
+      // Restore sharing whenever this signed-in device opens an eligible circle.
+      // Older builds could save a pause when switching circles, so clear that stale flag.
+      localStorage.removeItem(PAUSED_KEY_PREFIX + groupId);
       const [perm, servicesOn] = await Promise.all([
         Location.getForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const })),
         Location.hasServicesEnabledAsync().catch(() => false),
