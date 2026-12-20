@@ -10,6 +10,7 @@ create table if not exists public.pets (
 );
 
 alter table public.pets enable row level security;
+grant select, insert, update, delete on public.pets to authenticated;
 
 drop policy if exists "members manage group pets" on public.pets;
 create policy "members manage group pets" on public.pets
