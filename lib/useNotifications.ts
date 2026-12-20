@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Platform } from 'react-native';
+import { NativeModules, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import { File, Paths } from 'expo-file-system';
@@ -71,7 +71,14 @@ export async function displayLife360Notification(params: { senderName: string; b
       const avatarFile = new File(Paths.cache, `soulmaps-notification-avatar-${encodeURIComponent(params.senderName)}.jpg`);
       if (avatarFile.exists) avatarFile.delete();
       await File.downloadFileAsync(params.avatarUrl, avatarFile, { idempotent: true });
-      if (avatarFile.exists && avatarFile.size > 0) avatarIcon = avatarFile.uri;
+      if (avatarFile.exists && avatarFile.size > 0) {
+        const paddedFile = new File(Paths.cache, `soulmaps-notification-avatar-padded-${encodeURIComponent(params.senderName)}.png`);
+        if (NativeModules.AvatarPadding?.padForNotification) {
+          avatarIcon = await NativeModules.AvatarPadding.padForNotification(avatarFile.uri, paddedFile.uri);
+        } else {
+          avatarIcon = avatarFile.uri;
+        }
+      }
     } catch {
       avatarIcon = params.avatarUrl;
     }
