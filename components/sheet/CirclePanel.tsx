@@ -139,7 +139,7 @@ export function CirclePanel(props: SheetProps) {
 
   function memberMeta(memberId: string, isMe: boolean) {
     const point = props.positions.find(position => position.user_id === memberId);
-    const fresh = Boolean(point && now - Date.parse(point.updated_at) < 5 * 60_000);
+    const fresh = isMe ? props.sharing : Boolean(point && now - Date.parse(point.updated_at) < 60 * 60_000);
     const place = point && props.places.find(saved => distanceMeters(saved, point) <= Math.max(saved.radius_m, 150));
     const stay = stayLabel(props.stays[memberId], now, lang);
     const speed = point?.speed_kmh ?? props.journeys[memberId]?.speedKmh ?? 0;

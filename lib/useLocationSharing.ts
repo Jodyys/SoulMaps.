@@ -29,7 +29,7 @@ export function useLocationSharing(
     const payload = {
       group_id: groupId, user_id: userId,
       latitude: position.coords.latitude, longitude: position.coords.longitude,
-      updated_at: new Date(position.timestamp).toISOString(),
+      updated_at: new Date().toISOString(),
     };
     const extra = { ...(battery_pct !== null ? { battery_pct, battery_charging } : {}), ...(speed_kmh !== null ? { speed_kmh } : {}) };
     let { error } = await supabase.from('locations').upsert((Object.keys(extra).length ? { ...payload, ...extra } : payload) as Record<string, unknown>);
@@ -58,12 +58,14 @@ export function useLocationSharing(
   }
 
   async function publishOnce(groupId: string, userId: string) {
+    const servicesOn = await Location.hasServicesEnabledAsync().catch(() => true);
+    if (!servicesOn) { await toggleSharing(false, { manual: false, silent: true }); return; }
     // Balanced uses Google Fused Wi-Fi location, resolving in <1s indoors even in Airplane Mode + Wi-Fi.
     const pos = await Promise.race([
       Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(() => null),
       new Promise<null>(resolve => setTimeout(() => resolve(null), 6000)),
-    ]) || await Location.getLastKnownPositionAsync({ maxAge: 120_000 }).catch(() => null);
-    if (pos && Date.now() - pos.timestamp < 120_000) await publishPosition(groupId, userId, pos);
+    ]) || await Location.getLastKnownPositionAsync().catch(() => null);
+    if (pos) await publishPosition(groupId, userId, pos);
   }
 
   useEffect(() => {

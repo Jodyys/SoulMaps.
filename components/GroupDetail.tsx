@@ -252,7 +252,8 @@ export function GroupDetail(props: Props) {
 
   const markers = useMemo(() => props.positions.map(point => {
     const member = props.members.find(person => person.user_id === point.user_id);
-    const fresh = clock - Date.parse(point.updated_at) < 5 * 60_000;
+    const isMe = point.user_id === props.userId;
+    const fresh = isMe ? props.sharing : clock - Date.parse(point.updated_at) < 60 * 60_000;
     const speed = point.speed_kmh ?? props.journeys[point.user_id]?.speedKmh ?? 0;
     const elapsed = Math.max(0, Math.floor((clock - Date.parse(point.updated_at)) / 60_000));
     const agoText = elapsed < 60
@@ -278,7 +279,7 @@ export function GroupDetail(props: Props) {
       accent: fresh ? colors.teal : colors.muted,
       inactive: !fresh,
     };
-  }), [props.positions, props.members, props.avatars, props.stays, props.journeys, t, lang, clock]);
+  }), [props.positions, props.members, props.avatars, props.stays, props.journeys, props.sharing, props.userId, t, lang, clock]);
 
   const latestDayRoute = useMemo(() => {
     if (tab !== 'routes' || !props.route.length) return [];
@@ -324,7 +325,8 @@ export function GroupDetail(props: Props) {
         {props.members.slice(0, 3).map((member, index) => {
           const uri = props.avatars[member.user_id];
           const point = props.positions.find(position => position.user_id === member.user_id);
-          const inactive = !point || clock - Date.parse(point.updated_at) >= 5 * 60_000;
+          const isMe = member.user_id === props.userId;
+          const inactive = isMe ? !props.sharing : !point || clock - Date.parse(point.updated_at) >= 60 * 60_000;
           return <View key={member.user_id} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: index ? -8 : 0, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
             {uri ? <Image source={{ uri }} fadeDuration={0} style={{ width: 28, height: 28, filter: inactive ? 'grayscale(1)' : undefined, opacity: inactive ? 0.72 : 1 }} /> : <Text style={{ color: colors.secondary, fontSize: 10, fontWeight: '700' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
           </View>;
