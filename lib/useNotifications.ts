@@ -65,6 +65,7 @@ export async function displayLife360Notification(params: { senderName: string; b
     });
     return;
   }
+  let rawAvatarUri: string | undefined;
   let avatarIcon: string | undefined;
   if (params.avatarUrl) {
     try {
@@ -72,6 +73,7 @@ export async function displayLife360Notification(params: { senderName: string; b
       if (avatarFile.exists) avatarFile.delete();
       await File.downloadFileAsync(params.avatarUrl, avatarFile, { idempotent: true });
       if (avatarFile.exists && avatarFile.size > 0) {
+        rawAvatarUri = avatarFile.uri;
         const paddedFile = new File(Paths.cache, `soulmaps-notification-avatar-padded-${encodeURIComponent(params.senderName)}.png`);
         if (NativeModules.AvatarPadding?.padForNotification) {
           avatarIcon = await NativeModules.AvatarPadding.padForNotification(avatarFile.uri, paddedFile.uri);
@@ -84,8 +86,15 @@ export async function displayLife360Notification(params: { senderName: string; b
     }
   }
   const bodyText = friendlyPingText(params.body);
+  const notifId = `soulmaps-msg-${params.senderName}`;
+  if (NativeModules.AvatarPadding?.displayConversationNotification) {
+    try {
+      await NativeModules.AvatarPadding.displayConversationNotification(notifId, CHANNEL_ID, params.senderName, bodyText, rawAvatarUri || null);
+      return;
+    } catch {}
+  }
   await notifee.displayNotification({
-    id: `soulmaps-msg-${params.senderName}`,
+    id: notifId,
     title: params.senderName,
     body: bodyText,
     android: {
