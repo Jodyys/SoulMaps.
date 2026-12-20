@@ -127,11 +127,15 @@ export function useLocationSharing(
       // Older builds could save a pause when switching circles, so clear that stale flag.
       localStorage.removeItem(PAUSED_KEY_PREFIX + groupId);
       const [perm, servicesOn] = await Promise.all([
-        Location.getForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const })),
+        Location.getForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const, canAskAgain: false })),
         Location.hasServicesEnabledAsync().catch(() => false),
       ]);
-      if (!alive || perm.status !== 'granted' || !servicesOn) return;
-      await toggleSharing(true, { silent: true });
+      if (!alive || !servicesOn) return;
+      if (perm.status === 'granted') {
+        await toggleSharing(true, { silent: true });
+      } else if (perm.canAskAgain) {
+        await toggleSharing(true, { silent: false });
+      }
     })();
     return () => { alive = false; watcherGeneration.current++; watcher.current?.remove(); watcher.current = null; };
   }, [selected?.id, session?.user.id]);
