@@ -11,6 +11,13 @@ type Pet = { id: string; group_id: string; name: string; kind: 'Kucing' | 'Anjin
 const KINDS: Pet['kind'][] = ['Kucing', 'Anjing', 'Lainnya'];
 const todayKey = () => new Date().toISOString().slice(0, 10);
 
+async function pickPetPhoto(): Promise<string | null> {
+  const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.35, base64: true });
+  if (res.canceled || !res.assets[0]) return null;
+  const asset = res.assets[0];
+  return asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : asset.uri;
+}
+
 export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPing: (message: string) => void }) {
   const [pets, setPets] = useState<Pet[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -20,6 +27,11 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
   const [name, setName] = useState('');
   const [kind, setKind] = useState<Pet['kind']>('Kucing');
   const [photo, setPhoto] = useState<string | undefined>();
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editKind, setEditKind] = useState<Pet['kind']>('Kucing');
+
   const [routineTitle, setRoutineTitle] = useState('');
   const [routineTime, setRoutineTime] = useState('08:00');
   const [addingRoutine, setAddingRoutine] = useState(false);
@@ -41,6 +53,7 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
 
   useEffect(() => {
     setSelectedId(null);
+    setEditingId(null);
     refreshPets();
     const channel = supabase
       .channel(`pets-${groupId}`)
@@ -48,14 +61,6 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [groupId]);
-
-  async function pickPhoto() {
-    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.35, base64: true });
-    if (!res.canceled && res.assets[0]) {
-      const asset = res.assets[0];
-      setPhoto(asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : asset.uri);
-    }
-  }
 
   async function addPet() {
     if (!name.trim() || saving) return;
@@ -71,10 +76,7 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
         .insert({ group_id: groupId, name: name.trim(), kind, photo_url: photo || null, routines })
         .select('id')
         .single();
-      if (error) {
-        setSaveError(error.message);
-        return;
-      }
+      if (error) { setSaveError(error.message); return; }
       setName(''); setPhoto(undefined); setAdding(false);
       if (data?.id) setSelectedId(data.id);
       await refreshPets();
@@ -83,6 +85,28 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
     } finally {
       setSaving(false);
     }
+  }
+
+  async function updatePetPhoto(pet: Pet) {
+    const nextPhoto = await pickPetPhoto();
+    if (!nextPhoto) return;
+    setPets(prev => prev.map(p => p.id === pet.id ? { ...p, photo_url: nextPhoto } : p));
+    await supabase.from('pets').update({ photo_url: nextPhoto, updated_at: new Date().toISOString() }).eq('id', pet.id);
+  }
+
+  function startEdit(pet: Pet) {
+    setEditingId(pet.id);
+    setEditName(pet.name);
+    setEditKind(pet.kind);
+    setAddingRoutine(false);
+  }
+
+  async function saveEdit(pet: Pet) {
+    const trimmed = editName.trim();
+    if (!trimmed) return;
+    setPets(prev => prev.map(p => p.id === pet.id ? { ...p, name: trimmed, kind: editKind } : p));
+    setEditingId(null);
+    await supabase.from('pets').update({ name: trimmed, kind: editKind, updated_at: new Date().toISOString() }).eq('id', pet.id);
   }
 
   async function toggleRoutine(pet: Pet, routineId: string) {
@@ -107,57 +131,121 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
   async function removePet(id: string) {
     setPets(prev => prev.filter(p => p.id !== id));
     if (selectedId === id) setSelectedId(null);
+    if (editingId === id) setEditingId(null);
     await supabase.from('pets').delete().eq('id', id);
   }
 
-  const selected = pets.find(p => p.id === selectedId) || null;
   const today = todayKey();
 
   return <View style={{ gap: 10 }}>
-    <SectionTitle title="Pets" />
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
+      <SectionTitle title="Pets" />
+      {!adding && (
+        <Pressable accessibilityRole="button" onPress={() => setAdding(true)} style={{ paddingVertical: 2, paddingHorizontal: 4 }}>
+          <Text style={{ color: palette.teal, fontSize: 13.5, fontWeight: '600' }}>+ Tambah</Text>
+        </Pressable>
+      )}
+    </View>
+
     <Card flush>
+      {pets.length === 0 && !adding && (
+        <Pressable accessibilityRole="button" onPress={() => setAdding(true)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 14, backgroundColor: pressed ? palette.soft : palette.white }]}>
+          <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' }}>
+            <AppIcon name="paw-outline" size={20} color={palette.secondary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: palette.ink, fontSize: 14.5, fontWeight: '600' }}>Tambah hewan peliharaan</Text>
+            <Text style={{ color: palette.muted, fontSize: 12.5, marginTop: 1 }}>Catat rutinitas makan & kabar bareng pasangan</Text>
+          </View>
+          <AppIcon name="chevron-forward" size={16} color={palette.muted} />
+        </Pressable>
+      )}
+
       {pets.map((pet, idx) => {
         const doneCount = pet.routines.filter(r => r.doneDate === today).length;
-        const open = selected?.id === pet.id;
+        const open = selectedId === pet.id;
+        const editing = editingId === pet.id;
         return <View key={pet.id}>
-          {idx > 0 && <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 68 }} />}
+          {idx > 0 && <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 72 }} />}
           <Pressable
             accessibilityRole="button"
-            onPress={() => { setSelectedId(open ? null : pet.id); setAddingRoutine(false); }}
+            onPress={() => { setSelectedId(open ? null : pet.id); setAddingRoutine(false); if (open) setEditingId(null); }}
             style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: pressed ? palette.soft : palette.white }]}
           >
-            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              {pet.photo_url ? <Image source={{ uri: pet.photo_url }} style={{ width: 44, height: 44 }} /> : <AppIcon name="paw" size={20} color={palette.teal} />}
-            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Ganti foto ${pet.name}`}
+              onPress={() => updatePetPhoto(pet)}
+              style={{ position: 'relative' }}
+            >
+              <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: palette.line }}>
+                {pet.photo_url ? <Image source={{ uri: pet.photo_url }} style={{ width: 46, height: 46 }} /> : <AppIcon name="paw" size={20} color={palette.teal} />}
+              </View>
+              {open && (
+                <View style={{ position: 'absolute', right: -2, bottom: -2, width: 18, height: 18, borderRadius: 9, backgroundColor: palette.teal, borderWidth: 1.5, borderColor: palette.white, alignItems: 'center', justifyContent: 'center' }}>
+                  <AppIcon name="camera" size={10} color={palette.pureWhite} />
+                </View>
+              )}
+            </Pressable>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>{pet.name}</Text>
-              <Text style={{ color: palette.muted, fontSize: 12, marginTop: 1 }}>{pet.kind} · {doneCount}/{pet.routines.length} rutinitas hari ini</Text>
+              <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 15, fontWeight: '700', letterSpacing: -0.2 }}>{pet.name}</Text>
+              <Text style={{ color: palette.muted, fontSize: 12.5, marginTop: 1 }}>{pet.kind} · {doneCount}/{pet.routines.length} selesai</Text>
             </View>
-            <AppIcon name={open ? 'chevron-down' : 'chevron-forward'} size={16} color={palette.muted} />
+            {open && !editing ? (
+              <Pressable accessibilityRole="button" onPress={() => startEdit(pet)} style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: palette.soft }}>
+                <Text style={{ color: palette.ink, fontSize: 12, fontWeight: '600' }}>Edit</Text>
+              </Pressable>
+            ) : (
+              <AppIcon name={open ? 'chevron-down' : 'chevron-forward'} size={16} color={palette.muted} />
+            )}
           </Pressable>
 
           {open && <View style={{ paddingHorizontal: 14, paddingBottom: 14, gap: 10 }}>
-            <View style={{ gap: 6 }}>
-              {pet.routines.map(r => {
+            {editing && (
+              <View style={{ padding: 12, borderRadius: 12, backgroundColor: palette.soft, gap: 8 }}>
+                <TextInput value={editName} onChangeText={setEditName} placeholder="Nama hewan" placeholderTextColor={palette.muted} maxLength={30} style={{ minHeight: 40, borderRadius: 8, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, paddingHorizontal: 10, color: palette.ink, fontSize: 14 }} />
+                <View style={{ flexDirection: 'row', gap: 6 }}>
+                  {KINDS.map(k => (
+                    <Pressable key={k} accessibilityRole="button" onPress={() => setEditKind(k)} style={{ flex: 1, paddingVertical: 7, borderRadius: 8, alignItems: 'center', backgroundColor: editKind === k ? palette.teal : palette.white }}>
+                      <Text style={{ color: editKind === k ? palette.pureWhite : palette.ink, fontSize: 12.5, fontWeight: '600' }}>{k}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <View style={{ flexDirection: 'row', gap: 6 }}>
+                  <Pressable accessibilityRole="button" onPress={() => removePet(pet.id)} style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: 8, backgroundColor: '#FEF2F2', justifyContent: 'center' }}>
+                    <Text style={{ color: palette.coral, fontSize: 12.5, fontWeight: '600' }}>Hapus</Text>
+                  </Pressable>
+                  <View style={{ flex: 1 }} />
+                  <Pressable accessibilityRole="button" onPress={() => setEditingId(null)} style={{ minHeight: 36, paddingHorizontal: 12, borderRadius: 8, backgroundColor: palette.white, justifyContent: 'center' }}>
+                    <Text style={{ color: palette.ink, fontSize: 12.5, fontWeight: '600' }}>Batal</Text>
+                  </Pressable>
+                  <Pressable accessibilityRole="button" disabled={!editName.trim()} onPress={() => saveEdit(pet)} style={{ minHeight: 36, paddingHorizontal: 14, borderRadius: 8, backgroundColor: palette.teal, justifyContent: 'center', opacity: editName.trim() ? 1 : 0.45 }}>
+                    <Text style={{ color: palette.pureWhite, fontSize: 12.5, fontWeight: '700' }}>Simpan</Text>
+                  </Pressable>
+                </View>
+              </View>
+            )}
+
+            <View style={{ borderRadius: 12, backgroundColor: palette.soft, overflow: 'hidden' }}>
+              {pet.routines.map((r, rIdx) => {
                 const done = r.doneDate === today;
-                return <Pressable
-                  key={r.id}
-                  accessibilityRole="button"
-                  onPress={() => toggleRoutine(pet, r.id)}
-                  style={({ pressed }) => [{
-                    flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 9,
-                    borderRadius: 10, backgroundColor: done ? palette.mint : pressed ? palette.line : palette.soft,
-                  }]}
-                >
-                  <AppIcon name={done ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={done ? palette.teal : palette.muted} />
-                  <Text style={{ flex: 1, color: palette.ink, fontSize: 13.5, fontWeight: '600', textDecorationLine: done ? 'line-through' : 'none' }}>{r.title}</Text>
-                  <Text style={{ color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{r.time}</Text>
-                </Pressable>;
+                return <View key={r.id}>
+                  {rIdx > 0 && <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 40 }} />}
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => toggleRoutine(pet, r.id)}
+                    style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: pressed ? palette.line : 'transparent' }]}
+                  >
+                    <AppIcon name={done ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={done ? palette.teal : palette.muted} />
+                    <Text style={{ flex: 1, color: done ? palette.muted : palette.ink, fontSize: 13.5, fontWeight: '500', textDecorationLine: done ? 'line-through' : 'none' }}>{r.title}</Text>
+                    <Text style={{ color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{r.time}</Text>
+                  </Pressable>
+                </View>;
               })}
             </View>
 
             {addingRoutine && <View style={{ flexDirection: 'row', gap: 6 }}>
-              <TextInput value={routineTitle} onChangeText={setRoutineTitle} placeholder="Nama rutinitas..." placeholderTextColor={palette.muted} style={{ flex: 1, minHeight: 38, borderRadius: 8, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 10, color: palette.ink, fontSize: 13.5 }} />
+              <TextInput value={routineTitle} onChangeText={setRoutineTitle} placeholder="Nama rutinitas" placeholderTextColor={palette.muted} style={{ flex: 1, minHeight: 38, borderRadius: 8, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 10, color: palette.ink, fontSize: 13.5 }} />
               <TextInput value={routineTime} onChangeText={setRoutineTime} placeholder="08:00" placeholderTextColor={palette.muted} maxLength={5} style={{ width: 64, minHeight: 38, borderRadius: 8, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 8, color: palette.ink, fontSize: 13.5, textAlign: 'center' }} />
               <Pressable accessibilityRole="button" onPress={() => addRoutine(pet)} style={{ minHeight: 38, paddingHorizontal: 12, borderRadius: 8, backgroundColor: palette.teal, justifyContent: 'center' }}>
                 <Text style={{ color: palette.pureWhite, fontSize: 13, fontWeight: '700' }}>Simpan</Text>
@@ -166,24 +254,21 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
 
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable accessibilityRole="button" onPress={() => setAddingRoutine(!addingRoutine)} style={{ flex: 1, minHeight: 38, borderRadius: 10, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: palette.ink, fontSize: 12.5, fontWeight: '600' }}>+ Rutinitas</Text>
+                <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>+ Rutinitas</Text>
               </Pressable>
               <Pressable accessibilityRole="button" onPress={() => onSendPing(`SOS: ${pet.name} hilang, tolong bantu cari!`)} style={{ flex: 1, minHeight: 38, borderRadius: 10, backgroundColor: '#FEF2F2', alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: palette.coral, fontSize: 12.5, fontWeight: '700' }}>Hewan Hilang</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => removePet(pet.id)} style={{ minHeight: 38, paddingHorizontal: 12, borderRadius: 10, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' }}>
-                <AppIcon name="trash-outline" size={16} color={palette.muted} />
+                <Text style={{ color: palette.coral, fontSize: 13, fontWeight: '600' }}>Hewan Hilang</Text>
               </Pressable>
             </View>
           </View>}
         </View>;
       })}
 
-      {adding ? (
+      {adding && (
         <View style={{ padding: 14, gap: 10, borderTopWidth: pets.length ? 1 : 0, borderColor: palette.line }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Pressable accessibilityRole="button" onPress={pickPhoto} style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              {photo ? <Image source={{ uri: photo }} style={{ width: 48, height: 48 }} /> : <AppIcon name="camera-outline" size={20} color={palette.muted} />}
+            <Pressable accessibilityRole="button" onPress={async () => { const p = await pickPetPhoto(); if (p) setPhoto(p); }} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: palette.line }}>
+              {photo ? <Image source={{ uri: photo }} style={{ width: 46, height: 46 }} /> : <AppIcon name="camera-outline" size={20} color={palette.muted} />}
             </Pressable>
             <TextInput value={name} onChangeText={setName} placeholder="Nama hewan" placeholderTextColor={palette.muted} maxLength={30} style={{ flex: 1, minHeight: 42, borderRadius: 10, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 12, color: palette.ink, fontSize: 14 }} />
           </View>
@@ -196,19 +281,13 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
             ))}
           </View>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Pressable accessibilityRole="button" onPress={() => setAdding(false)} style={{ flex: 1, minHeight: 40, borderRadius: 10, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable accessibilityRole="button" onPress={() => { setAdding(false); setSaveError(null); }} style={{ flex: 1, minHeight: 40, borderRadius: 10, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '600' }}>Batal</Text>
             </Pressable>
             <Pressable accessibilityRole="button" disabled={!name.trim() || saving} onPress={addPet} style={{ flex: 1, minHeight: 40, borderRadius: 10, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center', opacity: name.trim() && !saving ? 1 : 0.45 }}>
               <Text style={{ color: palette.pureWhite, fontSize: 13.5, fontWeight: '700' }}>{saving ? 'Menyimpan...' : 'Simpan'}</Text>
             </Pressable>
           </View>
-        </View>
-      ) : (
-        <View style={{ padding: 12, borderTopWidth: pets.length ? 1 : 0, borderColor: palette.line }}>
-          <Pressable accessibilityRole="button" onPress={() => setAdding(true)} style={({ pressed }) => [{ minHeight: 42, borderRadius: 10, backgroundColor: pressed ? palette.line : palette.soft, alignItems: 'center', justifyContent: 'center' }]}>
-            <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '600' }}>Tambah hewan</Text>
-          </Pressable>
         </View>
       )}
     </Card>
