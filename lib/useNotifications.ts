@@ -76,16 +76,24 @@ export async function displayLife360Notification(params: { senderName: string; b
       avatarIcon = params.avatarUrl;
     }
   }
+  const bodyText = friendlyPingText(params.body);
   await notifee.displayNotification({
     title: params.senderName,
-    body: friendlyPingText(params.body),
+    body: bodyText,
     android: {
       channelId: CHANNEL_ID,
       importance: AndroidImportance.HIGH,
       pressAction: { id: 'default' },
       color: '#0D9488',
-      ...(avatarIcon ? { largeIcon: avatarIcon, circularLargeIcon: true } : {}),
-      style: { type: AndroidStyle.BIGTEXT, text: friendlyPingText(params.body) },
+      ...(avatarIcon ? {
+        style: {
+          type: AndroidStyle.MESSAGING,
+          person: { name: params.senderName, icon: avatarIcon },
+          messages: [{ text: bodyText, timestamp: Date.now() }],
+        },
+      } : {
+        style: { type: AndroidStyle.BIGTEXT, text: bodyText },
+      }),
     },
   });
 }
