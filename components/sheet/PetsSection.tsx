@@ -16,6 +16,7 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [kind, setKind] = useState<Pet['kind']>('Kucing');
   const [photo, setPhoto] = useState<string | undefined>();
@@ -59,6 +60,7 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
   async function addPet() {
     if (!name.trim() || saving) return;
     setSaving(true);
+    setSaveError(null);
     try {
       const routines: PetRoutine[] = [
         { id: `${Date.now()}-1`, title: 'Kasih makan pagi', time: '08:00' },
@@ -69,11 +71,15 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
         .insert({ group_id: groupId, name: name.trim(), kind, photo_url: photo || null, routines })
         .select('id')
         .single();
-      if (!error) {
-        setName(''); setPhoto(undefined); setAdding(false);
-        if (data?.id) setSelectedId(data.id);
-        await refreshPets();
+      if (error) {
+        setSaveError(error.message);
+        return;
       }
+      setName(''); setPhoto(undefined); setAdding(false);
+      if (data?.id) setSelectedId(data.id);
+      await refreshPets();
+    } catch (err) {
+      setSaveError(String(err));
     } finally {
       setSaving(false);
     }
@@ -179,8 +185,9 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
             <Pressable accessibilityRole="button" onPress={pickPhoto} style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
               {photo ? <Image source={{ uri: photo }} style={{ width: 48, height: 48 }} /> : <AppIcon name="camera-outline" size={20} color={palette.muted} />}
             </Pressable>
-            <TextInput value={name} onChangeText={setName} placeholder="Nama hewan (misal: Ciku)" placeholderTextColor={palette.muted} maxLength={30} style={{ flex: 1, minHeight: 42, borderRadius: 10, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 12, color: palette.ink, fontSize: 14 }} />
+            <TextInput value={name} onChangeText={setName} placeholder="Nama hewan" placeholderTextColor={palette.muted} maxLength={30} style={{ flex: 1, minHeight: 42, borderRadius: 10, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 12, color: palette.ink, fontSize: 14 }} />
           </View>
+          {saveError && <Text style={{ color: palette.coral, fontSize: 12.5 }}>{saveError}</Text>}
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {KINDS.map(k => (
               <Pressable key={k} accessibilityRole="button" onPress={() => setKind(k)} style={{ flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center', backgroundColor: kind === k ? palette.teal : palette.soft }}>
