@@ -8,8 +8,8 @@ import { handleRemoteMessage } from './lib/useNotifications';
 
 if (Platform.OS === 'android') {
   try {
-    const messaging = require('@react-native-firebase/messaging').default;
-    messaging().setBackgroundMessageHandler(async remoteMessage => {
+    const { getMessaging, setBackgroundMessageHandler } = require('@react-native-firebase/messaging');
+    setBackgroundMessageHandler(getMessaging(), async remoteMessage => {
       await handleRemoteMessage(remoteMessage);
     });
   } catch {}

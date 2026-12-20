@@ -19,8 +19,8 @@ const pushAvailable = Constants.appOwnership !== 'expo' && !!projectId;
 async function getPushToken(): Promise<string> {
   if (Platform.OS === 'android') {
     try {
-      const messaging = require('@react-native-firebase/messaging').default;
-      const fcmToken: string = await messaging().getToken();
+      const { getMessaging, getToken } = require('@react-native-firebase/messaging');
+      const fcmToken: string = await getToken(getMessaging());
       if (fcmToken) {
         localStorage.removeItem('kabarin-fcm-err');
         return fcmToken;
@@ -186,11 +186,12 @@ export function useNotifications(userId: string | undefined, showError: (message
     let unsubRefresh: (() => void) | undefined;
     if (Platform.OS === 'android') {
       try {
-        const messaging = require('@react-native-firebase/messaging').default;
-        unsubMessage = messaging().onMessage((remoteMessage: { data?: Record<string, unknown>; notification?: { title?: string; body?: string } }) => {
+        const { getMessaging, onMessage, onTokenRefresh } = require('@react-native-firebase/messaging');
+        const messaging = getMessaging();
+        unsubMessage = onMessage(messaging, (remoteMessage: { data?: Record<string, unknown>; notification?: { title?: string; body?: string } }) => {
           handleRemoteMessage(remoteMessage).catch(() => {});
         });
-        unsubRefresh = messaging().onTokenRefresh((nextToken: string) => {
+        unsubRefresh = onTokenRefresh(messaging, (nextToken: string) => {
           if (localStorage.getItem(PUSH_OFF_KEY) === '1') return;
           const prev = localStorage.getItem(PUSH_TOKEN_KEY);
           if (prev && prev !== nextToken) supabase.rpc('unregister_push_token', { push_token: prev });
