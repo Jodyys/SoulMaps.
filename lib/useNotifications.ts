@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import { File, Paths } from 'expo-file-system';
 import notifee, { AndroidImportance, AndroidStyle } from '@notifee/react-native';
 import { supabase } from './supabase';
 import { friendlyPingText } from './activityText';
@@ -59,6 +60,17 @@ export async function displayLife360Notification(params: { senderName: string; b
     });
     return;
   }
+  let avatarIcon: string | undefined;
+  if (params.avatarUrl) {
+    try {
+      const avatarFile = new File(Paths.cache, `soulmaps-notification-avatar-${encodeURIComponent(params.senderName)}.jpg`);
+      if (avatarFile.exists) avatarFile.delete();
+      await File.downloadFileAsync(params.avatarUrl, avatarFile, { idempotent: true });
+      if (avatarFile.exists && avatarFile.size > 0) avatarIcon = avatarFile.uri;
+    } catch {
+      avatarIcon = params.avatarUrl;
+    }
+  }
   await notifee.displayNotification({
     title: params.senderName,
     body: friendlyPingText(params.body),
@@ -67,7 +79,7 @@ export async function displayLife360Notification(params: { senderName: string; b
       importance: AndroidImportance.HIGH,
       pressAction: { id: 'default' },
       color: '#0D9488',
-      ...(params.avatarUrl ? { largeIcon: params.avatarUrl, circularLargeIcon: true } : {}),
+      ...(avatarIcon ? { largeIcon: avatarIcon, circularLargeIcon: true } : {}),
       style: { type: AndroidStyle.BIGTEXT, text: friendlyPingText(params.body) },
     },
   });
