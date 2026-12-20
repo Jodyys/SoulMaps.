@@ -51,8 +51,10 @@ function dayLabel(dateKey: string, lang: 'en' | 'id', now = new Date()) {
   return `${weekday} · ${md}`;
 }
 
-export function formatClock(iso: string, lang: 'en' | 'id') {
-  return new Date(iso).toLocaleTimeString(lang === 'id' ? 'id-ID' : 'en-US', { hour: 'numeric', minute: '2-digit' });
+export function formatClock(iso: string, _lang?: 'en' | 'id') {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
 export function regionForPoints(points: RoutePoint[]) {

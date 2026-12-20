@@ -116,7 +116,13 @@ export function EmptyState({ icon, title, detail, actionLabel, onAction }: { ico
 }
 
 export function formatWhen(value: string) {
-  return new Date(value).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const hhmm = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+  const now = new Date();
+  const sameDay = date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
+  if (sameDay) return hhmm;
+  return `${date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}, ${hhmm}`;
 }
 
 export const u = StyleSheet.create({

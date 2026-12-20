@@ -287,7 +287,7 @@ export function CirclePanel(props: SheetProps) {
             <AppIcon name="time-outline" size={19} color={palette.teal} />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14, fontWeight: '600' }}>Cek {partner?.nickname || 'anggota'} di {props.places.find(place => place.id === pendingReminder.place_id)?.name || 'tujuan'}</Text>
-              <Text style={{ color: palette.teal, fontSize: 12, marginTop: 1 }}>Pukul {new Date(pendingReminder.due_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</Text>
+              <Text style={{ color: palette.teal, fontSize: 12, marginTop: 1 }}>Pukul {formatClock24(pendingReminder.due_at)}</Text>
             </View>
             <Pressable accessibilityRole="button" onPress={cancelReminder} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: palette.soft }}>
               <Text style={{ color: palette.coral, fontSize: 12.5, fontWeight: '700' }}>Batal</Text>
