@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { supabase } from '../../lib/supabase';
-import { summarizeDriving, weekBounds, type DrivingPoint } from '../../lib/drivingReport';
+import { getWeeklyPhoneDrivingCount, summarizeDriving, weekBounds, type DrivingPoint } from '../../lib/drivingReport';
 import { useLanguage } from '../../lib/i18n';
 import { AppIcon } from '../AppIcon';
 import { roadDistanceKm } from '../../lib/roadMatch';
@@ -108,6 +108,36 @@ export function DrivingReport(props: SheetProps) {
               <Metric label={t('On road', 'Di jalan')} value={`${totals.minutes} m`} />
             </View>
           </Card>
+
+          {(() => {
+            const totalSpeedAlerts = summaries.reduce((sum, item) => sum + item.speedAlerts, 0);
+            const phoneUses = getWeeklyPhoneDrivingCount();
+            const avgScore = summaries.length
+              ? Math.max(40, Math.round(summaries.reduce((sum, item) => sum + item.safetyScore, 0) / summaries.length) - phoneUses * 3)
+              : 100;
+            const visitCounts = new Map<string, number>();
+            props.events.filter(e => e.kind === 'arrived').forEach(e => visitCounts.set(e.place_id, (visitCounts.get(e.place_id) || 0) + 1));
+            const topEntry = [...visitCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+            const topPlaceName = topEntry ? props.places.find(p => p.id === topEntry[0])?.name : null;
+            return (
+              <Card>
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                  <View>
+                    <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '800', letterSpacing: -0.3 }}>Weekly Recap</Text>
+                    <Text style={{ color: palette.muted, fontSize: 12, marginTop: 1 }}>Skor keselamatan & kebiasaan berkendara</Text>
+                  </View>
+                  <View style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999, backgroundColor: avgScore >= 80 ? palette.mint : palette.coralSoft }}>
+                    <Text style={{ color: avgScore >= 80 ? palette.teal : palette.coral, fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{avgScore}/100</Text>
+                  </View>
+                </View>
+                <View style={s.summaryDetails}>
+                  <Metric label="Speed >90" value={`${totalSpeedAlerts}x`} />
+                  <Metric label="Main HP" value={`${phoneUses}x`} />
+                  <Metric label="Terfavorit" value={topPlaceName || '-'} />
+                </View>
+              </Card>
+            );
+          })()}
 
           <View>
             <SectionTitle title={t('By Member', 'Per Anggota')} />

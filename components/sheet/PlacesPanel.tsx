@@ -181,6 +181,36 @@ export function PlacesPanel(props: SheetProps) {
       </Card>}
     </View>
 
+    {(() => {
+      const counts = new Map<string, number>();
+      props.events.filter(e => e.kind === 'arrived').forEach(e => counts.set(e.place_id, (counts.get(e.place_id) || 0) + 1));
+      const top = [...counts.entries()]
+        .map(([id, count]) => ({ place: props.places.find(p => p.id === id), count }))
+        .filter((item): item is { place: Place; count: number } => Boolean(item.place))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 3);
+      if (!top.length) return null;
+      return <View style={{ gap: 8 }}>
+        <SectionTitle title={t('Top places', 'Tempat terfavorit')} />
+        <Card flush>
+          {top.map((item, idx) => (
+            <View key={item.place.id}>
+              {idx > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 56 }} />}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
+                <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: idx === 0 ? palette.mint : palette.soft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ color: idx === 0 ? palette.teal : palette.secondary, fontSize: 12.5, fontWeight: '800', fontVariant: ['tabular-nums'] }}>#{idx + 1}</Text>
+                </View>
+                <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 14.5, fontWeight: '600' }}>{item.place.name}</Text>
+                <View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: palette.soft }}>
+                  <Text style={{ color: palette.secondary, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{item.count}x</Text>
+                </View>
+              </View>
+            </View>
+          ))}
+        </Card>
+      </View>;
+    })()}
+
     {props.events.length > 0 && <View style={{ gap: 8 }}>
       <SectionTitle title={t('Place history', 'Riwayat tempat')} />
       <Card flush>

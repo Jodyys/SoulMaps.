@@ -11,6 +11,8 @@ import { useAppDialog } from '../AppDialog';
 import { whatsAppUrl } from '../../lib/contactPhone';
 import { roadDistanceKm } from '../../lib/roadMatch';
 import { supabase } from '../../lib/supabase';
+import { fetchWeather, type WeatherInfo } from '../../lib/weather';
+import { recordPhoneDrivingUse } from '../../lib/drivingReport';
 
 const STATUS_PRESETS = ['Lagi kerja', 'Di jalan', 'Istirahat', 'Sibuk'] as const;
 
@@ -54,6 +56,7 @@ export function CirclePanel(props: SheetProps) {
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(timer); }, []);
   const [memberRoadDistances, setMemberRoadDistances] = useState<Record<string, number | null>>({});
   const [tripDistanceKm, setTripDistanceKm] = useState<number | null>(null);
+  const [partnerWeather, setPartnerWeather] = useState<WeatherInfo | null>(null);
   const remainingSec = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
   const pingLocked = props.busy || remainingSec > 0;
 
@@ -185,6 +188,20 @@ export function CirclePanel(props: SheetProps) {
   const partnerStatusPing = partner ? props.pings.find(ping => ping.user_id === partner.user_id && ping.message.startsWith('STATUS:') && now - Date.parse(ping.created_at) < 8 * 3600_000) : null;
   const partnerStatusText = partnerStatusPing ? partnerStatusPing.message.slice('STATUS:'.length).trim() : null;
   const meMember = props.members.find(member => member.user_id === props.userId);
+  const partnerPoint = partnerMeta?.point;
+
+  useEffect(() => {
+    if (!partnerPoint) { setPartnerWeather(null); return; }
+    let alive = true;
+    fetchWeather(partnerPoint.latitude, partnerPoint.longitude).then(info => { if (alive) setPartnerWeather(info); });
+    return () => { alive = false; };
+  }, [partnerPoint?.latitude, partnerPoint?.longitude]);
+
+  useEffect(() => {
+    if (own && typeof own.speed_kmh === 'number' && own.speed_kmh >= 25) {
+      recordPhoneDrivingUse();
+    }
+  }, [own?.speed_kmh, own?.updated_at]);
   useEffect(() => {
     let alive = true;
     setTripDistanceKm(null);
@@ -390,9 +407,9 @@ export function CirclePanel(props: SheetProps) {
                 <View style={{ position: 'absolute', right: 0, top: 0, width: 13, height: 13, borderRadius: 6.5, backgroundColor: partnerMeta.fresh ? palette.live : palette.offline, borderWidth: 2, borderColor: palette.white }} />
               </View>
               {typeof partnerMeta.point?.battery_pct === 'number' && (
-                <View style={{ marginTop: -10, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: partnerMeta.lowBattery ? palette.coralSoft : palette.white, borderWidth: 1, borderColor: partnerMeta.lowBattery ? palette.coral : palette.line, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
-                  <AppIcon name={partnerMeta.point.battery_charging ? 'battery-charging' : partnerMeta.lowBattery ? 'battery-dead' : partnerMeta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={12} color={partnerMeta.lowBattery ? palette.coral : palette.teal} />
-                  <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.ink, fontSize: 10.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
+                <View style={{ marginTop: -10, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: partnerMeta.point.battery_charging ? palette.mint : partnerMeta.lowBattery ? palette.coralSoft : palette.white, borderWidth: 1, borderColor: partnerMeta.point.battery_charging ? palette.live : partnerMeta.lowBattery ? palette.coral : palette.line, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
+                  <AppIcon name={partnerMeta.point.battery_charging ? 'battery-charging' : partnerMeta.lowBattery ? 'battery-dead' : partnerMeta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={12} color={partnerMeta.point.battery_charging ? palette.live : partnerMeta.lowBattery ? palette.coral : palette.teal} />
+                  <Text style={{ color: partnerMeta.point.battery_charging ? palette.teal : partnerMeta.lowBattery ? palette.coral : palette.ink, fontSize: 10.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
                 </View>
               )}
             </View>
@@ -410,22 +427,41 @@ export function CirclePanel(props: SheetProps) {
           </Pressable>
 
           {partnerTripPlace && <View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 5 }}><Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>{partner.nickname} menuju {partnerTripPlace.name}</Text><Text style={{ color: palette.secondary, fontSize: 12 }}>{tripDistanceKm === null ? 'Menghitung jarak jalan…' : `${tripDistanceKm.toFixed(1)} km tersisa · sekitar ${tripEtaMinutes} menit`}</Text></View>}
-          {partnerMeta.distanceLabel && <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5, paddingHorizontal: 16, paddingBottom: 14 }}>
-            <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text>
-            <Text style={{ color: palette.muted, fontSize: 11 }}>{partnerMeta.distanceSource}</Text>
+          {(partnerMeta.distanceLabel || partnerWeather) && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 16, paddingBottom: 14 }}>
+            {partnerMeta.distanceLabel ? (
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+                <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text>
+                <Text style={{ color: palette.muted, fontSize: 11 }}>{partnerMeta.distanceSource}</Text>
+              </View>
+            ) : <View />}
+            {partnerWeather && (
+              <View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: partnerWeather.isRain ? palette.mint : palette.soft }}>
+                <Text style={{ color: partnerWeather.isRain ? palette.teal : palette.secondary, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+                  {partnerWeather.tempC}°C · {partnerWeather.label}
+                </Text>
+              </View>
+            )}
           </View>}
 
           <View style={{ flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.line }}>
             {([
               { kind: 'route', icon: 'navigate', label: t('Directions', 'Arah') },
+              { kind: 'pickup', icon: 'car', label: t('Pick up', 'Jemput') },
               { kind: 'whatsapp', icon: 'logo-whatsapp', label: 'WhatsApp' },
-            ] as const).map(action => <Pressable
+            ] as const).map((action, idx) => <Pressable
               key={action.kind}
               accessibilityRole="button"
-              onPress={() => contact(partner.user_id, action.kind)}
-              style={({ pressed }) => [{ flex: 1, minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: pressed ? palette.soft : palette.white, borderLeftWidth: action.kind === 'whatsapp' ? StyleSheet.hairlineWidth : 0, borderLeftColor: palette.line }]}
+              onPress={() => {
+                if (action.kind === 'pickup') {
+                  if (!pingLocked) sendPingLimited('Aku otw jemput ya!');
+                  contact(partner.user_id, 'route');
+                } else {
+                  contact(partner.user_id, action.kind);
+                }
+              }}
+              style={({ pressed }) => [{ flex: 1, minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: pressed ? palette.soft : palette.white, borderLeftWidth: idx > 0 ? StyleSheet.hairlineWidth : 0, borderLeftColor: palette.line }]}
             >
-              <AppIcon name={action.icon} size={17} color={palette.teal} />
+              <AppIcon name={action.icon} size={16} color={palette.teal} />
               <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{action.label}</Text>
             </Pressable>)}
           </View>
