@@ -1,5 +1,5 @@
 export function pushMessage(token, { senderId, memberName, placeName, kind, avatarUrl }) {
-  const text = `${kind === 'left' ? '💨 Left' : '📍 Arrived at'} ${placeName}`;
+  const text = `${kind === 'left' ? 'Pergi dari' : 'Tiba di'} ${placeName}`;
   return {
     to: token,
     title: `${memberName} · SoulMaps`,
@@ -7,7 +7,6 @@ export function pushMessage(token, { senderId, memberName, placeName, kind, avat
     sound: 'default',
     priority: 'high',
     channelId: 'places',
-    ...(avatarUrl ? { richContent: { image: avatarUrl } } : {}),
     data: {
       soulmapsStyle: 'conversation',
       type: 'place',
@@ -40,7 +39,6 @@ export function pingPushMessage(token, { senderId, memberName, message, avatarUr
     sound: 'default',
     priority: 'high',
     channelId: 'places',
-    ...(avatarUrl ? { richContent: { image: avatarUrl } } : {}),
     data: {
       soulmapsStyle: 'conversation',
       type: 'ping',

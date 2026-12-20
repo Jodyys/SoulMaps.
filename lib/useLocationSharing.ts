@@ -14,7 +14,6 @@ export function useLocationSharing(
   selected: Group | null,
   session: Session | null,
   refresh: (groupId: string) => Promise<void>,
-  clearOwnRoute: () => void,
   showError: (message: string) => void,
 ) {
   const [sharing, setSharing] = useState(false);

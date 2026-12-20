@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import type { Place } from '../types';
 import type { SheetProps } from './types';
 import { Action, Card, EmptyState, IconTile, SectionTitle, formatWhen, palette, u } from './ui';
@@ -65,6 +65,17 @@ export function PlacesPanel(props: SheetProps) {
           </Pressable>;
         })}
       </View>
+    </Card>
+
+    <Card>
+      <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', marginBottom: 8 }}>Kabari aku saat anggota</Text>
+      {([['arrived', 'Tiba'], ['left_place', 'Pergi']] as const).map(([kind, label]) => {
+        const preference = props.placeAlertPreferences.find(item => item.place_id === editing.id);
+        return <View key={kind} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderColor: palette.line }}>
+          <Text style={{ color: palette.ink, fontSize: 14 }}>{label} di {editing.name}</Text>
+          <Switch value={preference?.[kind] ?? true} onValueChange={value => props.onPlaceAlertChange(editing.id, kind, value)} trackColor={{ false: palette.line, true: palette.teal }} thumbColor={palette.white} />
+        </View>;
+      })}
     </Card>
 
     <Action
@@ -163,9 +174,9 @@ export function PlacesPanel(props: SheetProps) {
     </View>
 
     {props.events.length > 0 && <View>
-      <SectionTitle title={t('Recent Activity', 'Aktivitas Terbaru')} />
+      <SectionTitle title={t('Place history', 'Riwayat tempat')} />
       <Card flush>
-        {props.events.slice(0, 8).map((event, index) => {
+        {props.events.slice(0, 30).map((event, index) => {
           const memberName = props.members.find(member => member.user_id === event.user_id)?.nickname || t('Member', 'Anggota');
           const placeName = props.places.find(place => place.id === event.place_id)?.name || t('a place', 'tempat');
           return <View key={event.id}>

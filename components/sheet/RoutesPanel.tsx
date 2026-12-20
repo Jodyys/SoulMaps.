@@ -46,6 +46,8 @@ export function RoutesPanel(props: SheetProps) {
   const calendarDays = useMemo(() => buildLast7Days(lang), [lang]);
   const [selectedDay, setSelectedDay] = useState<string>(calendarDays[0].dateKey);
   const [expandedMaps, setExpandedMaps] = useState<Record<string, boolean>>({});
+  const [playingTrip, setPlayingTrip] = useState<string | null>(null);
+  const [playIndex, setPlayIndex] = useState(0);
   const [addresses, setAddresses] = useState<Record<string, string>>({});
   const [roadDistances, setRoadDistances] = useState<Record<string, number | null>>({});
 
@@ -61,6 +63,16 @@ export function RoutesPanel(props: SheetProps) {
   const activeCalendar = calendarDays.find(d => d.dateKey === selectedDay) || calendarDays[0];
   const activeMember = props.members.find(member => member.user_id === props.routeUser) || props.members[0];
   const activePoint = activeMember ? props.positions.find(p => p.user_id === activeMember.user_id) : undefined;
+  useEffect(() => {
+    if (!playingTrip || !activeDay) return;
+    const trip = activeDay.trips.find(item => item.id === playingTrip);
+    if (!trip) { setPlayingTrip(null); return; }
+    const timer = setInterval(() => setPlayIndex(index => {
+      if (index + 1 >= trip.points.length) { setPlayingTrip(null); return index; }
+      return index + 1;
+    }), 650);
+    return () => clearInterval(timer);
+  }, [playingTrip, activeDay]);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,7 +125,10 @@ export function RoutesPanel(props: SheetProps) {
   }, 0) : 0;
 
   return <View style={{ gap: 20 }}>
-    <Text style={{ color: palette.ink, fontSize: 21, fontWeight: '800', letterSpacing: -0.5, paddingHorizontal: 2 }}>{mode === 'timeline' ? 'Daily Driving Report' : 'Weekly Driving Report'}</Text>
+    <View style={{ paddingHorizontal: 2, gap: 2 }}>
+      <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 }}>{t('Routes', 'Rute')}</Text>
+      <Text style={{ color: palette.muted, fontSize: 12.5 }}>{mode === 'timeline' ? t('Places visited and trips by day', 'Singgah dan perjalanan per hari') : t('Weekly driving summary', 'Ringkasan perjalanan mingguan')}</Text>
+    </View>
     <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 12, padding: 3 }}>
       {([
         { key: 'timeline', label: t('Timeline', 'Linimasa') },
@@ -252,8 +267,10 @@ export function RoutesPanel(props: SheetProps) {
                   initialRegion={regionForPoints(trip.points)}
                   route={trip.points}
                   matchRoads
+                  markers={playingTrip === trip.id && activeMember ? [{ id: activeMember.user_id, latitude: trip.points[playIndex]?.latitude ?? trip.points[0].latitude, longitude: trip.points[playIndex]?.longitude ?? trip.points[0].longitude, nickname: activeMember.nickname, photo: props.avatars[activeMember.user_id], label: formatClock(trip.points[playIndex]?.recorded_at ?? trip.startTime, lang), accent: palette.teal }] : []}
                 />
               </View>
+              <Pressable accessibilityRole="button" accessibilityLabel={playingTrip === trip.id ? 'Jeda putar ulang' : 'Putar ulang rute'} onPress={() => { if (playingTrip === trip.id) setPlayingTrip(null); else { setPlayIndex(0); setPlayingTrip(trip.id); } }} style={{ position: 'absolute', right: 10, bottom: 10, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 9, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line }}><Text style={{ color: palette.ink, fontWeight: '700', fontSize: 12 }}>{playingTrip === trip.id ? 'Jeda' : '▶ Putar rute'}</Text></Pressable>
             </View> : trip.points.length > 1 && <Pressable
               accessibilityRole="button"
               onPress={() => setExpandedMaps(cur => ({ ...cur, [trip.id]: true }))}

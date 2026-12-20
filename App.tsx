@@ -21,7 +21,7 @@ import { GroupControls } from './components/GroupControls';
 import { GroupDetail } from './components/GroupDetail';
 import { styles } from './components/styles';
 import { UiButton } from './components/UiButton';
-import type { Group, Journey, Member, Ping, Position, Place, PlaceEvent, RoutePoint } from './components/types';
+import type { Group, Journey, Member, Ping, Position, Place, PlaceAlertPreference, PlaceEvent, RoutePoint } from './components/types';
 
 function isConnectionError(message: string) {
   return /fetch failed|failed to fetch|network request failed|unknownhostexception|unable to resolve host/i.test(message);
@@ -46,6 +46,7 @@ export default function App() {
   const [stays, setStays] = useState<Record<string, string>>({});
   const [journeys, setJourneys] = useState<Record<string, Journey>>({});
   const [places, setPlaces] = useState<Place[]>([]);
+  const [placeAlertPreferences, setPlaceAlertPreferences] = useState<PlaceAlertPreference[]>([]);
   const [events, setEvents] = useState<PlaceEvent[]>([]);
   const [pings, setPings] = useState<Ping[]>([]);
   const [routeUser, setRouteUser] = useState<string | null>(null);
@@ -57,7 +58,7 @@ export default function App() {
   const [connectionIssue, setConnectionIssue] = useState(false);
   const { localAlerts, pushEnabled, pushBusy, pushAvailable, toggleLocalAlerts, togglePush, testLocalNotification, unregisterPush } = useNotifications(session?.user.id, showError);
   const { sharing, backgroundSharing, trackingBusy, toggleSharing } = useLocationSharing(
-    selected, session, refresh, () => { if (routeUser === session?.user.id) setRoute([]); }, showError,
+    selected, session, refresh, showError,
   );
   const map = useRef<LeafletMapRef | null>(null);
   const activeGroup = useRef<string | null>(null);
@@ -133,6 +134,7 @@ export default function App() {
     avatarSyncing.current = false;
     lastStaySync.current = 0;
     setAvatars({});
+    setPlaceAlertPreferences([]);
     setPhones({});
     setJourneys({});
     setDraftPlace(null);
@@ -211,18 +213,19 @@ export default function App() {
     if (refreshing.current) return;
     refreshing.current = true;
     try {
-    const [people, pointsRaw, savedPlaces, recentEvents, recentPingsRaw] = await Promise.all([
+    const [people, pointsRaw, savedPlaces, recentEvents, recentPingsRaw, alertPrefs] = await Promise.all([
       supabase.from('members').select('user_id,nickname').eq('group_id', groupId),
       supabase.from('locations').select('user_id,latitude,longitude,updated_at,battery_pct,battery_charging,speed_kmh').eq('group_id', groupId),
       supabase.from('places').select('id,name,latitude,longitude,radius_m,created_by').eq('group_id', groupId),
-      supabase.from('place_events').select('id,user_id,place_id,kind,occurred_at').eq('group_id', groupId).order('occurred_at', { ascending: false }).limit(20),
-      supabase.from('pings').select('id,user_id,message,created_at,latitude,longitude').eq('group_id', groupId).order('created_at', { ascending: false }).limit(10),
+      supabase.from('place_events').select('id,user_id,place_id,kind,occurred_at').eq('group_id', groupId).order('occurred_at', { ascending: false }).limit(100),
+      supabase.from('pings').select('id,user_id,message,created_at,latitude,longitude').eq('group_id', groupId).order('created_at', { ascending: false }).limit(50),
+      supabase.from('place_alert_preferences').select('place_id,arrived,left_place').eq('user_id', session?.user.id || ''),
     ]);
     const points = pointsRaw.error
       ? await supabase.from('locations').select('user_id,latitude,longitude,updated_at').eq('group_id', groupId)
       : pointsRaw;
     const recentPings = recentPingsRaw.error
-      ? await supabase.from('pings').select('id,user_id,message,created_at').eq('group_id', groupId).order('created_at', { ascending: false }).limit(10)
+      ? await supabase.from('pings').select('id,user_id,message,created_at').eq('group_id', groupId).order('created_at', { ascending: false }).limit(50)
       : recentPingsRaw;
     if (people.error || points.error || savedPlaces.error || recentEvents.error) {
       const message = people.error?.message || points.error?.message || savedPlaces.error?.message || recentEvents.error?.message || 'Gagal memuat data grup';
@@ -236,14 +239,20 @@ export default function App() {
       const newPing = lastPingId.current !== null ? (recentPings.data || []).find(p => p.id > lastPingId.current! && p.user_id !== session?.user.id) : null;
       if (newPing) notifyAboutNewPing({
         memberName: (people.data || []).find(member => member.user_id === newPing.user_id)?.nickname || 'Member',
-        message: newPing.message,
+        message: newPing.message.startsWith('CHECKIN_REQUEST:') ? 'Minta kabar: tolong konfirmasi kalau aman'
+          : newPing.message.startsWith('CHECKIN:') ? newPing.message.slice('CHECKIN:'.length).trim()
+          : newPing.message.startsWith('BATTERY_LOW:') ? `Baterai tinggal ${newPing.message.slice('BATTERY_LOW:'.length)}%`
+          : newPing.message.startsWith('TRIP_START:') ? 'Sedang menuju tempat tujuan'
+          : newPing.message.startsWith('TRIP_ARRIVED:') ? 'Sudah tiba di tempat tujuan'
+          : newPing.message.startsWith('TRIP_CANCEL:') ? 'Perjalanan selesai' : newPing.message,
       }).catch(() => {});
       lastPingId.current = Math.max(lastPingId.current || 0, newestPingId);
       setPings(recentPings.data || []);
     }
     const newestEventId = Math.max(0, ...(recentEvents.data || []).map(event => event.id));
     const newEvent = lastEventId.current !== null ? (recentEvents.data || []).find(event => event.id > lastEventId.current! && event.user_id !== session?.user.id) : null;
-    if (newEvent) notifyAboutNewActivity({
+    const eventSetting = (alertPrefs.data || []).find(pref => pref.place_id === newEvent?.place_id);
+    if (newEvent && (!eventSetting || (newEvent.kind === 'arrived' ? eventSetting.arrived : eventSetting.left_place))) notifyAboutNewActivity({
       memberName: (people.data || []).find(member => member.user_id === newEvent.user_id)?.nickname || 'Anggota',
       placeName: (savedPlaces.data || []).find(place => place.id === newEvent.place_id)?.name || 'tempat penting',
       kind: newEvent.kind === 'left' ? 'left' : 'arrived',
@@ -253,7 +262,7 @@ export default function App() {
       if (point.user_id === session?.user.id) continue;
       const pct = (point as Position).battery_pct;
       const charging = Boolean((point as Position).battery_charging);
-      if (typeof pct === 'number' && pct <= 10 && !charging) {
+      if (typeof pct === 'number' && pct <= 15 && !charging) {
         if (!lowBatteryAlerted.current[point.user_id]) {
           lowBatteryAlerted.current[point.user_id] = true;
           const name = (people.data || []).find(member => member.user_id === point.user_id)?.nickname || 'Member';
@@ -276,6 +285,7 @@ export default function App() {
       }
     }
     setPlaces(savedPlaces.data || []);
+    if (!alertPrefs.error) setPlaceAlertPreferences(alertPrefs.data || []);
     setEvents(recentEvents.data || []);
     if (Date.now() - lastAvatarSync.current > 60000 && people.data?.length && !avatarSyncing.current) {
       avatarSyncing.current = true;
@@ -322,8 +332,9 @@ export default function App() {
     if (!selected || !session || !message.trim()) return;
     setBusy(true);
     const isSos = message.startsWith('SOS:');
+    const isCheckIn = message.startsWith('CHECKIN:');
     let coordinates: { latitude: number; longitude: number } | null = null;
-    if (isSos) {
+    if (isSos || isCheckIn) {
       try {
         const existingPermission = await Location.getForegroundPermissionsAsync();
         const permission = existingPermission.granted ? existingPermission : await Location.requestForegroundPermissionsAsync();
@@ -340,7 +351,11 @@ export default function App() {
         if (cached && Date.now() - Date.parse(cached.updated_at) < 10 * 60_000) coordinates = { latitude: cached.latitude, longitude: cached.longitude };
       }
     }
-    const { error } = await supabase.from('pings').insert({ group_id: selected.id, user_id: session.user.id, message: message.trim(), ...(isSos ? { latitude: coordinates?.latitude ?? null, longitude: coordinates?.longitude ?? null } : {}) });
+    if (isCheckIn && !coordinates) {
+      setBusy(false);
+      return showError('Lokasi saat ini belum tersedia. Aktifkan GPS dan izin lokasi, lalu coba check-in lagi.');
+    }
+    const { error } = await supabase.from('pings').insert({ group_id: selected.id, user_id: session.user.id, message: message.trim(), ...((isSos || isCheckIn) ? { latitude: coordinates?.latitude ?? null, longitude: coordinates?.longitude ?? null } : {}) });
     setBusy(false);
     if (error) return showError(isSos && (error.code === '42703' || error.code === 'PGRST204')
       ? 'Jalankan ulang supabase/couple-features.sql di Supabase SQL Editor agar SOS dapat menyimpan lokasi.'
@@ -351,6 +366,18 @@ export default function App() {
       showDialog({ title: 'SOS berhasil dicatat', message: coordinates ? 'Anggota lain dapat melihat SOS dan lokasimu di grup. Pengiriman push bergantung pada pengaturan perangkat dan server.' : 'Anggota lain dapat melihat SOS di grup. Lokasi saat ini belum tersedia; cek izin GPS. Pengiriman push bergantung pada pengaturan perangkat dan server.', tone: 'success' });
     }
     refresh(selected.id);
+  }
+
+  async function changePlaceAlert(placeId: string, kind: 'arrived' | 'left_place', enabled: boolean) {
+    if (!session) return;
+    const current = placeAlertPreferences.find(pref => pref.place_id === placeId);
+    const next = { place_id: placeId, arrived: current?.arrived ?? true, left_place: current?.left_place ?? true, [kind]: enabled };
+    setPlaceAlertPreferences(previous => [...previous.filter(pref => pref.place_id !== placeId), next]);
+    const { error } = await supabase.from('place_alert_preferences').upsert({ user_id: session.user.id, ...next });
+    if (error) {
+      setPlaceAlertPreferences(previous => [...previous.filter(pref => pref.place_id !== placeId), ...(current ? [current] : [])]);
+      showError(error.message);
+    }
   }
 
   async function savePlace() {
@@ -549,7 +576,7 @@ export default function App() {
     /></>}
     {selected ? <GroupDetail
       group={selected} groups={groups} userId={session.user.id} members={members} avatars={avatars} phones={phones} positions={positions} stays={stays} journeys={journeys}
-      places={places} events={events} pings={pings} route={route} routeUser={routeUser}
+      places={places} events={events} pings={pings} placeAlertPreferences={placeAlertPreferences} route={route} routeUser={routeUser}
       draftPlace={draftPlace} placeName={placeName} placeRadius={placeRadius} sharing={sharing}
       backgroundSharing={backgroundSharing} localAlerts={localAlerts} pushEnabled={pushEnabled} pushAvailable={pushAvailable}
       busy={uiBusy} connectionIssue={connectionIssue} mapRef={map}
@@ -557,7 +584,7 @@ export default function App() {
       onChangeAvatar={changeAvatar} onRenameMember={renameMember} onSaveContactPhone={saveContactPhone} profileEmail={session.user.email || ''} onTestLocalNotification={testLocalNotification} onSendPing={sendPing}
       onSharingChange={toggleSharing} onLocalAlertsChange={toggleLocalAlerts} onPushChange={togglePush}
       onDraftPlaceChange={setDraftPlace} onStartPlace={startPlace} onPlaceNameChange={setPlaceName} onPlaceRadiusChange={setPlaceRadius}
-      onSavePlace={savePlace} onUpdatePlace={updatePlace} onRemovePlace={removePlace}
+      onSavePlace={savePlace} onUpdatePlace={updatePlace} onRemovePlace={removePlace} onPlaceAlertChange={changePlaceAlert}
       onRouteChange={userId => setRouteUser(current => current === userId ? null : userId)}
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}
       onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}

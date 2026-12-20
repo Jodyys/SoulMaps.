@@ -57,6 +57,12 @@ Pesan cepat memakai webhook `public.pings`; notifikasi tiba/pergi memakai webhoo
 
 Status perjalanan muncul otomatis ketika lokasi terbaru menunjukkan kecepatan minimal 5 km/jam. Anggota grup melihat waktu mulai dan jarak yang tercatat dari riwayat lokasi; tidak perlu menekan tombol bagikan perjalanan. Pembaruan memerlukan berbagi lokasi aktif, izin latar belakang untuk saat aplikasi ditutup, serta koneksi internet. SoulMaps tidak menebak tujuan atau ETA dari GPS saja.
 
+## Kabar dan perjalanan sementara
+
+Jalankan `supabase/temporary-trips.sql` di SQL Editor pada project yang sudah aktif, lalu deploy ulang Edge Function `push-events`. Webhook INSERT untuk `public.pings` yang sudah dipakai pesan cepat juga mengirim permintaan kabar, check-in, peringatan baterai 15%, dan status perjalanan. Tujuan perjalanan dipilih dari tempat tersimpan; perjalanan selesai otomatis ketika GPS masuk ke radius tempat tersebut. Jika izin lokasi latar belakang tidak aktif, penyelesaian otomatis menunggu aplikasi dibuka dan lokasi diperbarui. Riwayat tempat dan ringkasan harian menggunakan data `place_events` yang sudah ada.
+
+Setelah itu jalankan `supabase/feature-extras.sql` di SQL Editor untuk pilihan notifikasi tiba/pergi per tempat dan pengingat “Belum sampai?”. Script ini membuat dua tabel serta job `pg_cron` yang memeriksa pengingat tiap menit. Gunakan webhook INSERT `public.pings` dan INSERT `public.place_events` yang sudah ada; tidak perlu membuat webhook baru. Deploy ulang Edge Function `push-events` agar notifikasi sistem menghormati pilihan per tempat dan mengenali pengingat. Pusat notifikasi di dalam aplikasi memakai riwayat `pings` dan `place_events` yang sudah ada. Perubahan antarmuka dapat dikirim lewat OTA tanpa memasang APK baru.
+
 ## Arah, telepon, dan WhatsApp anggota
 
 Jalankan `supabase/contact-phone.sql` di Supabase SQL Editor. Setiap anggota kemudian mengisi nomor telepon/WhatsApp miliknya di Pengaturan profil. Nomor hanya bisa dibaca oleh anggota yang berbagi grup sesuai kebijakan RLS `profiles`. Di kartu anggota, **Arah** membuka Google Maps menuju lokasi terakhir yang dibagikan, **Telepon** membuka dialer, dan **WhatsApp** membuka chat. Jika nomor atau lokasi belum ada, aplikasi menampilkan penjelasan. Nomor Indonesia `08...` otomatis disimpan dalam format `+62...`.

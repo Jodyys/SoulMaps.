@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Animated, Image, PanResponder, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { Group, Journey, Member, Ping, Place, PlaceEvent, Position, RoutePoint } from './types';
+import type { Group, Journey, Member, Ping, Place, PlaceAlertPreference, PlaceEvent, Position, RoutePoint } from './types';
 import { PremiumSheet, type SheetTab } from './sheet/PremiumSheet';
 import { AccountPanel } from './sheet/AccountPanel';
 import { GroupPicker } from './GroupPicker';
@@ -14,12 +14,14 @@ import { LeafletMap, type LeafletMapRef, type MapStyle } from './LeafletMap';
 import { useAppDialog } from './AppDialog';
 import { useLanguage } from '../lib/i18n';
 import { SosCountdown } from './SosCountdown';
+import { NotificationCenter } from './NotificationCenter';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import * as Clipboard from 'expo-clipboard';
 
 type Props = {
   group: Group; groups: Group[]; userId: string; members: Member[]; avatars: Record<string, string>; phones: Record<string, string>;
   positions: Position[]; stays: Record<string, string>; journeys: Record<string, Journey>; places: Place[]; events: PlaceEvent[]; pings: Ping[]; route: RoutePoint[]; routeUser: string | null;
+  placeAlertPreferences: PlaceAlertPreference[];
   draftPlace: { latitude: number; longitude: number } | null; placeName: string; placeRadius: number; sharing: boolean;
   backgroundSharing: boolean; localAlerts: boolean; pushEnabled: boolean; pushAvailable: boolean; busy: boolean; connectionIssue: boolean; mapRef: RefObject<LeafletMapRef | null>;
   onRotateCode: () => void; onLeaveGroup: () => void; onSharingChange: (value: boolean) => void;
@@ -27,6 +29,7 @@ type Props = {
   onDraftPlaceChange: (value: { latitude: number; longitude: number }) => void;
   onStartPlace: () => void;
   onPlaceNameChange: (value: string) => void; onPlaceRadiusChange: (value: number) => void; onSavePlace: () => void; onUpdatePlace: (place: Place, name: string, radius: number) => Promise<boolean>; onRemovePlace: (place: Place) => void;
+  onPlaceAlertChange: (placeId: string, kind: 'arrived' | 'left_place', enabled: boolean) => void;
   onRouteChange: (userId: string) => void; onSignOut: () => void;
   nickname: string; groupName: string; inviteCode: string;
   onNicknameChange: (value: string) => void; onGroupNameChange: (value: string) => void;
@@ -38,11 +41,11 @@ type Props = {
 
 const TAB_BAR_HEIGHT = 66;
 
-const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName; label: string }[] = [
-  { key: 'people', icon: 'people-outline', activeIcon: 'people', label: 'Circle' },
-  { key: 'routes', icon: 'compass-outline', activeIcon: 'compass', label: 'Routes' },
-  { key: 'places', icon: 'location-outline', activeIcon: 'location', label: 'Places' },
-  { key: 'account', icon: 'person-circle-outline', activeIcon: 'person-circle', label: 'Account' },
+const tabs: { key: SheetTab; icon: IconName; activeIcon: IconName }[] = [
+  { key: 'people', icon: 'people-outline', activeIcon: 'people' },
+  { key: 'routes', icon: 'compass-outline', activeIcon: 'compass' },
+  { key: 'places', icon: 'location-outline', activeIcon: 'location' },
+  { key: 'account', icon: 'person-circle-outline', activeIcon: 'person-circle' },
 ];
 
 function FloatingButton({ icon, label, onPress, color, bg }: { icon: IconName; label: string; onPress: () => void; color?: string; bg?: string }) {
@@ -80,6 +83,7 @@ export function GroupDetail(props: Props) {
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
   const [sosOpen, setSosOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const drawerWidth = Math.min(width * 0.74, 360);
   const drawerX = useRef(new Animated.Value(-drawerWidth)).current;
   const openSettings = () => {
@@ -304,7 +308,7 @@ export function GroupDetail(props: Props) {
       accessibilityRole="button"
       onPress={() => setGroupMenu(true)}
       style={({ pressed }) => [{
-        position: 'absolute', top: 14, left: 72, right: 72, height: 44,
+        position: 'absolute', top: 14, left: 72, right: 116, height: 44,
         backgroundColor: colors.white, borderRadius: 22,
         borderWidth: 1, borderColor: colors.line,
         paddingLeft: 8, paddingRight: 14,
@@ -323,8 +327,10 @@ export function GroupDetail(props: Props) {
       <Text numberOfLines={1} style={[styles.member, { flex: 1, color: colors.ink, fontSize: 15, fontWeight: '700', letterSpacing: -0.3 }]}>{props.group.name}</Text>
       <AppIcon name="chevron-down" size={16} color={colors.muted} />
     </Pressable>
-    <View style={{ position: 'absolute', top: 14, right: 16 }}>
+    <View style={{ position: 'absolute', top: 14, right: 64 }}>
       <FloatingButton icon="person-add-outline" label={t('Invite member', 'Undang anggota')} onPress={() => showDialog({ title: t('Invite to circle', 'Undang ke grup'), message: t(`Circle code: ${props.group.invite_code}. Copy it to share with someone you trust.`, `Kode grup: ${props.group.invite_code}. Salin untuk dibagikan ke orang yang kamu percaya.`), tone: 'info', confirmLabel: t('Copy code', 'Salin kode'), onConfirm: () => { Clipboard.setStringAsync(props.group.invite_code).then(() => showDialog({ title: t('Code copied', 'Kode disalin'), message: t('Share it with someone you trust.', 'Bagikan ke orang yang kamu percaya.'), tone: 'success' })); } })} />
+    </View><View style={{ position: 'absolute', top: 14, right: 16 }}>
+      <FloatingButton icon="notifications-outline" label="Kabar terbaru" onPress={() => setNotificationsOpen(true)} />
     </View></>
 
     {!expanded && <Animated.View style={{ position: 'absolute', left: 16, bottom: expandedHeight + 14, transform: [{ translateY }] }}>
@@ -437,6 +443,7 @@ export function GroupDetail(props: Props) {
     </View>}
 
     <GroupPicker visible={groupMenu} groups={props.groups} selectedId={props.group.id} busy={props.busy} members={props.members} avatars={props.avatars} onClose={() => setGroupMenu(false)} onSelect={group => { props.onSelectGroup(group); setGroupMenu(false); }} onCreate={() => openGroupForm('create')} onJoin={() => openGroupForm('join')} />
+    {notificationsOpen && <NotificationCenter members={props.members} avatars={props.avatars} places={props.places} events={props.events} pings={props.pings} onClose={() => setNotificationsOpen(false)} />}
     <SosCountdown visible={sosOpen} onCancel={() => setSosOpen(false)} onSend={() => { setSosOpen(false); props.onSendPing('SOS: Butuh bantuan sekarang!'); }} />
     <GroupFormScreen mode={groupFormMode} nickname={props.nickname} groupName={props.groupName} inviteCode={props.inviteCode} busy={props.busy} onClose={() => setGroupFormMode(null)} onNicknameChange={props.onNicknameChange} onGroupNameChange={props.onGroupNameChange} onInviteCodeChange={props.onInviteCodeChange} onSubmit={props.onChangeGroup} />
   </View>;

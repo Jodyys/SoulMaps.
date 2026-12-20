@@ -11,8 +11,10 @@ test('place alert includes title/body and conversation data', () => {
     avatarUrl: 'https://example.com/mela.jpg',
   });
   assert.equal(msg.title, 'Mela · SoulMaps');
-  assert.equal(msg.body, '📍 Arrived at Rumah Bubub');
+  assert.equal(msg.body, 'Tiba di Rumah Bubub');
   assert.equal(msg.data.soulmapsStyle, 'conversation');
+  assert.equal(msg.richContent, undefined);
+  assert.equal(msg.data.avatarUrl, 'https://example.com/mela.jpg');
 });
 
 test('SOS alert keeps standard high-priority alert payload', () => {
@@ -31,4 +33,6 @@ test('quick note alert includes title/body and conversation data', () => {
   assert.equal(msg.title, 'Jody · SoulMaps');
   assert.equal(msg.body, 'Sayang kamu!');
   assert.equal(msg.data.soulmapsStyle, 'conversation');
+  assert.equal(msg.richContent, undefined);
+  assert.equal(msg.data.avatarUrl, 'https://example.com/jody.jpg');
 });

@@ -57,7 +57,6 @@ export async function displayLife360Notification(params: { senderName: string; b
     });
     return;
   }
-  const person = { name: params.senderName, ...(params.avatarUrl ? { icon: params.avatarUrl } : {}) };
   await notifee.displayNotification({
     title: params.senderName,
     body: params.body,
@@ -67,11 +66,7 @@ export async function displayLife360Notification(params: { senderName: string; b
       pressAction: { id: 'default' },
       color: '#0D9488',
       ...(params.avatarUrl ? { largeIcon: params.avatarUrl, circularLargeIcon: true } : {}),
-      style: {
-        type: AndroidStyle.MESSAGING,
-        person,
-        messages: [{ text: params.body, timestamp: Date.now(), person }],
-      },
+      style: { type: AndroidStyle.BIGTEXT, text: params.body },
     },
   });
 }
@@ -97,7 +92,7 @@ export async function notifyAboutNewActivity(activity: { memberName: string; pla
   await Notifications.scheduleNotificationAsync({
     content: {
       title: activity.memberName,
-      body: activity.kind === 'left' ? `💨 Left ${activity.placeName}` : `📍 Arrived at ${activity.placeName}`,
+      body: activity.kind === 'left' ? `Pergi dari ${activity.placeName}` : `Tiba di ${activity.placeName}`,
       sound: 'default', priority: Notifications.AndroidNotificationPriority.HIGH,
     }, trigger: { channelId: CHANNEL_ID },
   });
@@ -118,7 +113,7 @@ export async function notifyAboutNewPing(ping: { memberName: string; message: st
 }
 
 export async function notifyAboutLowBattery(memberName: string, batteryPct: number) {
-  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1') return;
+  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1' || localStorage.getItem(PUSH_TOKEN_KEY)) return;
   await prepareChannel();
   await Notifications.scheduleNotificationAsync({
     content: {

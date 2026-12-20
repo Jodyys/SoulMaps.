@@ -47,6 +47,26 @@ Deno.serve(async request => {
     if (placeError || !place) return new Response('Place unavailable', { status: 500 });
     placeName = place.name;
   }
+  let pingText = event.message;
+  if (isPing && typeof pingText === 'string') {
+    if (pingText.startsWith('TRIP_')) {
+      const placeId = pingText.split(':')[1];
+      const { data: tripPlace } = await db.from('places').select('name').eq('id', placeId).eq('group_id', event.group_id).maybeSingle();
+      const destination = tripPlace?.name || 'tujuan';
+      pingText = pingText.startsWith('TRIP_START:') ? `Sedang menuju ${destination}`
+        : pingText.startsWith('TRIP_ARRIVED:') ? `Sudah tiba di ${destination}`
+        : `Perjalanan ke ${destination} selesai`;
+    } else if (pingText.startsWith('BATTERY_LOW:')) {
+      pingText = `Baterai tinggal ${pingText.slice('BATTERY_LOW:'.length)}%`;
+    } else if (pingText.startsWith('CHECKIN_REQUEST:')) {
+      pingText = 'Minta kabar: tolong konfirmasi kalau aman';
+    } else if (pingText.startsWith('CHECKIN:')) {
+      pingText = pingText.slice('CHECKIN:'.length).trim();
+    } else if (pingText.startsWith('NO_SHOW:')) {
+      const { data: missedPlace } = await db.from('places').select('name').eq('id', pingText.slice('NO_SHOW:'.length)).eq('group_id', event.group_id).maybeSingle();
+      pingText = `Belum tiba di ${missedPlace?.name || 'tempat tujuan'}`;
+    }
+  }
   const details = {
     senderId: event.user_id,
     memberName: members?.find(member => member.user_id === event.user_id)?.nickname || 'Anggota',
@@ -54,9 +74,17 @@ Deno.serve(async request => {
     kind: event.kind,
     latitude: event.latitude,
     longitude: event.longitude,
-    message: event.message,
+    message: pingText,
   };
-  const receivers = (members || []).filter(member => member.user_id !== event.user_id).map(member => member.user_id);
+  let receivers = (members || []).filter(member => member.user_id !== event.user_id).map(member => member.user_id);
+  if (!isPing && receivers.length) {
+    const { data: preferences } = await db.from('place_alert_preferences')
+      .select('user_id,arrived,left_place').eq('place_id', event.place_id).in('user_id', receivers);
+    if (preferences) receivers = receivers.filter(id => {
+      const setting = preferences.find(pref => pref.user_id === id);
+      return !setting || (event.kind === 'arrived' ? setting.arrived : setting.left_place);
+    });
+  }
   if (!receivers.length) return Response.json({ sent: 0, reason: 'no_other_members' });
 
   const { data: devices, error: tokenError } = await db.from('push_tokens').select('token').in('user_id', receivers);
