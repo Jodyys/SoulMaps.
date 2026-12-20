@@ -191,18 +191,141 @@ export function CirclePanel(props: SheetProps) {
 
   return <View style={{ gap: 26, paddingBottom: 10 }}>
     <View style={{ flexDirection: 'column-reverse', gap: 26 }}>
-    <View style={{ gap: 9 }}>
+    <View style={{ gap: 10 }}>
       <SectionTitle title={t('Check on each other', 'Saling kabar')} />
-      {checkInRequest && !checkInAnswered && <Card><Text style={{ color: palette.ink, fontWeight: '700' }}>{t('Your circle asked for a check-in', 'Pasangan minta kabar darimu')}</Text><Text style={{ color: palette.muted, marginTop: 3 }}>{formatWhen(checkInRequest.created_at)}</Text></Card>}
+      {checkInRequest && !checkInAnswered && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 12, backgroundColor: palette.mint }}>
+          <AppIcon name="notifications-outline" size={18} color={palette.teal} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>{t('Your circle asked for a check-in', 'Pasangan minta kabar darimu')}</Text>
+            <Text style={{ color: palette.muted, fontSize: 12, marginTop: 1 }}>{formatWhen(checkInRequest.created_at)}</Text>
+          </View>
+        </View>
+      )}
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Pressable accessibilityRole="button" disabled={pingLocked} onPress={() => sendPingLimited('CHECKIN_REQUEST: Tolong kabari kalau aman')} style={{ flex: 1, padding: 13, borderRadius: 10, backgroundColor: palette.soft, opacity: pingLocked ? 0.5 : 1 }}><Text style={{ color: palette.ink, fontWeight: '700', textAlign: 'center' }}>Tanya kabar</Text></Pressable>
-        <Pressable accessibilityRole="button" disabled={pingLocked} onPress={() => sendPingLimited('CHECKIN: Aku aman')} style={{ flex: 1, padding: 13, borderRadius: 10, backgroundColor: palette.teal, opacity: pingLocked ? 0.5 : 1 }}><Text style={{ color: palette.white, fontWeight: '700', textAlign: 'center' }}>Aku aman</Text></Pressable>
+        <Pressable
+          accessibilityRole="button"
+          disabled={pingLocked}
+          onPress={() => sendPingLimited('CHECKIN_REQUEST: Tolong kabari kalau aman')}
+          style={({ pressed }) => [{
+            flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
+            paddingHorizontal: 12, borderRadius: 12, backgroundColor: pressed ? palette.line : palette.soft,
+            opacity: pingLocked ? 0.45 : 1,
+          }]}
+        >
+          <AppIcon name="chatbubble-outline" size={16} color={palette.ink} />
+          <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '600' }}>Tanya kabar</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          disabled={pingLocked}
+          onPress={() => sendPingLimited('CHECKIN: Aku aman')}
+          style={({ pressed }) => [{
+            flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
+            paddingHorizontal: 12, borderRadius: 12, backgroundColor: palette.teal,
+            opacity: pingLocked ? 0.45 : pressed ? 0.85 : 1,
+          }]}
+        >
+          <AppIcon name="checkmark-circle-outline" size={17} color={palette.pureWhite} />
+          <Text style={{ color: palette.pureWhite, fontSize: 14, fontWeight: '600' }}>Aku aman</Text>
+        </Pressable>
       </View>
-      {partner && partnerMeta && !partnerMeta.fresh && <Text style={{ color: palette.muted, fontSize: 12.5, lineHeight: 18 }}>Lokasi {partner.nickname} belum diperbarui. Mungkin GPS, internet, atau izin latar belakang sedang tidak aktif. Titik di peta menunjukkan lokasi terakhir.</Text>}
-      {activeTripPlace ? <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: 13, borderRadius: 10, backgroundColor: palette.soft }}><Text style={{ flex: 1, color: palette.ink, fontWeight: '600' }}>Perjalanan ke {activeTripPlace.name} sedang dibagikan</Text><Pressable accessibilityRole="button" onPress={() => props.onSendPing(`TRIP_CANCEL:${activeTripPlace.id}`)}><Text style={{ color: palette.coral, fontWeight: '700' }}>Selesai</Text></Pressable></View> : <Pressable accessibilityRole="button" onPress={() => setTripPickerOpen(!tripPickerOpen)} style={{ padding: 13, borderRadius: 10, borderWidth: 1, borderColor: palette.line }}><Text style={{ color: palette.ink, fontWeight: '700' }}>Bagikan perjalanan sementara</Text><Text style={{ color: palette.muted, marginTop: 3 }}>Pilih tempat tujuan; selesai otomatis saat tiba.</Text></Pressable>}
-      {tripPickerOpen && !activeTripPlace && <View style={{ gap: 6 }}>{props.places.length ? props.places.map(place => <Pressable key={place.id} accessibilityRole="button" onPress={() => { props.onSendPing(`TRIP_START:${place.id}`); setTripPickerOpen(false); }} style={{ padding: 12, borderRadius: 10, backgroundColor: palette.soft }}><Text style={{ color: palette.ink }}>{place.name}</Text></Pressable>) : <Text style={{ color: palette.muted }}>Simpan tempat tujuan dulu di tab Tempat.</Text>}</View>}
-      {pendingReminder ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, backgroundColor: palette.soft, borderRadius: 10 }}><Text style={{ flex: 1, color: palette.ink, fontSize: 13 }}>Cek {partner?.nickname || 'anggota'} di {props.places.find(place => place.id === pendingReminder.place_id)?.name || 'tujuan'} pukul {new Date(pendingReminder.due_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</Text><Pressable accessibilityRole="button" onPress={cancelReminder}><Text style={{ color: palette.coral, fontWeight: '700' }}>Batal</Text></Pressable></View> : <Pressable accessibilityRole="button" onPress={() => setReminderPickerOpen(!reminderPickerOpen)} style={{ padding: 13, borderRadius: 10, borderWidth: 1, borderColor: palette.line }}><Text style={{ color: palette.ink, fontWeight: '700' }}>Belum sampai?</Text><Text style={{ color: palette.muted, marginTop: 3 }}>Ingatkan kalau pasangan belum tiba sesuai waktu.</Text></Pressable>}
-      {reminderPickerOpen && !pendingReminder && <View style={{ gap: 8, padding: 12, borderRadius: 10, backgroundColor: palette.soft }}><Text style={{ color: palette.ink, fontWeight: '700' }}>Tujuan {partner?.nickname || 'anggota'}</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{props.places.map(place => <Pressable key={place.id} accessibilityRole="button" onPress={() => setReminderPlaceId(place.id)} style={{ padding: 9, borderRadius: 8, backgroundColor: reminderPlaceId === place.id ? palette.teal : palette.white }}><Text style={{ color: reminderPlaceId === place.id ? palette.white : palette.ink }}>{place.name}</Text></Pressable>)}</View><View style={{ flexDirection: 'row', gap: 6 }}>{[15, 30, 60, 120].map(minutes => <Pressable key={minutes} accessibilityRole="button" onPress={() => setReminderMinutes(minutes)} style={{ flex: 1, padding: 8, borderRadius: 8, alignItems: 'center', backgroundColor: reminderMinutes === minutes ? palette.teal : palette.white }}><Text style={{ color: reminderMinutes === minutes ? palette.white : palette.ink }}>{minutes}m</Text></Pressable>)}</View><Pressable accessibilityRole="button" disabled={!partner || !reminderPlaceId} onPress={saveReminder} style={{ padding: 12, backgroundColor: palette.ink, borderRadius: 8, opacity: partner && reminderPlaceId ? 1 : 0.5 }}><Text style={{ color: palette.white, textAlign: 'center', fontWeight: '700' }}>Aktifkan pengingat</Text></Pressable></View>}
+
+      {partner && partnerMeta && !partnerMeta.fresh && (
+        <Text style={{ color: palette.muted, fontSize: 12.5, lineHeight: 18, paddingHorizontal: 2 }}>
+          Lokasi {partner.nickname} sedang dijeda atau tidak aktif.
+        </Text>
+      )}
+
+      <Card flush>
+        {activeTripPlace ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
+            <AppIcon name="navigate-outline" size={19} color={palette.teal} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14, fontWeight: '600' }}>Menuju {activeTripPlace.name}</Text>
+              <Text style={{ color: palette.teal, fontSize: 12, marginTop: 1 }}>Perjalanan sedang dibagikan</Text>
+            </View>
+            <Pressable accessibilityRole="button" onPress={() => props.onSendPing(`TRIP_CANCEL:${activeTripPlace.id}`)} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: palette.soft }}>
+              <Text style={{ color: palette.coral, fontSize: 12.5, fontWeight: '700' }}>Selesai</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setTripPickerOpen(!tripPickerOpen)}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: pressed ? palette.soft : palette.white }]}
+          >
+            <AppIcon name="navigate-outline" size={19} color={palette.teal} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '600' }}>Bagikan perjalanan</Text>
+              <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, marginTop: 1 }}>Otomatis selesai saat tiba di tujuan</Text>
+            </View>
+            <AppIcon name={tripPickerOpen ? 'chevron-down' : 'chevron-forward'} size={16} color={palette.muted} />
+          </Pressable>
+        )}
+        {tripPickerOpen && !activeTripPlace && (
+          <View style={{ paddingHorizontal: 14, paddingBottom: 12, gap: 6 }}>
+            {props.places.length ? (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                {props.places.map(place => (
+                  <Pressable key={place.id} accessibilityRole="button" onPress={() => { props.onSendPing(`TRIP_START:${place.id}`); setTripPickerOpen(false); }} style={({ pressed }) => [{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: pressed ? palette.line : palette.soft }]}>
+                    <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{place.name}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : <Text style={{ color: palette.muted, fontSize: 12.5 }}>Simpan tempat tujuan dulu di tab Tempat.</Text>}
+          </View>
+        )}
+
+        <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 45 }} />
+
+        {pendingReminder ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
+            <AppIcon name="time-outline" size={19} color={palette.teal} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14, fontWeight: '600' }}>Cek {partner?.nickname || 'anggota'} di {props.places.find(place => place.id === pendingReminder.place_id)?.name || 'tujuan'}</Text>
+              <Text style={{ color: palette.teal, fontSize: 12, marginTop: 1 }}>Pukul {new Date(pendingReminder.due_at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</Text>
+            </View>
+            <Pressable accessibilityRole="button" onPress={cancelReminder} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: palette.soft }}>
+              <Text style={{ color: palette.coral, fontSize: 12.5, fontWeight: '700' }}>Batal</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setReminderPickerOpen(!reminderPickerOpen)}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: pressed ? palette.soft : palette.white }]}
+          >
+            <AppIcon name="time-outline" size={19} color={palette.secondary} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '600' }}>Pengingat tiba</Text>
+              <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12, marginTop: 1 }}>Ingatkan jika pasangan belum sampai</Text>
+            </View>
+            <AppIcon name={reminderPickerOpen ? 'chevron-down' : 'chevron-forward'} size={16} color={palette.muted} />
+          </Pressable>
+        )}
+        {reminderPickerOpen && !pendingReminder && (
+          <View style={{ paddingHorizontal: 14, paddingBottom: 12, gap: 8 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {props.places.map(place => (
+                <Pressable key={place.id} accessibilityRole="button" onPress={() => setReminderPlaceId(place.id)} style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: 8, backgroundColor: reminderPlaceId === place.id ? palette.teal : palette.soft }}>
+                  <Text style={{ color: reminderPlaceId === place.id ? palette.pureWhite : palette.ink, fontSize: 13, fontWeight: '600' }}>{place.name}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {[15, 30, 60, 120].map(minutes => (
+                <Pressable key={minutes} accessibilityRole="button" onPress={() => setReminderMinutes(minutes)} style={{ flex: 1, paddingVertical: 7, borderRadius: 8, alignItems: 'center', backgroundColor: reminderMinutes === minutes ? palette.teal : palette.soft }}>
+                  <Text style={{ color: reminderMinutes === minutes ? palette.pureWhite : palette.ink, fontSize: 12.5, fontWeight: '600' }}>{minutes}m</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Pressable accessibilityRole="button" disabled={!partner || !reminderPlaceId} onPress={saveReminder} style={{ minHeight: 40, justifyContent: 'center', backgroundColor: palette.ink, borderRadius: 10, opacity: partner && reminderPlaceId ? 1 : 0.45 }}>
+              <Text style={{ color: palette.pureWhite, fontSize: 13.5, textAlign: 'center', fontWeight: '600' }}>Aktifkan pengingat</Text>
+            </Pressable>
+          </View>
+        )}
+      </Card>
     </View>
     <View style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
