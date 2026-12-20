@@ -47,6 +47,7 @@ export function CirclePanel(props: SheetProps) {
   const [pendingReminder, setPendingReminder] = useState<{ id: string; place_id: string; due_at: string } | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(() => Number(localStorage.getItem(PING_COOLDOWN_KEY) || 0));
+  const [section, setSection] = useState<'members' | 'kabar' | 'pets'>('members');
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(timer); }, []);
   const [memberRoadDistances, setMemberRoadDistances] = useState<Record<string, number | null>>({});
@@ -195,9 +196,41 @@ export function CirclePanel(props: SheetProps) {
   const todayEvents = props.events.filter(event => new Date(event.occurred_at).toDateString() === todayKey);
   const todayPlaces = new Set(todayEvents.map(event => event.place_id));
 
-  return <View style={{ gap: 26, paddingBottom: 10 }}>
-    <View style={{ flexDirection: 'column-reverse', gap: 26 }}>
-    <View style={{ gap: 10 }}>
+  return <View style={{ gap: 18, paddingBottom: 12 }}>
+    <View style={{ gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
+        <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 24, fontWeight: '800', letterSpacing: -0.6 }}>{props.group.name}</Text>
+        <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '500' }}>{props.members.length} {t('members', 'anggota')}</Text>
+      </View>
+
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {([
+          { key: 'members', icon: 'people' as IconName, label: t('Members', 'Anggota') },
+          { key: 'kabar', icon: 'chatbubble-ellipses' as IconName, label: t('Check-in', 'Kabar') },
+          { key: 'pets', icon: 'paw' as IconName, label: 'Pets' },
+        ] as const).map(item => {
+          const active = section === item.key;
+          return <Pressable
+            key={item.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            onPress={() => setSection(item.key)}
+            style={({ pressed }) => [{
+              flex: 1, minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+              borderRadius: 999,
+              backgroundColor: active ? palette.ink : pressed ? palette.soft : palette.white,
+              borderWidth: 1, borderColor: active ? palette.ink : palette.line,
+              shadowColor: '#191816', shadowOpacity: active ? 0.1 : 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: active ? 2 : 1,
+            }]}
+          >
+            <AppIcon name={item.icon} size={17} color={active ? palette.pureWhite : palette.ink} />
+            <Text style={{ color: active ? palette.pureWhite : palette.ink, fontSize: 13.5, fontWeight: '700' }}>{item.label}</Text>
+          </Pressable>;
+        })}
+      </View>
+    </View>
+
+    {section === 'kabar' && <View style={{ gap: 10 }}>
       <SectionTitle title={t('Check on each other', 'Saling kabar')} />
       {checkInRequest && !checkInAnswered && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 12, backgroundColor: palette.mint }}>
@@ -336,12 +369,8 @@ export function CirclePanel(props: SheetProps) {
           </View>
         </Card>
       )}
-    </View>
-    <View style={{ gap: 14 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
-        <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '700', letterSpacing: -0.5 }}>{t('Your circle', 'Lingkaranmu')}</Text>
-        <Text style={{ color: palette.muted, fontSize: 13 }}>{props.members.length} {t('members', 'anggota')}</Text>
-      </View>
+    </View>}
+    {section === 'members' && <View style={{ gap: 14 }}>
 
       {partner && partnerMeta ? (
         <View style={{ borderWidth: 1, borderColor: palette.line, borderRadius: 18, overflow: 'hidden', backgroundColor: palette.white }}>
@@ -433,11 +462,10 @@ export function CirclePanel(props: SheetProps) {
           </View>;
         })}
       </Card></View>}
-    </View>
+    </View>}
 
-    </View>
-    <PetsSection groupId={props.group.id} onSendPing={props.onSendPing} />
-    <View style={{ gap: 10 }}>
+    {section === 'pets' && <PetsSection groupId={props.group.id} onSendPing={props.onSendPing} />}
+    {section === 'kabar' && <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 }}>
           {remainingSec > 0 ? t(`Wait ${remainingSec}s`, `Tunggu ${remainingSec}d`) : t('Quick Note', 'Kirim Kabar')}
@@ -489,9 +517,9 @@ export function CirclePanel(props: SheetProps) {
           <AppIcon name="send" size={16} color={note.trim() && !pingLocked ? palette.pureWhite : palette.muted} />
         </Pressable>
       </View>
-    </View>
+    </View>}
 
-    {(recentPing || recentEvent) && <View>
+    {section === 'kabar' && (recentPing || recentEvent) && <View>
       <SectionTitle title={t('Recent', 'Terbaru')} />
       <Card flush>
         {recentPing && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
@@ -520,7 +548,7 @@ export function CirclePanel(props: SheetProps) {
         </>}
       </Card>
     </View>}
-    <View style={{ gap: 10 }}>
+    {section === 'members' && <View style={{ gap: 10 }}>
       <SectionTitle title="Ringkasan hari ini" />
       <Card flush>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 13 }}>
@@ -547,6 +575,6 @@ export function CirclePanel(props: SheetProps) {
           </View>
         ))}
       </Card>
-    </View>
+    </View>}
   </View>;
 }
