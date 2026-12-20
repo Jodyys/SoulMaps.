@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
+import * as Updates from 'expo-updates';
 import type { SheetProps } from './types';
 import { Action, Avatar, Card, SectionTitle, palette, u } from './ui';
 import { AppIcon, type IconName } from '../AppIcon';
@@ -40,6 +41,8 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
   const [phone, setPhone] = useState(props.phones[props.userId] || '');
   const [groupName, setGroupName] = useState(props.group.name);
   const [copied, setCopied] = useState(false);
+  const [updateNote, setUpdateNote] = useState<string | null>(null);
+  const [updating, setUpdating] = useState(false);
   const [view, setView] = useState<'settings' | 'profile' | 'group' | 'invite'>(props.tab === 'account' ? 'profile' : 'settings');
   useEffect(() => setName(me?.nickname || ''), [me?.nickname, props.group.id]);
   useEffect(() => setPhone(props.phones[props.userId] || ''), [props.phones[props.userId], props.userId]);
@@ -50,6 +53,30 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
     await Clipboard.setStringAsync(props.group.invite_code);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  }
+
+  async function applyUpdate() {
+    if (updating) return;
+    if (__DEV__ || !Updates.isEnabled) {
+      setUpdateNote(t('Unavailable in dev mode', 'Tidak tersedia di mode dev'));
+      return;
+    }
+    setUpdating(true);
+    setUpdateNote(t('Checking for updates...', 'Memeriksa update...'));
+    try {
+      const res = await Updates.checkForUpdateAsync();
+      if (res.isAvailable) {
+        setUpdateNote(t('Downloading update...', 'Mengunduh update...'));
+        await Updates.fetchUpdateAsync();
+        await Updates.reloadAsync();
+        return;
+      }
+      setUpdateNote(t('Already up to date', 'Sudah versi terbaru'));
+    } catch {
+      setUpdateNote(t('Could not check updates', 'Gagal memeriksa update'));
+    } finally {
+      setUpdating(false);
+    }
   }
 
   if (view === 'settings') return <View style={{ gap: 24 }}>
@@ -80,7 +107,7 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
       <Card flush>
         <SettingsRow icon="notifications-outline" title={t('Place Alerts', 'Kabar Tempat')} detail={t('Arrivals and departures', 'Saat anggota tiba atau pergi')} value={props.localAlerts} onChange={props.onLocalAlertsChange} disabled={props.busy} />
         <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
-        <SettingsRow icon="send-outline" tone="neutral" title={t('Background Push', 'Notifikasi Saat Tertutup')} detail={!props.pushAvailable ? t('Available in APK', 'Tersedia di APK') : !props.pushEnabled ? t('Off', 'Mati') : localStorage.getItem('kabarin-push-token')?.startsWith('ExponentPushToken[') ? `${t('Expo channel', 'Jalur Expo')} · ${localStorage.getItem('kabarin-fcm-err') || t('sender photo unavailable', 'foto pengirim belum tersedia')}` : t('FCM channel · sender photo supported', 'Jalur FCM · foto pengirim didukung')} value={props.pushEnabled} onChange={props.onPushChange} disabled={props.busy || !props.pushAvailable} />
+        <SettingsRow icon="send-outline" tone="neutral" title={t('Background Push', 'Notifikasi Saat Tertutup')} detail={!props.pushAvailable ? t('Available in APK', 'Tersedia di APK') : !props.pushEnabled ? t('Off', 'Mati') : t('Active', 'Aktif')} value={props.pushEnabled} onChange={props.onPushChange} disabled={props.busy || !props.pushAvailable} />
         <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
         <SettingsRow icon="notifications-outline" tone="neutral" title={t('Send Test Notification', 'Tes Notifikasi')} onPress={props.onTestLocalNotification} />
       </Card>
@@ -92,6 +119,13 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
         <SettingsRow icon="people-outline" title={t('Manage Circle', 'Kelola Grup')} detail={`${props.group.name} · ${props.members.length} ${t('members', 'anggota')}`} onPress={() => setView('group')} />
         <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
         <SettingsRow icon="ticket-outline" tone="neutral" title={t('Invite Code', 'Kode Undangan')} detail={props.group.invite_code} onPress={() => setView('invite')} />
+      </Card>
+    </View>
+
+    <View>
+      <SettingsSectionLabel title={t('App', 'Aplikasi')} />
+      <Card flush>
+        <SettingsRow icon="refresh-outline" tone="neutral" title={t('Apply Update', 'Terapkan Update')} detail={updateNote || t('Tap to check & apply OTA update', 'Ketuk untuk cek & pasang update')} onPress={applyUpdate} disabled={updating} />
       </Card>
     </View>
 
