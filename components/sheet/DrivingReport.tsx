@@ -94,7 +94,7 @@ export function DrivingReport(props: SheetProps) {
       : error ? <View style={s.state}><Text style={s.errorText}>{error}</Text></View>
         : <>
           <Card>
-            <Text style={{ color: palette.teal, fontSize: 11, fontWeight: '700', letterSpacing: 0.6, marginBottom: 4 }}>WEEKLY DRIVING REPORT</Text>
+            <Text style={{ color: palette.teal, fontSize: 12, fontWeight: '600', marginBottom: 4 }}>Weekly Driving Report</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
               <Text style={s.distanceLabel}>{t('Total distance', 'Total jarak')}</Text>
               <Text style={s.period}>{weekLabel}</Text>

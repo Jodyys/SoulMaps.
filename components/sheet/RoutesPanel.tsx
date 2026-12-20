@@ -202,7 +202,7 @@ export function RoutesPanel(props: SheetProps) {
       <View style={{ backgroundColor: palette.ink, borderRadius: 18, padding: 18, gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <View>
-            <Text style={{ color: palette.tealBright, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>DAILY DRIVING REPORT</Text>
+            <Text style={{ color: palette.tealBright, fontSize: 12, fontWeight: '600' }}>Daily Driving Report</Text>
             <Text style={{ color: palette.pureWhite, fontSize: 20, fontWeight: '800', letterSpacing: -0.5, marginTop: 2 }}>{activeDay?.label || activeCalendar.label}</Text>
           </View>
           <AppIcon name="compass-outline" size={20} color={palette.tealBright} />

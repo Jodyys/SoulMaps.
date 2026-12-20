@@ -3,6 +3,7 @@ import { Animated, Easing, Image, Modal, Pressable, SafeAreaView, ScrollView, Te
 import * as ImagePicker from 'expo-image-picker';
 import { AppIcon, type IconName } from '../AppIcon';
 import { supabase } from '../../lib/supabase';
+import { useReducedMotion } from '../../lib/useReducedMotion';
 import { palette } from './ui';
 
 const PET_CAT_MASCOT = require('../../assets/pet-cat.jpg');
@@ -17,10 +18,10 @@ const KINDS: { key: Pet['kind']; label: string; icon: IconName }[] = [
 ];
 
 const ROUTINE_TYPES: { title: string; subtitle: string; icon: IconName; bg: string; color: string }[] = [
-  { title: 'Kasih makan', subtitle: 'Jadwal makan pagi, siang, atau malam', icon: 'fish-outline', bg: '#FEF3C7', color: '#D97706' },
-  { title: 'Bersihkan pasir', subtitle: 'Ganti atau bersihkan kotak pasir', icon: 'sparkles-outline', bg: '#E0F2FE', color: '#0284C7' },
-  { title: 'Beri obat / vitamin', subtitle: 'Pengingat vitamin atau obat rutin', icon: 'medkit-outline', bg: '#FCE7F3', color: '#DB2777' },
-  { title: 'Lainnya', subtitle: 'Buat jadwal perawatan custom', icon: 'calendar-outline', bg: palette.mint, color: palette.teal },
+  { title: 'Kasih makan', subtitle: 'Jadwal makan pagi, siang, atau malam', icon: 'fish-outline', bg: palette.mint, color: palette.teal },
+  { title: 'Bersihkan pasir', subtitle: 'Ganti atau bersihkan kotak pasir', icon: 'sparkles-outline', bg: palette.soft, color: palette.ink },
+  { title: 'Beri obat / vitamin', subtitle: 'Pengingat vitamin atau obat rutin', icon: 'medkit-outline', bg: palette.coralSoft, color: palette.coral },
+  { title: 'Lainnya', subtitle: 'Buat jadwal perawatan custom', icon: 'calendar-outline', bg: palette.soft, color: palette.secondary },
 ];
 
 const TIME_PRESETS = ['07:00', '12:00', '18:00', '20:00'];
@@ -58,10 +59,11 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
   const [routineTime, setRoutineTime] = useState('07:00');
   const [routineNote, setRoutineNote] = useState('');
   const [routineTarget, setRoutineTarget] = useState('Semua di grup');
+  const reducedMotion = useReducedMotion();
   const mascotAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (!detailId) return;
+    if (!detailId || reducedMotion) return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(mascotAnim, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
@@ -70,7 +72,7 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
     );
     loop.start();
     return () => loop.stop();
-  }, [detailId, mascotAnim]);
+  }, [detailId, reducedMotion, mascotAnim]);
 
   async function refreshPets() {
     const { data, error } = await supabase
@@ -373,7 +375,7 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
                     ))}
                   </View>
                   <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Pressable accessibilityRole="button" onPress={() => removePet(activePet.id)} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 10, backgroundColor: '#FEF2F2', justifyContent: 'center' }}>
+                    <Pressable accessibilityRole="button" onPress={() => removePet(activePet.id)} style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 10, backgroundColor: palette.coralSoft, justifyContent: 'center' }}>
                       <Text style={{ color: palette.coral, fontSize: 13, fontWeight: '700' }}>Hapus hewan</Text>
                     </Pressable>
                     <View style={{ flex: 1 }} />
@@ -430,7 +432,7 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
 
           <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: palette.white, borderTopWidth: 1, borderColor: palette.line, paddingVertical: 12 }}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}>
-              <Pressable accessibilityRole="button" onPress={() => onSendPing(`SOS: ${activePet.name} hilang, tolong bantu cari!`)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, minHeight: 44, borderRadius: 999, backgroundColor: pressed ? '#FEE2E2' : palette.white, borderWidth: 1, borderColor: palette.line }]}>
+              <Pressable accessibilityRole="button" onPress={() => onSendPing(`SOS: ${activePet.name} hilang, tolong bantu cari!`)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, minHeight: 44, borderRadius: 999, backgroundColor: pressed ? palette.coralSoft : palette.white, borderWidth: 1, borderColor: palette.line }]}>
                 <AppIcon name="alert-circle-outline" size={18} color={palette.coral} />
                 <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700' }}>Hewan Hilang</Text>
               </Pressable>
@@ -492,7 +494,7 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
                     <AppIcon name="fish-outline" size={20} color={palette.teal} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={{ color: palette.teal, fontSize: 11.5, fontWeight: '700' }}>RUTINITAS {activePet.name.toUpperCase()}</Text>
+                    <Text style={{ color: palette.teal, fontSize: 12, fontWeight: '600' }}>Rutinitas {activePet.name}</Text>
                     <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '800' }}>{routineTitle || 'Rutinitas baru'}</Text>
                   </View>
                 </View>
