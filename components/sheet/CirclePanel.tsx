@@ -212,7 +212,7 @@ export function CirclePanel(props: SheetProps) {
         <Pressable
           accessibilityRole="button"
           disabled={pingLocked}
-          onPress={() => sendPingLimited('CHECKIN_REQUEST: Kamu dimana bub?')}
+          onPress={() => sendPingLimited('CHECKIN_REQUEST: Kamu lagi dimana bub!')}
           style={({ pressed }) => [{
             flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
             paddingHorizontal: 12, borderRadius: 12, backgroundColor: pressed ? palette.line : palette.soft,

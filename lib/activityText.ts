@@ -1,5 +1,5 @@
 export function friendlyPingText(message: string): string {
-  if (message.startsWith('CHECKIN_REQUEST:')) return 'Minta kabar darimu';
+  if (message.startsWith('CHECKIN_REQUEST:')) return message.slice('CHECKIN_REQUEST:'.length).trim() || 'Kamu lagi dimana bub!';
   if (message.startsWith('CHECKIN:')) return message.slice('CHECKIN:'.length).trim();
   if (message.startsWith('BATTERY_LOW:')) return `Baterai tinggal ${message.slice('BATTERY_LOW:'.length)}%`;
   if (message.startsWith('TRIP_START:')) return 'Sedang menuju tujuan';
