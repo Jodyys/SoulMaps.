@@ -128,7 +128,7 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
       <SettingsSectionLabel title={t('Appearance', 'Tampilan')} />
       <Card>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          {(['teal', 'warm', 'dark'] as ThemeId[]).map(id => {
+          {(['teal', 'purple', 'dark'] as ThemeId[]).map(id => {
             const item = THEMES[id];
             const active = themeId === id;
             return <Pressable

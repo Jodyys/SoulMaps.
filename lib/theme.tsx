@@ -1,10 +1,11 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
-export type ThemeId = 'teal' | 'warm' | 'dark';
+export type ThemeId = 'teal' | 'purple' | 'dark';
 
 export type ThemePalette = {
   id: ThemeId;
   label: string;
+  cardRadius: number;
   ink: string;
   secondary: string;
   muted: string;
@@ -30,6 +31,7 @@ export const THEMES: Record<ThemeId, ThemePalette> = {
   teal: {
     id: 'teal',
     label: 'Clean Teal',
+    cardRadius: 18,
     ink: '#111315',
     secondary: '#4B5563',
     muted: '#59606B',
@@ -50,32 +52,34 @@ export const THEMES: Record<ThemeId, ThemePalette> = {
     offline: '#B0B7C0',
     journeyLine: '#D8DCE0',
   },
-  warm: {
-    id: 'warm',
-    label: 'Warm Cream',
-    ink: '#1F1A17',
-    secondary: '#5C5149',
-    muted: '#7A6E65',
-    teal: '#B4532A',
-    tealAccent: '#C96338',
-    tealBright: '#E07A4F',
-    deep: '#8F3E1C',
-    line: '#ECE5DC',
-    lineStrong: '#DCD2C5',
-    canvas: '#FBF8F4',
-    soft: '#F2ECE4',
+  purple: {
+    id: 'purple',
+    label: 'Plush Violet',
+    cardRadius: 24,
+    ink: '#1E1633',
+    secondary: '#52476B',
+    muted: '#73688C',
+    teal: '#6D28D9',
+    tealAccent: '#7C3AED',
+    tealBright: '#8B5CF6',
+    deep: '#5B21B6',
+    line: '#EAE4F5',
+    lineStrong: '#D9CEF0',
+    canvas: '#F6F3FB',
+    soft: '#EFEBF7',
     white: '#FFFFFF',
     pureWhite: '#FFFFFF',
-    coral: '#B42D20',
-    coralSoft: '#FDECE9',
-    mint: '#FCEEE6',
+    coral: '#DC2626',
+    coralSoft: '#FEE2E2',
+    mint: '#EDE9FE',
     live: '#16A34A',
-    offline: '#B8AEA4',
-    journeyLine: '#DCD2C5',
+    offline: '#AEA4C4',
+    journeyLine: '#D9CEF0',
   },
   dark: {
     id: 'dark',
-    label: 'Dark Mode',
+    label: 'Midnight',
+    cardRadius: 16,
     ink: '#F3F5F7',
     secondary: '#B4BDC6',
     muted: '#8B95A1',
@@ -87,7 +91,7 @@ export const THEMES: Record<ThemeId, ThemePalette> = {
     lineStrong: '#323B45',
     canvas: '#0E1114',
     soft: '#1C2228',
-    white: '#151A1F',
+    white: '#161B22',
     pureWhite: '#FFFFFF',
     coral: '#F87171',
     coralSoft: '#2E1A1C',
@@ -115,7 +119,7 @@ const ThemeContext = createContext<ThemeContextValue>({
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [themeId, setThemeIdState] = useState<ThemeId>(() => {
     const saved = localStorage.getItem(THEME_KEY);
-    return saved === 'warm' || saved === 'dark' ? saved : 'teal';
+    return saved === 'purple' || saved === 'dark' ? saved : 'teal';
   });
 
   function setThemeId(next: ThemeId) {

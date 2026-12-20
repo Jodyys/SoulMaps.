@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import type { Member } from '../types';
 import { AppIcon, type IconName } from '../AppIcon';
+import { useTheme } from '../../lib/theme';
 
 export const palette = {
   ink: '#111315',
@@ -26,29 +27,37 @@ export const palette = {
 };
 
 export function SectionTitle({ eyebrow, title, aside }: { eyebrow?: string; title: string; aside?: string }) {
+  const { theme } = useTheme();
   return <View style={u.sectionHead}>
     <View style={{ flex: 1 }}>
-      {eyebrow && <Text style={u.eyebrow}>{eyebrow}</Text>}
-      <Text style={u.title}>{title}</Text>
+      {eyebrow && <Text style={[u.eyebrow, { color: theme.muted }]}>{eyebrow}</Text>}
+      <Text style={[u.title, { color: theme.ink }]}>{title}</Text>
     </View>
-    {aside && <Text style={u.aside}>{aside}</Text>}
+    {aside && <Text style={[u.aside, { color: theme.muted }]}>{aside}</Text>}
   </View>;
 }
 
-// Flat, card-free container: uses clean spacing and hairline dividers instead of nested bordered boxes.
 export function Card({ children, tone = 'white', flush = false }: { children: ReactNode; tone?: 'white' | 'soft' | 'teal'; flush?: boolean }) {
-  return <View style={[u.card, tone === 'soft' && u.softCard, tone === 'teal' && u.tealCard, flush && { paddingHorizontal: 0, paddingVertical: 0 }]}>{children}</View>;
+  const { theme } = useTheme();
+  return <View style={[
+    u.card,
+    { backgroundColor: theme.white, borderColor: theme.line, borderRadius: theme.cardRadius },
+    tone === 'soft' && { backgroundColor: theme.soft, borderWidth: 0 },
+    tone === 'teal' && { backgroundColor: theme.ink, borderWidth: 0 },
+    flush && { paddingHorizontal: 0, paddingVertical: 0 },
+  ]}>{children}</View>;
 }
 
 export function IconTile({ name, tone = 'neutral', size = 34 }: { name: IconName; tone?: 'teal' | 'coral' | 'neutral'; size?: number }) {
+  const { theme } = useTheme();
   return <View style={[
     u.iconTile,
     { width: size, height: size, borderRadius: Math.round(size * 0.27) },
-    tone === 'teal' && { backgroundColor: palette.mint },
-    tone === 'coral' && { backgroundColor: palette.coralSoft },
-    tone === 'neutral' && { backgroundColor: palette.soft },
+    tone === 'teal' && { backgroundColor: theme.mint },
+    tone === 'coral' && { backgroundColor: theme.coralSoft },
+    tone === 'neutral' && { backgroundColor: theme.soft },
   ]}>
-    <AppIcon name={name} size={Math.round(size * 0.58)} color={tone === 'coral' ? palette.coral : tone === 'teal' ? palette.teal : palette.ink} />
+    <AppIcon name={name} size={Math.round(size * 0.58)} color={tone === 'coral' ? theme.coral : tone === 'teal' ? theme.teal : theme.ink} />
   </View>;
 }
 
