@@ -454,21 +454,20 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
             </View>
           </ScrollView>
 
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: palette.white, borderTopWidth: 1, borderColor: palette.line, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 14) }}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}>
-              <Pressable accessibilityRole="button" onPress={() => onSendPing(`SOS: ${activePet.name} hilang, tolong bantu cari!`)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, minHeight: 44, borderRadius: 999, backgroundColor: pressed ? palette.coralSoft : palette.white, borderWidth: 1, borderColor: palette.line }]}>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: palette.canvas, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 14) }}>
+            <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16 }}>
+              <Pressable accessibilityRole="button" onPress={() => onSendPing(`SOS: ${activePet.name} hilang, tolong bantu cari!`)} style={({ pressed }) => [{ flex: 1.2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 46, borderRadius: 14, backgroundColor: pressed ? palette.coralSoft : palette.white, elevation: 2, shadowColor: '#191816', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
                 <AppIcon name="alert-circle-outline" size={18} color={palette.coral} />
-                <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700' }}>Hewan Hilang</Text>
+                <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>Hewan Hilang</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => setRoutineStep(1)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, minHeight: 44, borderRadius: 999, backgroundColor: pressed ? palette.soft : palette.white, borderWidth: 1, borderColor: palette.line }]}>
+              <Pressable accessibilityRole="button" onPress={() => setRoutineStep(1)} style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 46, borderRadius: 14, backgroundColor: pressed ? palette.soft : palette.white, elevation: 2, shadowColor: '#191816', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
                 <AppIcon name="list-outline" size={18} color={palette.ink} />
-                <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700' }}>Rutinitas</Text>
+                <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>Rutinitas</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => updatePetPhoto(activePet)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, minHeight: 44, borderRadius: 999, backgroundColor: pressed ? palette.soft : palette.white, borderWidth: 1, borderColor: palette.line }]}>
-                <AppIcon name="camera-outline" size={18} color={palette.ink} />
-                <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700' }}>Ganti foto</Text>
+              <Pressable accessibilityRole="button" onPress={() => updatePetPhoto(activePet)} style={({ pressed }) => [{ width: 48, minHeight: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? palette.soft : palette.white, elevation: 2, shadowColor: '#191816', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
+                <AppIcon name="camera-outline" size={19} color={palette.ink} />
               </Pressable>
-            </ScrollView>
+            </View>
           </View>
         </View>
       )}
