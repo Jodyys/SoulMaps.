@@ -9,7 +9,7 @@ alter table public.push_tokens enable row level security;
 create or replace function public.register_push_token(push_token text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
-  if auth.uid() is null or (push_token !~ '^Expo(nent)?PushToken\[[A-Za-z0-9_-]+\]$' and push_token !~ '^[A-Za-z0-9:_-]{20,512}$') or length(push_token) > 512 then
+  if auth.uid() is null or length(push_token) < 20 or length(push_token) > 512 or (push_token !~ '^Expo(nent)?PushToken\[[A-Za-z0-9_-]+\]$' and push_token !~ '^[A-Za-z0-9:_-]+$') then
     raise exception 'Token notifikasi tidak valid';
   end if;
   insert into public.push_tokens(token, user_id) values(push_token, auth.uid())
