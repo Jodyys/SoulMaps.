@@ -257,8 +257,8 @@ export function GroupDetail(props: Props) {
       ? `${t('Driving', 'Berkendara')} · ${speed} km/h`
       : fresh && speed >= 3
         ? `${t('Moving', 'Bergerak')} · ${speed} km/h`
-        : stayLabel(props.stays[point.user_id])
-          || (Number.isFinite(elapsed) ? `${t('Updated', 'Diperbarui')} ${agoText} ${t('ago', 'lalu')}` : null);
+        : fresh ? (stayLabel(props.stays[point.user_id]) || `${t('Updated', 'Diperbarui')} ${agoText} ${t('ago', 'lalu')}`)
+          : Number.isFinite(elapsed) ? `${t('Last seen', 'Terakhir terlihat')} ${agoText} ${t('ago', 'lalu')}` : null;
     return {
       id: point.user_id,
       latitude: point.latitude,
@@ -266,9 +266,9 @@ export function GroupDetail(props: Props) {
       nickname: member?.nickname || '?',
       photo: props.avatars[point.user_id],
       label,
-      batteryPct: typeof point.battery_pct === 'number' ? point.battery_pct : null,
+      batteryPct: fresh && typeof point.battery_pct === 'number' ? point.battery_pct : null,
       batteryCharging: Boolean(point.battery_charging),
-      accent: colors.teal,
+      accent: fresh ? colors.teal : colors.muted,
     };
   }), [props.positions, props.members, props.avatars, props.stays, props.journeys, t]);
 

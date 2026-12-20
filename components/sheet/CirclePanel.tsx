@@ -112,6 +112,7 @@ export function CirclePanel(props: SheetProps) {
     const stay = stayLabel(props.stays[memberId]);
     const speed = point?.speed_kmh ?? props.journeys[memberId]?.speedKmh ?? 0;
     const status = !point ? t('Location paused', 'Lokasi dijeda')
+      : !fresh ? `${t('Last updated', 'Terakhir diperbarui')} ${formatWhen(point.updated_at)}`
       : fresh && speed >= 15 ? `${t('Driving', 'Berkendara')} · ${speed} km/h`
       : fresh && speed >= 3 ? `${t('Moving', 'Bergerak')} · ${speed} km/h`
       : place ? `${place.name}${stay ? ' · ' + stay : ''}`
@@ -121,7 +122,7 @@ export function CirclePanel(props: SheetProps) {
     const shownDistance = typeof roadDistance === 'number' ? roadDistance * 1000 : distance;
     const distanceLabel = shownDistance === null ? null : shownDistance < 1000 ? `${Math.round(shownDistance)} m` : `${(shownDistance / 1000).toFixed(1)} km`;
     const distanceSource = typeof roadDistance === 'number' ? t('by road', 'via jalan') : t('straight line', 'garis lurus');
-    const lowBattery = typeof point?.battery_pct === 'number' && !point.battery_charging && point.battery_pct <= 20;
+    const lowBattery = fresh && typeof point?.battery_pct === 'number' && !point.battery_charging && point.battery_pct <= 20;
     return { point, fresh, speed, status, distanceLabel, distanceSource, lowBattery };
   }
 

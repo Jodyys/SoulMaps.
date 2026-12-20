@@ -21,7 +21,43 @@ export function useLocationSharing(
   const [backgroundSharing, setBackgroundSharing] = useState(false);
   const [trackingBusy, setTrackingBusy] = useState(false);
   const watcher = useRef<LocationSubscription | null>(null);
+  const watcherGeneration = useRef(0);
   const autoTried = useRef<string | null>(null);
+
+  async function publishPosition(groupId: string, userId: string, position: Location.LocationObject) {
+    if (position.coords.accuracy !== null && position.coords.accuracy > 350) return;
+    const { battery_pct, battery_charging } = await currentBatteryInfo();
+    const speed_kmh = position.coords.speed !== null && position.coords.speed >= 0 ? Math.round(position.coords.speed * 3.6) : null;
+    const payload = {
+      group_id: groupId, user_id: userId,
+      latitude: position.coords.latitude, longitude: position.coords.longitude,
+      updated_at: new Date(position.timestamp).toISOString(),
+    };
+    const extra = { ...(battery_pct !== null ? { battery_pct, battery_charging } : {}), ...(speed_kmh !== null ? { speed_kmh } : {}) };
+    let { error } = await supabase.from('locations').upsert((Object.keys(extra).length ? { ...payload, ...extra } : payload) as Record<string, unknown>);
+    if (error && Object.keys(extra).length) ({ error } = await supabase.from('locations').upsert(payload));
+    if (error) throw error;
+    refresh(groupId);
+  }
+
+  async function startForegroundWatcher(groupId: string, userId: string, silent: boolean) {
+    const generation = ++watcherGeneration.current;
+    watcher.current?.remove();
+    watcher.current = null;
+    try {
+      const subscription = await Location.watchPositionAsync(
+        { accuracy: Location.Accuracy.High, timeInterval: 5000, distanceInterval: 10 },
+        position => {
+          if (watcherGeneration.current !== generation) return;
+          publishPosition(groupId, userId, position).catch(error => { if (!silent) showError(String(error)); });
+        },
+      );
+      if (watcherGeneration.current !== generation) subscription.remove();
+      else watcher.current = subscription;
+    } catch (error) {
+      if (!silent) showError(`Pemantau lokasi gagal dimulai: ${String(error)}`);
+    }
+  }
 
   async function publishOnce(groupId: string, userId: string) {
     // Balanced uses Google Fused Wi-Fi location, resolving in <1s indoors even in Airplane Mode + Wi-Fi.
@@ -29,25 +65,26 @@ export function useLocationSharing(
       Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(() => null),
       new Promise<null>(resolve => setTimeout(() => resolve(null), 6000)),
     ]) || await Location.getLastKnownPositionAsync({ maxAge: 120_000 }).catch(() => null);
-    if (!pos) return;
-    if (pos.coords.accuracy !== null && pos.coords.accuracy > 500) return;
-    const { battery_pct, battery_charging } = await currentBatteryInfo();
-    const speed_kmh = pos.coords.speed !== null && pos.coords.speed >= 0 ? Math.round(pos.coords.speed * 3.6) : null;
-    const payload = {
-      group_id: groupId, user_id: userId,
-      latitude: pos.coords.latitude, longitude: pos.coords.longitude,
-      updated_at: new Date(pos.timestamp).toISOString(),
-    };
-    const extra = { ...(battery_pct !== null ? { battery_pct, battery_charging } : {}), ...(speed_kmh !== null ? { speed_kmh } : {}) };
-    let { error } = await supabase.from('locations').upsert((Object.keys(extra).length ? { ...payload, ...extra } : payload) as Record<string, unknown>);
-    if (error && Object.keys(extra).length) ({ error } = await supabase.from('locations').upsert(payload));
-    if (!error) refresh(groupId);
+    if (pos && Date.now() - pos.timestamp < 120_000) await publishPosition(groupId, userId, pos);
   }
 
   useEffect(() => {
     if (!selected || !session || !sharing) return;
     const sub = AppState.addEventListener('change', state => {
-      if (state === 'active') publishOnce(selected.id, session.user.id).catch(() => {});
+      if (state === 'active') {
+        publishOnce(selected.id, session.user.id).catch(() => {});
+        startForegroundWatcher(selected.id, session.user.id, true).catch(() => {});
+        if (localStorage.getItem(TRACKING_GROUP_KEY) === selected.id) {
+          Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)
+            .then(active => {
+              if (!active) {
+                localStorage.removeItem(TRACKING_GROUP_KEY);
+                toggleSharing(true, { silent: true });
+              }
+            })
+            .catch(() => {});
+        }
+      }
     });
     const timer = setInterval(() => {
       if (AppState.currentState === 'active') publishOnce(selected.id, session.user.id).catch(() => {});
@@ -57,6 +94,7 @@ export function useLocationSharing(
 
   useEffect(() => {
     let alive = true;
+    watcherGeneration.current++;
     watcher.current?.remove(); watcher.current = null;
     setSharing(false); setBackgroundSharing(false);
     if (!selected || !session) return () => { alive = false; };
@@ -68,7 +106,7 @@ export function useLocationSharing(
       if (!alive) return;
       if (active) {
         setSharing(true); setBackgroundSharing(true);
-        // Immediately refresh position on app open so stationary pins never stay stuck on an old road fix.
+        await startForegroundWatcher(groupId, userId, true);
         publishOnce(groupId, userId).catch(() => {});
         return;
       }
@@ -81,7 +119,7 @@ export function useLocationSharing(
       if (!alive || perm.status !== 'granted' || !servicesOn) return;
       await toggleSharing(true, { silent: true });
     })();
-    return () => { alive = false; watcher.current?.remove(); watcher.current = null; };
+    return () => { alive = false; watcherGeneration.current++; watcher.current?.remove(); watcher.current = null; };
   }, [selected?.id, session?.user.id]);
 
   async function toggleSharing(enabled: boolean, options?: { manual?: boolean; silent?: boolean }) {
@@ -100,26 +138,15 @@ export function useLocationSharing(
         localStorage.removeItem(PAUSED_KEY_PREFIX + selected.id);
         const groupId = selected.id;
         const userId = session.user.id;
-        const publish = async (position: Location.LocationObject) => {
-          if (position.coords.accuracy !== null && position.coords.accuracy > 350) return;
-          const { battery_pct, battery_charging } = await currentBatteryInfo();
-          const speed_kmh = position.coords.speed !== null && position.coords.speed >= 0 ? Math.round(position.coords.speed * 3.6) : null;
-          const payload = {
-            group_id: groupId, user_id: userId,
-            latitude: position.coords.latitude, longitude: position.coords.longitude,
-            updated_at: new Date(position.timestamp).toISOString(),
-          };
-          const extra = { ...(battery_pct !== null ? { battery_pct, battery_charging } : {}), ...(speed_kmh !== null ? { speed_kmh } : {}) };
-          let { error } = await supabase.from('locations').upsert((Object.keys(extra).length ? { ...payload, ...extra } : payload) as Record<string, unknown>);
-          if (error && Object.keys(extra).length) ({ error } = await supabase.from('locations').upsert(payload));
-          if (error) throw error;
-          refresh(groupId);
-        };
         const initialPosition = await Promise.race([
           Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(() => null),
           new Promise<null>(resolve => setTimeout(() => resolve(null), 6000)),
         ]) || await Location.getLastKnownPositionAsync().catch(() => null);
-        if (initialPosition && Date.now() - initialPosition.timestamp < 120_000) await publish(initialPosition);
+        if (initialPosition && Date.now() - initialPosition.timestamp < 120_000) {
+          await publishPosition(groupId, userId, initialPosition).catch(error => {
+            if (!silent) showError(`Lokasi belum terkirim: ${String(error)}`);
+          });
+        }
         if (await TaskManager.isAvailableAsync()) {
           const backgroundPermission = silent
             ? await Location.getBackgroundPermissionsAsync().catch(() => ({ status: 'denied' as const }))
@@ -146,14 +173,11 @@ export function useLocationSharing(
             }
           }
         }
-        if (!localStorage.getItem(TRACKING_GROUP_KEY)) {
-          watcher.current = await Location.watchPositionAsync({ accuracy: Location.Accuracy.High, timeInterval: 5000, distanceInterval: 10 }, position => {
-            publish(position).catch(error => { if (!silent) showError(String(error)); });
-          });
-        }
+        await startForegroundWatcher(groupId, userId, silent);
         setSharing(true);
       } else {
         if (manual) localStorage.setItem(PAUSED_KEY_PREFIX + selected.id, '1');
+        watcherGeneration.current++;
         watcher.current?.remove(); watcher.current = null;
         if (await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)) await Location.stopLocationUpdatesAsync(LOCATION_TASK);
         localStorage.removeItem(TRACKING_GROUP_KEY);
