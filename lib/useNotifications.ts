@@ -21,8 +21,13 @@ async function getPushToken(): Promise<string> {
     try {
       const messaging = require('@react-native-firebase/messaging').default;
       const fcmToken: string = await messaging().getToken();
-      if (fcmToken) return fcmToken;
-    } catch {}
+      if (fcmToken) {
+        localStorage.removeItem('kabarin-fcm-err');
+        return fcmToken;
+      }
+    } catch (error) {
+      localStorage.setItem('kabarin-fcm-err', String(error).replace(/^Error:\s*/i, '').slice(0, 90));
+    }
   }
   if (!projectId) throw new Error('Project ID Expo belum ada. Jalankan eas init dan buat development build.');
   return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
