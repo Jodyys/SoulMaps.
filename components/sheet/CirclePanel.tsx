@@ -42,6 +42,7 @@ export function CirclePanel(props: SheetProps) {
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(() => Number(localStorage.getItem(PING_COOLDOWN_KEY) || 0));
   const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(timer); }, []);
   const [memberRoadDistances, setMemberRoadDistances] = useState<Record<string, number | null>>({});
   const [tripDistanceKm, setTripDistanceKm] = useState<number | null>(null);
   const remainingSec = Math.max(0, Math.ceil((cooldownUntil - now) / 1000));
@@ -138,9 +139,9 @@ export function CirclePanel(props: SheetProps) {
 
   function memberMeta(memberId: string, isMe: boolean) {
     const point = props.positions.find(position => position.user_id === memberId);
-    const fresh = Boolean(point && Date.now() - Date.parse(point.updated_at) < 5 * 60_000);
+    const fresh = Boolean(point && now - Date.parse(point.updated_at) < 5 * 60_000);
     const place = point && props.places.find(saved => distanceMeters(saved, point) <= Math.max(saved.radius_m, 150));
-    const stay = stayLabel(props.stays[memberId], Date.now(), lang);
+    const stay = stayLabel(props.stays[memberId], now, lang);
     const speed = point?.speed_kmh ?? props.journeys[memberId]?.speedKmh ?? 0;
     const status = !point ? t('Location paused', 'Lokasi dijeda')
       : !fresh ? `${t('Last updated', 'Terakhir diperbarui')} ${formatWhen(point.updated_at)}`
@@ -217,7 +218,7 @@ export function CirclePanel(props: SheetProps) {
             style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12, backgroundColor: pressed ? palette.soft : palette.white }]}
           >
             <View>
-              <Avatar member={partner} uri={props.avatars[partner.user_id]} size={56} ring={partnerMeta.fresh ? palette.tealBright : undefined} />
+              <Avatar member={partner} uri={props.avatars[partner.user_id]} size={56} ring={partnerMeta.fresh ? palette.tealBright : palette.offline} inactive={!partnerMeta.fresh} />
               <View style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: 7, backgroundColor: partnerMeta.fresh ? palette.live : palette.offline, borderWidth: 2.5, borderColor: palette.white }} />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -272,7 +273,7 @@ export function CirclePanel(props: SheetProps) {
               style={({ pressed }) => [{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? palette.soft : palette.white }]}
             >
               <View>
-                <Avatar member={member} uri={props.avatars[member.user_id]} size={40} />
+                <Avatar member={member} uri={props.avatars[member.user_id]} size={40} inactive={!meta.fresh} />
                 <View style={{ position: 'absolute', right: -1, bottom: -1, width: 11, height: 11, borderRadius: 6, backgroundColor: meta.fresh ? palette.live : palette.offline, borderWidth: 2, borderColor: palette.white }} />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>

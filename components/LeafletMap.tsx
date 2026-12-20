@@ -19,6 +19,7 @@ export type LeafletMarkerItem = {
   batteryPct?: number | null;
   batteryCharging?: boolean;
   accent: string;
+  inactive?: boolean;
 };
 
 export type LeafletCircleItem = {
@@ -72,6 +73,9 @@ const HTML = `<!DOCTYPE html>
       box-shadow: 0 4px 14px rgba(0,0,0,0.22); position: relative; z-index: 2;
     }
     .pin-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pin-wrap.inactive .pin-circle img { filter: grayscale(1); opacity: 0.72; }
+    .pin-wrap.inactive .pin-pill { color: #667079; }
+    .pin-wrap.inactive .pin-dot { background: #A8B0B5; }
     .pin-initial { color: #FFFFFF; font-weight: 700; font-size: 18px; }
     .pin-tip {
       width: 11px; height: 11px; background: #FFFFFF; transform: rotate(45deg);
@@ -256,17 +260,18 @@ const HTML = `<!DOCTYPE html>
       var seen = {};
       (payload.markers || []).forEach(function(m) {
         seen[m.id] = true;
-        var sig = [m.nickname || '', m.photo || '', m.label || '', m.batteryPct ?? '', m.batteryCharging || false, m.accent || ''].join('|');
+        var sig = [m.nickname || '', m.photo || '', m.label || '', m.batteryPct ?? '', m.batteryCharging || false, m.accent || '', m.inactive || false].join('|');
         var existing = markersById[m.id];
         if (existing) {
           existing.marker.setLatLng([m.latitude, m.longitude]);
           existing.halo.setLatLng([m.latitude, m.longitude]);
+          existing.halo.setStyle({ color: m.inactive ? '#A8B0B5' : '#0D9488', fillColor: m.inactive ? '#A8B0B5' : '#0D9488' });
           if (existing.sig !== sig) {
             existing.sig = sig;
             existing.marker.setIcon(buildPinIcon(m));
           }
         } else {
-          var halo = L.circle([m.latitude, m.longitude], { radius: 55, color: '#0D9488', weight: 1, opacity: 0.28, fillColor: '#0D9488', fillOpacity: 0.10, interactive: false }).addTo(markerGroup);
+          var halo = L.circle([m.latitude, m.longitude], { radius: 55, color: m.inactive ? '#A8B0B5' : '#0D9488', weight: 1, opacity: 0.28, fillColor: m.inactive ? '#A8B0B5' : '#0D9488', fillOpacity: 0.10, interactive: false }).addTo(markerGroup);
           var mk = L.marker([m.latitude, m.longitude], { icon: buildPinIcon(m) }).addTo(markerGroup);
           mk.on('click', function() { map.flyTo([m.latitude, m.longitude], 16, { duration: 0.5 }); });
           markersById[m.id] = { marker: mk, halo: halo, sig: sig };
@@ -305,7 +310,7 @@ const HTML = `<!DOCTYPE html>
       var battery = batteryPct !== null
         ? '<div class="pin-battery' + (batteryPct <= 20 && !m.batteryCharging ? ' low' : '') + '" style="--battery-fill:' + batteryPct + '%" title="Baterai ' + batteryPct + '%" aria-label="Baterai ' + batteryPct + '%"><span class="pin-battery-icon"></span></div>'
         : '<div class="pin-battery" title="Baterai belum tersedia" aria-label="Baterai belum tersedia"><span class="pin-battery-icon" style="--battery-fill:0%"></span></div>';
-      var html = '<div class="pin-wrap">' + pill + battery + '<div class="pin-tip"></div><div class="pin-circle" style="background:' + esc(m.accent) + '">' + avatar + '</div></div>';
+      var html = '<div class="pin-wrap' + (m.inactive ? ' inactive' : '') + '">' + pill + battery + '<div class="pin-tip"></div><div class="pin-circle" style="background:' + esc(m.accent) + '">' + avatar + '</div></div>';
       return L.divIcon({ className: '', html: html, iconSize: [64, 70], iconAnchor: [27, 60] });
     }
 

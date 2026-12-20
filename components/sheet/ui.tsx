@@ -52,14 +52,14 @@ export function IconTile({ name, tone = 'neutral', size = 34 }: { name: IconName
   </View>;
 }
 
-export function Avatar({ member, uri, size = 44, ring }: { member: Member; uri?: string; size?: number; ring?: string }) {
+export function Avatar({ member, uri, size = 44, ring, inactive = false }: { member: Member; uri?: string; size?: number; ring?: string; inactive?: boolean }) {
   return <View style={{
     width: size, height: size, borderRadius: size / 2,
     backgroundColor: palette.soft, justifyContent: 'center', alignItems: 'center', overflow: 'hidden',
     borderWidth: ring ? 2.5 : 1, borderColor: ring || palette.line,
   }}>
     {uri
-      ? <Image source={{ uri }} fadeDuration={0} style={{ width: size, height: size }} />
+      ? <Image source={{ uri }} fadeDuration={0} style={{ width: size, height: size, filter: inactive ? 'grayscale(1)' : undefined, opacity: inactive ? 0.72 : 1 }} />
       : <Text style={{ color: palette.ink, fontSize: size * 0.38, fontWeight: '800' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
   </View>;
 }
