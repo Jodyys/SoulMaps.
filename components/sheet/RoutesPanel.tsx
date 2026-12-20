@@ -127,7 +127,7 @@ export function RoutesPanel(props: SheetProps) {
   return <View style={{ gap: 20 }}>
     <View style={{ paddingHorizontal: 2, gap: 2 }}>
       <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 }}>{t('Routes', 'Rute')}</Text>
-      <Text style={{ color: palette.muted, fontSize: 12.5 }}>{mode === 'timeline' ? t('Places visited and trips by day', 'Singgah dan perjalanan per hari') : t('Weekly driving summary', 'Ringkasan perjalanan mingguan')}</Text>
+      <Text style={{ color: palette.muted, fontSize: 12.5 }}>{mode === 'timeline' ? 'Daily Driving Report' : 'Weekly Driving Report'}</Text>
     </View>
     <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 12, padding: 3 }}>
       {([
@@ -201,7 +201,10 @@ export function RoutesPanel(props: SheetProps) {
 
       <View style={{ backgroundColor: palette.ink, borderRadius: 18, padding: 18, gap: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <Text style={{ color: palette.pureWhite, fontSize: 20, fontWeight: '800', letterSpacing: -0.5 }}>{activeDay?.label || activeCalendar.label}</Text>
+          <View>
+            <Text style={{ color: palette.tealBright, fontSize: 11, fontWeight: '700', letterSpacing: 0.6 }}>DAILY DRIVING REPORT</Text>
+            <Text style={{ color: palette.pureWhite, fontSize: 20, fontWeight: '800', letterSpacing: -0.5, marginTop: 2 }}>{activeDay?.label || activeCalendar.label}</Text>
+          </View>
           <AppIcon name="compass-outline" size={20} color={palette.tealBright} />
         </View>
         {activeDay && movingTrips > 0 ? <View style={{ gap: 4 }}>

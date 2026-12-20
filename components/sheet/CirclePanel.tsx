@@ -212,7 +212,7 @@ export function CirclePanel(props: SheetProps) {
         <Pressable
           accessibilityRole="button"
           disabled={pingLocked}
-          onPress={() => sendPingLimited('CHECKIN_REQUEST: Tolong kabari kalau aman')}
+          onPress={() => sendPingLimited('CHECKIN_REQUEST: Kamu dimana bub?')}
           style={({ pressed }) => [{
             flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
             paddingHorizontal: 12, borderRadius: 12, backgroundColor: pressed ? palette.line : palette.soft,
@@ -225,7 +225,7 @@ export function CirclePanel(props: SheetProps) {
         <Pressable
           accessibilityRole="button"
           disabled={pingLocked}
-          onPress={() => sendPingLimited('CHECKIN: Aku aman')}
+          onPress={() => sendPingLimited('CHECKIN: Aku aman bub')}
           style={({ pressed }) => [{
             flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
             paddingHorizontal: 12, borderRadius: 12, backgroundColor: palette.teal,
@@ -350,9 +350,16 @@ export function CirclePanel(props: SheetProps) {
             onPress={() => props.onMemberSelect(partner.user_id)}
             style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12, backgroundColor: pressed ? palette.soft : palette.white }]}
           >
-            <View>
-              <Avatar member={partner} uri={props.avatars[partner.user_id]} size={56} ring={partnerMeta.fresh ? palette.tealBright : palette.offline} inactive={!partnerMeta.fresh} />
-              <View style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: 7, backgroundColor: partnerMeta.fresh ? palette.live : palette.offline, borderWidth: 2.5, borderColor: palette.white }} />
+            <View style={{ alignItems: 'center' }}>
+              <View>
+                <Avatar member={partner} uri={props.avatars[partner.user_id]} size={56} ring={partnerMeta.fresh ? palette.tealBright : palette.offline} inactive={!partnerMeta.fresh} />
+                <View style={{ position: 'absolute', right: 0, top: 0, width: 13, height: 13, borderRadius: 6.5, backgroundColor: partnerMeta.fresh ? palette.live : palette.offline, borderWidth: 2, borderColor: palette.white }} />
+              </View>
+              {typeof partnerMeta.point?.battery_pct === 'number' && (
+                <View style={{ marginTop: -10, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: partnerMeta.lowBattery ? '#FEF2F2' : palette.white, borderWidth: 1, borderColor: partnerMeta.lowBattery ? palette.coral : palette.line, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
+                  <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.ink, fontSize: 10.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
+                </View>
+              )}
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.5 }}>{partner.nickname}</Text>
@@ -361,9 +368,9 @@ export function CirclePanel(props: SheetProps) {
           </Pressable>
 
           {partnerTripPlace && <View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 5 }}><Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>{partner.nickname} menuju {partnerTripPlace.name}</Text><Text style={{ color: palette.secondary, fontSize: 12 }}>{tripDistanceKm === null ? 'Menghitung jarak jalan…' : `${tripDistanceKm.toFixed(1)} km tersisa · sekitar ${tripEtaMinutes} menit`}</Text></View>}
-          {(partnerMeta.distanceLabel || typeof partnerMeta.point?.battery_pct === 'number') && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 14 }}>
-            {partnerMeta.distanceLabel && <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}><Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text><Text style={{ color: palette.muted, fontSize: 11 }}>{partnerMeta.distanceSource}</Text></View>}
-            {typeof partnerMeta.point?.battery_pct === 'number' && <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.muted, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}% {t('battery', 'baterai')}</Text>}
+          {partnerMeta.distanceLabel && <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5, paddingHorizontal: 16, paddingBottom: 14 }}>
+            <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text>
+            <Text style={{ color: palette.muted, fontSize: 11 }}>{partnerMeta.distanceSource}</Text>
           </View>}
 
           <View style={{ flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.line }}>
@@ -512,17 +519,28 @@ export function CirclePanel(props: SheetProps) {
         </>}
       </Card>
     </View>}
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: 10 }}>
       <SectionTitle title="Ringkasan hari ini" />
       <Card flush>
-        <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
-          <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>{todayPlaces.size} tempat · {todayEvents.length} kabar tiba/pergi</Text>
-          <Text style={{ color: palette.muted, fontSize: 12.5, marginTop: 2 }}>Riwayat perjalanan lengkap ada di tab Rute.</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 13 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View>
+              <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{todayPlaces.size}</Text>
+              <Text style={{ color: palette.muted, fontSize: 11.5 }}>Tempat</Text>
+            </View>
+            <View style={{ width: 1, height: 24, backgroundColor: palette.line }} />
+            <View>
+              <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{todayEvents.length}</Text>
+              <Text style={{ color: palette.muted, fontSize: 11.5 }}>Tiba / pergi</Text>
+            </View>
+          </View>
+          <Text style={{ color: palette.muted, fontSize: 12 }}>Detail di tab Rute</Text>
         </View>
         {todayEvents.slice(0, 5).map(event => (
-          <View key={event.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: 1, borderColor: palette.line }}>
+          <View key={event.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: 1, borderColor: palette.line }}>
+            <View style={{ width: 7, height: 7, borderRadius: 3.5, backgroundColor: event.kind === 'arrived' ? palette.teal : palette.muted }} />
             <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 13.5 }}>
-              {props.members.find(member => member.user_id === event.user_id)?.nickname || 'Anggota'} {event.kind === 'arrived' ? 'tiba di' : 'pergi dari'} {props.places.find(place => place.id === event.place_id)?.name || 'tempat'}
+              <Text style={{ fontWeight: '600' }}>{props.members.find(member => member.user_id === event.user_id)?.nickname || 'Anggota'}</Text> {event.kind === 'arrived' ? 'tiba di' : 'pergi dari'} {props.places.find(place => place.id === event.place_id)?.name || 'tempat'}
             </Text>
             <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>{formatClock24(event.occurred_at)}</Text>
           </View>
