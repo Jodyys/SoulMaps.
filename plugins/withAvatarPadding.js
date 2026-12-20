@@ -59,7 +59,7 @@ class AvatarPaddingModule(private val ctx: ReactApplicationContext) : ReactConte
         .apply { if (icon != null) setIcon(icon) }
         .build()
 
-      val shortcutId = "soulmaps-conv-${senderName.lowercase().replace(Regex("[^a-z0-9]+"), "-")}"
+      val shortcutId = "soulmaps-conv-\${senderName.lowercase().replace(Regex("[^a-z0-9]+"), "-")}"
       val launchIntent = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: Intent()
       launchIntent.action = Intent.ACTION_VIEW
 
