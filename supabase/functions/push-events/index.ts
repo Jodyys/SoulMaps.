@@ -87,8 +87,12 @@ Deno.serve(async request => {
   }
   if (!receivers.length) return Response.json({ sent: 0, reason: 'no_other_members' });
 
-  const { data: devices, error: tokenError } = await db.from('push_tokens').select('token').in('user_id', receivers);
+  const { data: registeredDevices, error: tokenError } = await db.from('push_tokens').select('user_id,token').in('user_id', receivers);
   if (tokenError) return new Response('Push tokens unavailable', { status: 500 });
+  // Older installs may have both Expo and FCM tokens. Prefer FCM for the small
+  // circular sender avatar and avoid delivering the same event twice.
+  const fcmUsers = new Set((registeredDevices || []).filter(d => !d.token.startsWith('ExponentPushToken[')).map(d => d.user_id));
+  const devices = (registeredDevices || []).filter(d => !d.token.startsWith('ExponentPushToken[') || !fcmUsers.has(d.user_id));
   if (!devices?.length) {
     console.warn('Push skipped: no registered device for the other circle members', { table: payload.table });
     return Response.json({ sent: 0, reason: 'no_registered_devices' });

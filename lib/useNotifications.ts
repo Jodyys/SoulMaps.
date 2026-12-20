@@ -4,11 +4,13 @@ import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
 import notifee, { AndroidImportance, AndroidStyle } from '@notifee/react-native';
 import { supabase } from './supabase';
+import { friendlyPingText } from './activityText';
 
 const LOCAL_ALERTS_KEY = 'kabarin-local-alerts';
 const LOCAL_ALERTS_OFF_KEY = 'kabarin-local-alerts-off';
 const PUSH_TOKEN_KEY = 'kabarin-push-token';
 const PUSH_OFF_KEY = 'kabarin-push-off';
+const NOTIFICATION_FORMAT_KEY = 'soulmaps-notification-format-v2';
 const CHANNEL_ID = 'places';
 const projectId = Constants.easConfig?.projectId ?? Constants.expoConfig?.extra?.eas?.projectId;
 const pushAvailable = Constants.appOwnership !== 'expo' && !!projectId;
@@ -31,7 +33,7 @@ export async function handleRemoteMessage(remoteMessage: { data?: Record<string,
   if (data.soulmapsStyle === 'conversation' && typeof data.senderName === 'string' && typeof data.body === 'string') {
     await displayLife360Notification({
       senderName: data.senderName,
-      body: data.body,
+      body: friendlyPingText(data.body),
       avatarUrl: typeof data.avatarUrl === 'string' ? data.avatarUrl : undefined,
     });
     return;
@@ -59,14 +61,14 @@ export async function displayLife360Notification(params: { senderName: string; b
   }
   await notifee.displayNotification({
     title: params.senderName,
-    body: params.body,
+    body: friendlyPingText(params.body),
     android: {
       channelId: CHANNEL_ID,
       importance: AndroidImportance.HIGH,
       pressAction: { id: 'default' },
       color: '#0D9488',
       ...(params.avatarUrl ? { largeIcon: params.avatarUrl, circularLargeIcon: true } : {}),
-      style: { type: AndroidStyle.BIGTEXT, text: params.body },
+      style: { type: AndroidStyle.BIGTEXT, text: friendlyPingText(params.body) },
     },
   });
 }
@@ -77,7 +79,7 @@ Notifications.setNotificationHandler({
     if (Platform.OS === 'android' && data?.soulmapsStyle === 'conversation' && typeof data.senderName === 'string' && typeof data.body === 'string') {
       displayLife360Notification({
         senderName: data.senderName,
-        body: data.body,
+        body: friendlyPingText(data.body),
         avatarUrl: typeof data.avatarUrl === 'string' ? data.avatarUrl : undefined,
       }).catch(() => {});
       return { shouldShowBanner: false, shouldShowList: false, shouldPlaySound: false, shouldSetBadge: false };
@@ -105,7 +107,7 @@ export async function notifyAboutNewPing(ping: { memberName: string; message: st
   await Notifications.scheduleNotificationAsync({
     content: {
       title: isSos ? `SOS · ${ping.memberName}` : ping.memberName,
-      body: ping.message,
+      body: friendlyPingText(ping.message),
       sound: 'default',
       priority: isSos ? Notifications.AndroidNotificationPriority.MAX : Notifications.AndroidNotificationPriority.HIGH,
     }, trigger: { channelId: CHANNEL_ID },
@@ -131,6 +133,11 @@ export function useNotifications(userId: string | undefined, showError: (message
 
   useEffect(() => {
     if (!userId) return;
+    if (Platform.OS === 'android' && localStorage.getItem(NOTIFICATION_FORMAT_KEY) !== '1') {
+      localStorage.setItem(NOTIFICATION_FORMAT_KEY, '1');
+      // Remove already-delivered picture notifications from the old format.
+      Promise.allSettled([notifee.cancelAllNotifications(), Notifications.dismissAllNotificationsAsync()]);
+    }
     let alive = true;
     (async () => {
       if (localStorage.getItem(LOCAL_ALERTS_OFF_KEY) !== '1') {
