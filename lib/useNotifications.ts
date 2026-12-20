@@ -254,7 +254,7 @@ export function useNotifications(userId: string | undefined, showError: (message
       await requestPermission();
       const token = await getPushToken();
       const { error } = await supabase.rpc('register_push_token', { push_token: token });
-      if (error) throw error;
+      if (error) throw new Error(error.message);
       localStorage.removeItem(PUSH_OFF_KEY);
       localStorage.setItem(PUSH_TOKEN_KEY, token);
       setPushEnabled(true);
