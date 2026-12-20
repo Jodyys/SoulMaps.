@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
+import { PetsSection } from './PetsSection';
 import { AppIcon, type IconName } from '../AppIcon';
 import { stayLabel } from '../../lib/stayDuration';
 import { friendlyPingText } from '../../lib/activityText';
@@ -427,6 +428,7 @@ export function CirclePanel(props: SheetProps) {
     </View>
 
     </View>
+    <PetsSection groupId={props.group.id} onSendPing={props.onSendPing} />
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 }}>

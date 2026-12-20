@@ -86,6 +86,8 @@ export async function displayLife360Notification(params: { senderName: string; b
       pressAction: { id: 'default' },
       color: '#0D9488',
       ...(avatarIcon ? {
+        largeIcon: avatarIcon,
+        circularLargeIcon: true,
         style: {
           type: AndroidStyle.MESSAGING,
           person: { name: params.senderName, icon: avatarIcon },
