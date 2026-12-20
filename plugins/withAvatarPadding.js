@@ -12,6 +12,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import androidx.core.app.NotificationCompat
@@ -44,6 +45,8 @@ class AvatarPaddingModule(private val ctx: ReactApplicationContext) : ReactConte
         val size = 256
         val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(out)
+        val clipPath = Path().apply { addCircle(size / 2f, size / 2f, size / 2f, Path.Direction.CW) }
+        canvas.clipPath(clipPath)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         val side = minOf(src.width, src.height)
         val left = (src.width - side) / 2
