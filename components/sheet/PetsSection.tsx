@@ -185,8 +185,8 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
     <Text style={{ color: palette.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.4, paddingHorizontal: 2 }}>Pets</Text>
 
     <View style={{
-      borderRadius: 22, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line,
-      padding: 16, gap: 14, shadowColor: '#191816', shadowOpacity: 0.05, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 2,
+      borderRadius: 18, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line,
+      padding: 16, gap: 14,
     }}>
       {pets.map((pet, idx) => (
         <View key={pet.id}>

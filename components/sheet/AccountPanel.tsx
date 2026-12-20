@@ -24,7 +24,7 @@ function SettingsRow({ icon, tone = 'teal', title, detail, onPress, value, onCha
       ? <Switch accessibilityLabel={title} value={Boolean(value)} disabled={disabled} onValueChange={onChange} trackColor={{ false: palette.lineStrong, true: palette.tealAccent }} thumbColor={palette.pureWhite} />
       : <AppIcon name="chevron-forward" size={16} color={palette.muted} />}
   </>;
-  const rowStyle = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 10, paddingHorizontal: 4, paddingVertical: 12, minHeight: 58 };
+  const rowStyle = { flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, paddingHorizontal: 14, paddingVertical: 13, minHeight: 58 };
   if (onChange) return <View style={rowStyle}>{content}</View>;
   return <Pressable accessibilityRole="button" disabled={disabled || !onPress} onPress={onPress} style={({ pressed }) => [rowStyle, pressed && { backgroundColor: palette.soft }]}>{content}</Pressable>;
 }
@@ -142,59 +142,65 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
     </Text>
 
     {view === 'profile' && <>
-      <View style={{ gap: 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 16, backgroundColor: palette.soft }}>
+      <View style={{ gap: 18 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 18, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line }}>
           <Pressable accessibilityRole="button" accessibilityLabel={t('Change profile photo', 'Ganti foto profil')} disabled={props.busy} onPress={props.onChangeAvatar} style={({ pressed }) => [{ position: 'relative' }, (pressed || props.busy) && { opacity: 0.7 }]}>
-            <Avatar member={me || { user_id: props.userId, nickname: name || t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={60} />
-            <View style={{ position: 'absolute', right: -2, bottom: -2, width: 22, height: 22, borderRadius: 11, backgroundColor: palette.teal, borderWidth: 2, borderColor: palette.white, alignItems: 'center', justifyContent: 'center' }}>
-              <AppIcon name="camera" size={11} color={palette.white} />
+            <Avatar member={me || { user_id: props.userId, nickname: name || t('You', 'Kamu') }} uri={props.avatars[props.userId]} size={64} />
+            <View style={{ position: 'absolute', right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: palette.teal, borderWidth: 2, borderColor: palette.white, alignItems: 'center', justifyContent: 'center' }}>
+              <AppIcon name="camera" size={12} color={palette.white} />
             </View>
           </Pressable>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, fontWeight: '600' }}>{me?.nickname || t('You', 'Kamu')}</Text>
-            <Text style={u.detail} numberOfLines={1}>{props.profileEmail}</Text>
+            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 18, fontWeight: '700', letterSpacing: -0.3 }}>{me?.nickname || t('You', 'Kamu')}</Text>
+            <Text style={[u.detail, { marginTop: 2 }]} numberOfLines={1}>{props.profileEmail}</Text>
           </View>
         </View>
 
         <View>
-        <SectionTitle title={t('Personal details', 'Data pribadi')} />
-        <Text style={{ color: palette.muted, fontSize: 12.5, fontWeight: '500', marginBottom: 6 }}>{t('Display Name', 'Nama Tampilan')}</Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TextInput style={[field, { flex: 1 }]} value={name} onChangeText={setName} placeholder={t('Your name', 'Nama kamu')} placeholderTextColor={palette.muted} maxLength={40} />
-          <Pressable
-            accessibilityRole="button"
-            disabled={props.busy || !name.trim() || name.trim() === me?.nickname}
-            onPress={() => props.onRenameMember(name)}
-            style={({ pressed }) => [{ minHeight: 44, paddingHorizontal: 16, borderRadius: 10, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center', opacity: props.busy || !name.trim() || name.trim() === me?.nickname ? 0.35 : pressed ? 0.72 : 1 }]}
-          >
-            <Text style={{ color: palette.white, fontSize: 14, fontWeight: '600' }}>{t('Save', 'Simpan')}</Text>
-          </Pressable>
-        </View>
+          <SectionTitle title={t('Personal details', 'Data pribadi')} />
+          <View style={{ padding: 16, borderRadius: 18, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, gap: 14 }}>
+            <View>
+              <Text style={{ color: palette.secondary, fontSize: 12.5, fontWeight: '600', marginBottom: 6 }}>{t('Display Name', 'Nama Tampilan')}</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <TextInput style={[field, { flex: 1, borderRadius: 12 }]} value={name} onChangeText={setName} placeholder={t('Your name', 'Nama kamu')} placeholderTextColor={palette.muted} maxLength={40} />
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={props.busy || !name.trim() || name.trim() === me?.nickname}
+                  onPress={() => props.onRenameMember(name)}
+                  style={({ pressed }) => [{ minHeight: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center', opacity: props.busy || !name.trim() || name.trim() === me?.nickname ? 0.35 : pressed ? 0.72 : 1 }]}
+                >
+                  <Text style={{ color: palette.white, fontSize: 14, fontWeight: '700' }}>{t('Save', 'Simpan')}</Text>
+                </Pressable>
+              </View>
+            </View>
 
-        <Text style={{ color: palette.muted, fontSize: 12.5, fontWeight: '500', marginTop: 16, marginBottom: 6 }}>{t('Phone & WhatsApp', 'Nomor Telepon & WhatsApp')}</Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TextInput style={[field, { flex: 1 }]} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder="08... / +62..." placeholderTextColor={palette.muted} maxLength={20} />
-          <Pressable accessibilityRole="button" disabled={props.busy || phone.trim() === (props.phones[props.userId] || '')} onPress={() => props.onSaveContactPhone(phone)} style={({ pressed }) => [{ minHeight: 44, paddingHorizontal: 16, borderRadius: 10, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center', opacity: props.busy || phone.trim() === (props.phones[props.userId] || '') ? 0.35 : pressed ? 0.72 : 1 }]}>
-            <Text style={{ color: palette.white, fontSize: 14, fontWeight: '600' }}>{t('Save', 'Simpan')}</Text>
-          </Pressable>
-        </View>
+            <View>
+              <Text style={{ color: palette.secondary, fontSize: 12.5, fontWeight: '600', marginBottom: 6 }}>{t('Phone & WhatsApp', 'Nomor Telepon & WhatsApp')}</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <TextInput style={[field, { flex: 1, borderRadius: 12 }]} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder="08... / +62..." placeholderTextColor={palette.muted} maxLength={20} />
+                <Pressable accessibilityRole="button" disabled={props.busy || phone.trim() === (props.phones[props.userId] || '')} onPress={() => props.onSaveContactPhone(phone)} style={({ pressed }) => [{ minHeight: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center', opacity: props.busy || phone.trim() === (props.phones[props.userId] || '') ? 0.35 : pressed ? 0.72 : 1 }]}>
+                  <Text style={{ color: palette.white, fontSize: 14, fontWeight: '700' }}>{t('Save', 'Simpan')}</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
         </View>
       </View>
 
       <View>
         <SectionTitle title={t('Language', 'Bahasa')} />
-        <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 12, borderWidth: 1, borderColor: palette.line, padding: 3, gap: 3 }}>
-          <Pressable accessibilityRole="tab" accessibilityState={{ selected: lang === 'en' }} onPress={() => setLang('en')} style={{ flex: 1, minHeight: 38, borderRadius: 9, backgroundColor: lang === 'en' ? palette.white : 'transparent', borderWidth: lang === 'en' ? 1 : 0, borderColor: palette.line, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 14, borderWidth: 1, borderColor: palette.line, padding: 3, gap: 3 }}>
+          <Pressable accessibilityRole="tab" accessibilityState={{ selected: lang === 'en' }} onPress={() => setLang('en')} style={{ flex: 1, minHeight: 40, borderRadius: 11, backgroundColor: lang === 'en' ? palette.white : 'transparent', borderWidth: lang === 'en' ? 1 : 0, borderColor: palette.line, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: lang === 'en' ? palette.ink : palette.muted, fontSize: 13.5, fontWeight: lang === 'en' ? '700' : '500' }}>English</Text>
           </Pressable>
-          <Pressable accessibilityRole="tab" accessibilityState={{ selected: lang === 'id' }} onPress={() => setLang('id')} style={{ flex: 1, minHeight: 38, borderRadius: 9, backgroundColor: lang === 'id' ? palette.white : 'transparent', borderWidth: lang === 'id' ? 1 : 0, borderColor: palette.line, alignItems: 'center', justifyContent: 'center' }}>
+          <Pressable accessibilityRole="tab" accessibilityState={{ selected: lang === 'id' }} onPress={() => setLang('id')} style={{ flex: 1, minHeight: 40, borderRadius: 11, backgroundColor: lang === 'id' ? palette.white : 'transparent', borderWidth: lang === 'id' ? 1 : 0, borderColor: palette.line, alignItems: 'center', justifyContent: 'center' }}>
             <Text style={{ color: lang === 'id' ? palette.ink : palette.muted, fontSize: 13.5, fontWeight: lang === 'id' ? '700' : '500' }}>Bahasa Indonesia</Text>
           </Pressable>
         </View>
       </View>
 
-      <Pressable accessibilityRole="button" disabled={props.busy} onPress={props.onSignOut} style={({ pressed }) => [{ minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.coralSoft, borderWidth: 1, borderColor: '#F4C7C1', opacity: pressed || props.busy ? 0.7 : 1 }]}>
-        <Text style={{ color: palette.coral, fontSize: 15, fontWeight: '600' }}>{t('Sign Out', 'Keluar Akun')}</Text>
+      <Pressable accessibilityRole="button" disabled={props.busy} onPress={props.onSignOut} style={({ pressed }) => [{ minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.coralSoft, opacity: pressed || props.busy ? 0.7 : 1 }]}>
+        <Text style={{ color: palette.coral, fontSize: 15, fontWeight: '700' }}>{t('Sign Out', 'Keluar Akun')}</Text>
       </Pressable>
     </>}
 
