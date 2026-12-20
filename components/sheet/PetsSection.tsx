@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Image, Modal, Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Image, Modal, Pressable, SafeAreaView, ScrollView, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { AppIcon, type IconName } from '../AppIcon';
 import { supabase } from '../../lib/supabase';
 import { palette } from './ui';
+
+const PET_CAT_MASCOT = require('../../assets/pet-cat.jpg');
 
 type PetRoutine = { id: string; title: string; time: string; note?: string; target?: string; doneDate?: string };
 type Pet = { id: string; group_id: string; name: string; kind: 'Anjing' | 'Kucing' | 'Lainnya'; photo_url?: string | null; routines: PetRoutine[] };
@@ -14,12 +16,14 @@ const KINDS: { key: Pet['kind']; label: string; icon: IconName }[] = [
   { key: 'Lainnya', label: 'Lainnya', icon: 'heart' },
 ];
 
-const ROUTINE_TYPES: { title: string; icon: IconName }[] = [
-  { title: 'Kasih makan', icon: 'restaurant-outline' },
-  { title: 'Bersihkan pasir', icon: 'sparkles-outline' },
-  { title: 'Beri obat / vitamin', icon: 'medkit-outline' },
-  { title: 'Lainnya', icon: 'calendar-outline' },
+const ROUTINE_TYPES: { title: string; subtitle: string; icon: IconName; bg: string; color: string }[] = [
+  { title: 'Kasih makan', subtitle: 'Jadwal makan pagi, siang, atau malam', icon: 'fish-outline', bg: '#FEF3C7', color: '#D97706' },
+  { title: 'Bersihkan pasir', subtitle: 'Ganti atau bersihkan kotak pasir', icon: 'sparkles-outline', bg: '#E0F2FE', color: '#0284C7' },
+  { title: 'Beri obat / vitamin', subtitle: 'Pengingat vitamin atau obat rutin', icon: 'medkit-outline', bg: '#FCE7F3', color: '#DB2777' },
+  { title: 'Lainnya', subtitle: 'Buat jadwal perawatan custom', icon: 'calendar-outline', bg: palette.mint, color: palette.teal },
 ];
+
+const TIME_PRESETS = ['07:00', '12:00', '18:00', '20:00'];
 
 const todayKey = () => new Date().toISOString().slice(0, 10);
 const todayLabel = () => new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -54,6 +58,19 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
   const [routineTime, setRoutineTime] = useState('07:00');
   const [routineNote, setRoutineNote] = useState('');
   const [routineTarget, setRoutineTarget] = useState('Semua di grup');
+  const mascotAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!detailId) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(mascotAnim, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(mascotAnim, { toValue: 0, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [detailId, mascotAnim]);
 
   async function refreshPets() {
     const { data, error } = await supabase
@@ -330,7 +347,18 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
                 <AppIcon name="checkmark-circle" size={22} color={palette.teal} />
               </View>
 
-              <View style={{ alignSelf: 'flex-start', marginTop: 10, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: palette.soft }}>
+              <View style={{ alignItems: 'center', marginTop: 6, marginBottom: 4 }}>
+                <Animated.View style={{
+                  transform: [
+                    { translateY: mascotAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -7] }) },
+                    { scale: mascotAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.025] }) },
+                  ],
+                }}>
+                  <Image source={PET_CAT_MASCOT} style={{ width: 176, height: 176, borderRadius: 24 }} resizeMode="contain" />
+                </Animated.View>
+              </View>
+
+              <View style={{ alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: palette.soft }}>
                 <Text style={{ color: palette.ink, fontSize: 12.5, fontWeight: '600' }}>Hari ini · {todayLabel()}</Text>
               </View>
 
@@ -441,51 +469,74 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
                   accessibilityRole="button"
                   onPress={() => { setRoutineTitle(item.title === 'Lainnya' ? '' : item.title); setRoutineStep(2); }}
                   style={({ pressed }) => [{
-                    flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 58, paddingHorizontal: 18,
-                    borderRadius: 20, borderWidth: 1, borderColor: palette.line, backgroundColor: pressed ? palette.soft : palette.white,
+                    flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 68, paddingHorizontal: 14, paddingVertical: 12,
+                    borderRadius: 18, borderWidth: 1, borderColor: palette.line, backgroundColor: pressed ? palette.soft : palette.white,
                   }]}
                 >
-                  <AppIcon name={item.icon} size={22} color={palette.ink} />
-                  <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700' }}>{item.title}</Text>
+                  <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: item.bg, alignItems: 'center', justifyContent: 'center' }}>
+                    <AppIcon name={item.icon} size={20} color={item.color} />
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={{ color: palette.ink, fontSize: 15.5, fontWeight: '700' }}>{item.title}</Text>
+                    <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12.5, marginTop: 2 }}>{item.subtitle}</Text>
+                  </View>
+                  <AppIcon name="chevron-forward" size={18} color={palette.muted} />
                 </Pressable>
               ))}
             </View>
           ) : (
             <View style={{ flex: 1, padding: 20, justifyContent: 'space-between' }}>
-              <ScrollView contentContainerStyle={{ gap: 20 }}>
+              <ScrollView contentContainerStyle={{ gap: 22, paddingBottom: 16 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 16, backgroundColor: palette.mint }}>
+                  <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center' }}>
+                    <AppIcon name="fish-outline" size={20} color={palette.teal} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: palette.teal, fontSize: 11.5, fontWeight: '700' }}>RUTINITAS {activePet.name.toUpperCase()}</Text>
+                    <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '800' }}>{routineTitle || 'Rutinitas baru'}</Text>
+                  </View>
+                </View>
+
                 <View style={{ gap: 10 }}>
-                  <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.4 }}>Kapan?</Text>
+                  <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 }}>Jam & jadwal</Text>
                   {!routineTitle && (
-                    <TextInput value={routineTitle} onChangeText={setRoutineTitle} placeholder="Nama rutinitas" placeholderTextColor={palette.muted} style={{ minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 14, color: palette.ink, fontSize: 15 }} />
+                    <TextInput value={routineTitle} onChangeText={setRoutineTitle} placeholder="Nama rutinitas" placeholderTextColor={palette.muted} style={{ minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 14, color: palette.ink, fontSize: 15 }} />
                   )}
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 14 }}>
-                    <AppIcon name="repeat-outline" size={20} color={palette.secondary} />
-                    <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '500' }}>Setiap hari</Text>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    {TIME_PRESETS.map(preset => {
+                      const active = routineTime === preset;
+                      return <Pressable key={preset} accessibilityRole="button" onPress={() => setRoutineTime(preset)} style={{ flex: 1, minHeight: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? palette.teal : palette.soft }}>
+                        <Text style={{ color: active ? palette.pureWhite : palette.ink, fontSize: 13.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{preset}</Text>
+                      </Pressable>;
+                    })}
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 14 }}>
-                    <AppIcon name="time-outline" size={20} color={palette.secondary} />
-                    <TextInput value={routineTime} onChangeText={setRoutineTime} placeholder="07:00" placeholderTextColor={palette.muted} maxLength={5} style={{ flex: 1, color: palette.ink, fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] }} />
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 14 }}>
+                    <AppIcon name="time-outline" size={19} color={palette.teal} />
+                    <TextInput value={routineTime} onChangeText={setRoutineTime} placeholder="07:00" placeholderTextColor={palette.muted} maxLength={5} style={{ flex: 1, color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }} />
+                    <Text style={{ color: palette.muted, fontSize: 12.5, fontWeight: '600' }}>Setiap hari</Text>
                   </View>
                 </View>
 
-                <View style={{ gap: 10 }}>
-                  <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.4 }}>Catatan pengingat</Text>
-                  <TextInput value={routineNote} onChangeText={setRoutineNote} placeholder="misal: 1 sendok makan kering" placeholderTextColor={palette.muted} style={{ minHeight: 50, borderRadius: 14, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 14, color: palette.ink, fontSize: 15 }} />
+                <View style={{ gap: 8 }}>
+                  <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 }}>Catatan</Text>
+                  <TextInput value={routineNote} onChangeText={setRoutineNote} placeholder="misal: 1 sendok makan kering" placeholderTextColor={palette.muted} style={{ minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 14, color: palette.ink, fontSize: 15 }} />
                 </View>
 
-                <View style={{ gap: 10 }}>
-                  <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.4 }}>Siapa yang diingatkan?</Text>
-                  {['Semua di grup', 'Saya sendiri'].map(opt => {
-                    const selected = routineTarget === opt;
-                    return <Pressable key={opt} accessibilityRole="button" onPress={() => setRoutineTarget(opt)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 54, paddingHorizontal: 16, borderRadius: 16, borderWidth: selected ? 2 : 1, borderColor: selected ? palette.teal : palette.line, backgroundColor: selected ? palette.mint : palette.white }}>
-                      <AppIcon name={opt === 'Semua di grup' ? 'people-outline' : 'person-outline'} size={20} color={palette.ink} />
-                      <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>{opt}</Text>
-                    </Pressable>;
-                  })}
+                <View style={{ gap: 8 }}>
+                  <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 }}>Siapa yang diingatkan?</Text>
+                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                    {['Semua di grup', 'Saya sendiri'].map(opt => {
+                      const selected = routineTarget === opt;
+                      return <Pressable key={opt} accessibilityRole="button" onPress={() => setRoutineTarget(opt)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, paddingHorizontal: 12, borderRadius: 14, borderWidth: selected ? 2 : 1, borderColor: selected ? palette.teal : palette.line, backgroundColor: selected ? palette.mint : palette.white }}>
+                        <AppIcon name={opt === 'Semua di grup' ? 'people-outline' : 'person-outline'} size={18} color={selected ? palette.teal : palette.ink} />
+                        <Text style={{ color: selected ? palette.teal : palette.ink, fontSize: 13.5, fontWeight: '700' }}>{opt}</Text>
+                      </Pressable>;
+                    })}
+                  </View>
                 </View>
               </ScrollView>
 
-              <Pressable accessibilityRole="button" onPress={() => saveNewRoutine(activePet)} style={{ minHeight: 52, borderRadius: 999, backgroundColor: palette.ink, alignItems: 'center', justifyContent: 'center', marginTop: 12 }}>
+              <Pressable accessibilityRole="button" onPress={() => saveNewRoutine(activePet)} style={{ minHeight: 52, borderRadius: 999, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center', marginTop: 12 }}>
                 <Text style={{ color: palette.pureWhite, fontSize: 16, fontWeight: '700' }}>Simpan rutinitas</Text>
               </Pressable>
             </View>

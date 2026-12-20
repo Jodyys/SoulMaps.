@@ -347,18 +347,35 @@ export function GroupDetail(props: Props) {
         <Text style={{ color: colors.coral, fontSize: 13, fontWeight: '700', letterSpacing: 0.2 }}>SOS</Text>
       </Pressable>
     </Animated.View>}
-    {styleMenuOpen && !expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 160, width: Math.min(width - 32, 276), padding: 12, borderRadius: 16, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, elevation: 8, shadowColor: colors.ink, shadowOpacity: 0.14, shadowRadius: 16, shadowOffset: { width: 0, height: 5 }, transform: [{ translateY }] }}>
-      <Text style={{ color: colors.ink, fontSize: 13.5, fontWeight: '700', marginBottom: 10 }}>{t('Map style', 'Tampilan peta')}</Text>
-      <View style={{ flexDirection: 'row', padding: 3, borderRadius: 11, backgroundColor: colors.soft }}>
-        {(['liberty', 'bright', 'positron'] as const).map(style => <Pressable
-          key={style}
-          accessibilityRole="button"
-          accessibilityState={{ selected: mapStyle === style }}
-          onPress={() => { setMapStyle(style); setStyleMenuOpen(false); }}
-          style={({ pressed }) => [{ flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 8, backgroundColor: mapStyle === style ? colors.white : 'transparent', opacity: pressed ? 0.65 : 1 }]}
-        >
-          <Text style={{ color: mapStyle === style ? colors.teal : colors.secondary, fontSize: 12.5, fontWeight: mapStyle === style ? '700' : '500' }}>{style[0].toUpperCase() + style.slice(1)}</Text>
-        </Pressable>)}
+    {styleMenuOpen && !expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 160, width: Math.min(width - 32, 272), padding: 14, borderRadius: 20, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, elevation: 10, shadowColor: colors.ink, shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, transform: [{ translateY }] }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+        <Text style={{ color: colors.ink, fontSize: 14, fontWeight: '800', letterSpacing: -0.2 }}>{t('Map style', 'Tampilan peta')}</Text>
+        <Pressable accessibilityRole="button" onPress={() => setStyleMenuOpen(false)} hitSlop={8}>
+          <AppIcon name="close" size={16} color={colors.muted} />
+        </Pressable>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {([
+          { id: 'liberty', label: t('Standard', 'Standar'), bg: '#F4F1E8', road: '#F6C270', water: '#A5D8F3' },
+          { id: 'bright', label: t('Bright', 'Cerah'), bg: '#F8F9FA', road: '#FFFFFF', water: '#90CAF9' },
+          { id: 'positron', label: t('Minimal', 'Minimalis'), bg: '#ECEFF1', road: '#FFFFFF', water: '#CFD8DC' },
+        ] as const).map(item => {
+          const active = mapStyle === item.id;
+          return <Pressable
+            key={item.id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            onPress={() => { setMapStyle(item.id); setStyleMenuOpen(false); }}
+            style={({ pressed }) => [{ flex: 1, alignItems: 'center', gap: 6, opacity: pressed ? 0.75 : 1 }]}
+          >
+            <View style={{ width: '100%', height: 50, borderRadius: 12, backgroundColor: item.bg, borderWidth: active ? 2.5 : 1, borderColor: active ? colors.teal : colors.line, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' }}>
+              <View style={{ position: 'absolute', left: -8, right: -8, height: 6, backgroundColor: item.road, transform: [{ rotate: '-18deg' }] }} />
+              <View style={{ position: 'absolute', bottom: 0, right: 0, width: 22, height: 18, borderTopLeftRadius: 10, backgroundColor: item.water }} />
+              {active && <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' }}><AppIcon name="checkmark" size={12} color={colors.white} /></View>}
+            </View>
+            <Text numberOfLines={1} style={{ color: active ? colors.teal : colors.secondary, fontSize: 12, fontWeight: active ? '700' : '600' }}>{item.label}</Text>
+          </Pressable>;
+        })}
       </View>
     </Animated.View>}
     {!expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>

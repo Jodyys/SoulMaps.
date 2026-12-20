@@ -356,7 +356,8 @@ export function CirclePanel(props: SheetProps) {
                 <View style={{ position: 'absolute', right: 0, top: 0, width: 13, height: 13, borderRadius: 6.5, backgroundColor: partnerMeta.fresh ? palette.live : palette.offline, borderWidth: 2, borderColor: palette.white }} />
               </View>
               {typeof partnerMeta.point?.battery_pct === 'number' && (
-                <View style={{ marginTop: -10, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: partnerMeta.lowBattery ? '#FEF2F2' : palette.white, borderWidth: 1, borderColor: partnerMeta.lowBattery ? palette.coral : palette.line, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
+                <View style={{ marginTop: -10, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: partnerMeta.lowBattery ? '#FEF2F2' : palette.white, borderWidth: 1, borderColor: partnerMeta.lowBattery ? palette.coral : palette.line, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
+                  <AppIcon name={partnerMeta.point.battery_charging ? 'battery-charging' : partnerMeta.lowBattery ? 'battery-dead' : partnerMeta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={12} color={partnerMeta.lowBattery ? palette.coral : palette.teal} />
                   <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.ink, fontSize: 10.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
                 </View>
               )}
@@ -485,7 +486,7 @@ export function CirclePanel(props: SheetProps) {
             opacity: pressed ? 0.8 : 1,
           }]}
         >
-          <AppIcon name="arrow-up" size={18} color={note.trim() && !pingLocked ? palette.pureWhite : palette.muted} />
+          <AppIcon name="send" size={16} color={note.trim() && !pingLocked ? palette.pureWhite : palette.muted} />
         </Pressable>
       </View>
     </View>

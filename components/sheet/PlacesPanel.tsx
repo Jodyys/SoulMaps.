@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import type { Place } from '../types';
 import type { SheetProps } from './types';
-import { Action, Card, EmptyState, IconTile, SectionTitle, formatWhen, palette, u } from './ui';
+import { Action, Avatar, Card, EmptyState, IconTile, SectionTitle, formatWhen, palette, u } from './ui';
 import { AppIcon } from '../AppIcon';
 import { useAppDialog } from '../AppDialog';
 import { useLanguage } from '../../lib/i18n';
@@ -173,22 +173,27 @@ export function PlacesPanel(props: SheetProps) {
       </Card>}
     </View>
 
-    {props.events.length > 0 && <View>
+    {props.events.length > 0 && <View style={{ gap: 8 }}>
       <SectionTitle title={t('Place history', 'Riwayat tempat')} />
       <Card flush>
         {props.events.slice(0, 30).map((event, index) => {
-          const memberName = props.members.find(member => member.user_id === event.user_id)?.nickname || t('Member', 'Anggota');
+          const member = props.members.find(m => m.user_id === event.user_id) || { user_id: event.user_id, nickname: t('Member', 'Anggota') };
           const placeName = props.places.find(place => place.id === event.place_id)?.name || t('a place', 'tempat');
+          const arrived = event.kind === 'arrived';
           return <View key={event.id}>
-            {index > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 56 }} />}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
-              <IconTile name={event.kind === 'arrived' ? 'arrow-down-circle-outline' : 'arrow-up-circle-outline'} tone={event.kind === 'arrived' ? 'teal' : 'coral'} size={30} />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14 }}>
-                  <Text style={{ fontWeight: '600' }}>{memberName}</Text> {event.kind === 'arrived' ? t('arrived at', 'tiba di') : t('left', 'pergi dari')} {placeName}
-                </Text>
-                <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>{formatWhen(event.occurred_at)}</Text>
+            {index > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 64 }} />}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 }}>
+              <View style={{ position: 'relative' }}>
+                <Avatar member={member} uri={props.avatars[event.user_id]} size={38} />
+                <View style={{ position: 'absolute', right: -2, bottom: -2, width: 14, height: 14, borderRadius: 7, backgroundColor: arrived ? palette.teal : palette.coral, borderWidth: 2, borderColor: palette.white, alignItems: 'center', justifyContent: 'center' }} />
               </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14, fontWeight: '600' }}>
+                  {member.nickname} <Text style={{ fontWeight: '400', color: palette.secondary }}>{arrived ? t('arrived at', 'tiba di') : t('left', 'pergi dari')}</Text>
+                </Text>
+                <Text numberOfLines={1} style={{ color: arrived ? palette.teal : palette.muted, fontSize: 12.5, fontWeight: '600', marginTop: 1 }}>{placeName}</Text>
+              </View>
+              <Text style={{ color: palette.muted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{formatWhen(event.occurred_at)}</Text>
             </View>
           </View>;
         })}
