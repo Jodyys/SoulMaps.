@@ -188,25 +188,33 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
       borderRadius: 18, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line,
       padding: 16, gap: 14,
     }}>
-      {pets.map((pet, idx) => (
-        <View key={pet.id}>
+      {pets.map((pet, idx) => {
+        const done = pet.routines.filter(r => r.doneDate === today).length;
+        const total = pet.routines.length;
+        const allDone = total > 0 && done === total;
+        return <View key={pet.id}>
           {idx > 0 && <View style={{ height: 1, backgroundColor: palette.line, marginBottom: 14 }} />}
           <Pressable
             accessibilityRole="button"
             onPress={() => { setDetailId(pet.id); setEditing(false); setRoutineStep(0); }}
             style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, opacity: pressed ? 0.75 : 1 }]}
           >
-            <View style={{ width: 58, height: 58, borderRadius: 20, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              {pet.photo_url ? <Image source={{ uri: pet.photo_url }} style={{ width: 58, height: 58 }} /> : <AppIcon name="paw" size={26} color={palette.teal} />}
+            <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              {pet.photo_url ? <Image source={{ uri: pet.photo_url }} style={{ width: 56, height: 56 }} /> : <AppIcon name="paw" size={24} color={palette.teal} />}
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, fontWeight: '700', letterSpacing: -0.2 }}>{pet.name}</Text>
               <Text style={{ color: palette.muted, fontSize: 12.5, marginTop: 2 }}>{pet.kind}</Text>
             </View>
+            {total > 0 && (
+              <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, backgroundColor: allDone ? palette.mint : palette.soft }}>
+                <Text style={{ color: allDone ? palette.teal : palette.secondary, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{done}/{total}</Text>
+              </View>
+            )}
             <AppIcon name="chevron-forward" size={18} color={palette.muted} />
           </Pressable>
-        </View>
-      ))}
+        </View>;
+      })}
 
       <Pressable
         accessibilityRole="button"

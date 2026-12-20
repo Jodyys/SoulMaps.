@@ -147,7 +147,7 @@ export function PlacesPanel(props: SheetProps) {
 
       {props.places.length ? <><SectionTitle title={t('Saved places', 'Tempat tersimpan')} /><Card flush>
         {props.places.map((place, index) => <View key={place.id}>
-          {index > 0 && <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 62 }} />}
+          {index > 0 && <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 64 }} />}
           <Pressable
             accessibilityRole="button"
             onPress={() => openEdit(place)}
@@ -157,10 +157,15 @@ export function PlacesPanel(props: SheetProps) {
               backgroundColor: pressed ? palette.soft : palette.white,
             }]}
           >
-            <IconTile name={/rumah|home/i.test(place.name) ? 'home' : /kampus|school|sekolah/i.test(place.name) ? 'school' : 'location'} tone="teal" size={34} />
+            <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center' }}>
+              <AppIcon name={/rumah|home/i.test(place.name) ? 'home' : /kampus|school|sekolah/i.test(place.name) ? 'school' : 'location'} size={19} color={palette.teal} />
+            </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text numberOfLines={1} style={u.rowTitle}>{place.name}</Text>
               <Text style={[u.detail, { fontVariant: ['tabular-nums'] }]}>{t('Alert radius', 'Radius')} {place.radius_m}m</Text>
+            </View>
+            <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: palette.soft }}>
+              <Text style={{ color: palette.secondary, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{place.radius_m}m</Text>
             </View>
             <AppIcon name="chevron-forward" size={16} color={palette.muted} />
           </Pressable>
