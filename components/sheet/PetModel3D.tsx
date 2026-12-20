@@ -23,12 +23,12 @@ function buildHtml(dataUri: string) {
     src="${dataUri}"
     autoplay
     auto-rotate
-    auto-rotate-delay="1200"
-    rotation-per-second="18deg"
+    auto-rotate-delay="600"
+    rotation-per-second="24deg"
     camera-controls
     disable-zoom
-    shadow-intensity="0.7"
-    exposure="1.05"
+    shadow-intensity="0.8"
+    exposure="1.08"
     interaction-prompt="none"
   ></model-viewer>
 </body>
