@@ -454,7 +454,7 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
             </View>
           </ScrollView>
 
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: palette.canvas, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 14) }}>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: palette.canvas, paddingTop: 12, paddingBottom: Math.max(insets.bottom + 16, 28) }}>
             <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16 }}>
               <Pressable accessibilityRole="button" onPress={() => onSendPing(`SOS: ${activePet.name} hilang, tolong bantu cari!`)} style={({ pressed }) => [{ flex: 1.2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 46, borderRadius: 14, backgroundColor: pressed ? palette.coralSoft : palette.white, elevation: 2, shadowColor: '#191816', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
                 <AppIcon name="alert-circle-outline" size={18} color={palette.coral} />
