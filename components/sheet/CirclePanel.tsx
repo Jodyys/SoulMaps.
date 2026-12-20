@@ -3,7 +3,6 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fro
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
 import { AppIcon } from '../AppIcon';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { stayLabel } from '../../lib/stayDuration';
 import { friendlyPingText } from '../../lib/activityText';
 import { useLanguage } from '../../lib/i18n';
@@ -13,11 +12,17 @@ import { roadDistanceKm } from '../../lib/roadMatch';
 import { supabase } from '../../lib/supabase';
 
 const quickNotes = [
-  { icon: 'heart-outline', label: 'Sayang kamu', message: 'Sayang kamu!' },
-  { icon: 'alert-outline', label: 'Hati-hati', message: 'Hati-hati ya!' },
-  { icon: 'bike-fast', label: 'Aku otw', message: 'Aku otw!' },
-  { icon: 'phone-outline', label: 'Telepon aku', message: 'Telepon aku ya!' },
+  { label: 'Sayang kamu', message: 'Sayang kamu!' },
+  { label: 'Hati-hati', message: 'Hati-hati ya!' },
+  { label: 'Aku otw', message: 'Aku otw!' },
+  { label: 'Telepon aku', message: 'Telepon aku ya!' },
 ] as const;
+
+function formatClock24(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
 
 function distanceMeters(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) {
   const lat = (a.latitude - b.latitude) * 111_320;
@@ -208,12 +213,11 @@ export function CirclePanel(props: SheetProps) {
           disabled={pingLocked}
           onPress={() => sendPingLimited('CHECKIN_REQUEST: Tolong kabari kalau aman')}
           style={({ pressed }) => [{
-            flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
+            flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center',
             paddingHorizontal: 12, borderRadius: 12, backgroundColor: pressed ? palette.line : palette.soft,
             opacity: pingLocked ? 0.45 : 1,
           }]}
         >
-          <AppIcon name="chatbubble-outline" size={16} color={palette.ink} />
           <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '600' }}>Tanya kabar</Text>
         </Pressable>
         <Pressable
@@ -221,12 +225,11 @@ export function CirclePanel(props: SheetProps) {
           disabled={pingLocked}
           onPress={() => sendPingLimited('CHECKIN: Aku aman')}
           style={({ pressed }) => [{
-            flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
+            flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center',
             paddingHorizontal: 12, borderRadius: 12, backgroundColor: palette.teal,
             opacity: pingLocked ? 0.45 : pressed ? 0.85 : 1,
           }]}
         >
-          <AppIcon name="checkmark-circle-outline" size={17} color={palette.pureWhite} />
           <Text style={{ color: palette.pureWhite, fontSize: 14, fontWeight: '600' }}>Aku aman</Text>
         </Pressable>
       </View>
@@ -432,16 +435,13 @@ export function CirclePanel(props: SheetProps) {
           disabled={pingLocked}
           onPress={() => sendPingLimited(item.message)}
           style={({ pressed }) => [{
-            minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 8,
-            paddingHorizontal: 12, borderRadius: 8,
-            backgroundColor: pressed ? palette.soft : palette.white,
-            borderWidth: 1, borderColor: palette.line,
-            transform: [{ scale: pressed ? 0.96 : 1 }],
+            minHeight: 38, justifyContent: 'center',
+            paddingHorizontal: 14, borderRadius: 999,
+            backgroundColor: pressed ? palette.line : palette.soft,
             opacity: pingLocked ? 0.45 : 1,
           }]}
         >
-          <MaterialCommunityIcons name={item.icon} size={17} color={palette.ink} />
-          <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{item.label}</Text>
+          <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '600' }}>{item.label}</Text>
         </Pressable>)}
       </ScrollView>
 
@@ -505,8 +505,20 @@ export function CirclePanel(props: SheetProps) {
     </View>}
     <View style={{ gap: 8 }}>
       <SectionTitle title="Ringkasan hari ini" />
-      <Card><Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700' }}>{todayPlaces.size} tempat · {todayEvents.length} kabar tiba/pergi</Text><Text style={{ color: palette.muted, marginTop: 4 }}>Riwayat perjalanan lengkap ada di tab Rute.</Text></Card>
-      {todayEvents.slice(0, 5).map(event => <View key={event.id} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 7, borderBottomWidth: 1, borderColor: palette.line }}><Text style={{ flex: 1, color: palette.ink }}>{props.members.find(member => member.user_id === event.user_id)?.nickname || 'Anggota'} {event.kind === 'arrived' ? 'tiba di' : 'pergi dari'} {props.places.find(place => place.id === event.place_id)?.name || 'tempat'}</Text><Text style={{ color: palette.muted }}>{formatWhen(event.occurred_at)}</Text></View>)}
+      <Card flush>
+        <View style={{ paddingHorizontal: 14, paddingVertical: 12 }}>
+          <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>{todayPlaces.size} tempat · {todayEvents.length} kabar tiba/pergi</Text>
+          <Text style={{ color: palette.muted, fontSize: 12.5, marginTop: 2 }}>Riwayat perjalanan lengkap ada di tab Rute.</Text>
+        </View>
+        {todayEvents.slice(0, 5).map(event => (
+          <View key={event.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: 1, borderColor: palette.line }}>
+            <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 13.5 }}>
+              {props.members.find(member => member.user_id === event.user_id)?.nickname || 'Anggota'} {event.kind === 'arrived' ? 'tiba di' : 'pergi dari'} {props.places.find(place => place.id === event.place_id)?.name || 'tempat'}
+            </Text>
+            <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>{formatClock24(event.occurred_at)}</Text>
+          </View>
+        ))}
+      </Card>
     </View>
   </View>;
 }
