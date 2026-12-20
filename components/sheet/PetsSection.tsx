@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { AppIcon, type IconName } from '../AppIcon';
 import { supabase } from '../../lib/supabase';
-import { useReducedMotion } from '../../lib/useReducedMotion';
 import { palette } from './ui';
-
-const PET_CAT_MASCOT = require('../../assets/pet-cat.jpg');
+import { PetModel3D } from './PetModel3D';
 
 type PetRoutine = { id: string; title: string; time: string; note?: string; target?: string; doneDate?: string };
 type Pet = { id: string; group_id: string; name: string; kind: 'Anjing' | 'Kucing' | 'Lainnya'; photo_url?: string | null; routines: PetRoutine[] };
@@ -61,58 +59,6 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
   const [routineTime, setRoutineTime] = useState('07:00');
   const [routineNote, setRoutineNote] = useState('');
   const [routineTarget, setRoutineTarget] = useState('Semua di grup');
-  const reducedMotion = useReducedMotion();
-  const walkProgress = useRef(new Animated.Value(1)).current;
-  const stepSway = useRef(new Animated.Value(0)).current;
-  const mascotAnim = useRef(new Animated.Value(0)).current;
-  const hopAnim = useRef(new Animated.Value(0)).current;
-  const [petMood, setPetMood] = useState<string | null>(null);
-
-  function playWalkIn() {
-    if (reducedMotion) {
-      walkProgress.setValue(1);
-      stepSway.setValue(0);
-      return;
-    }
-    walkProgress.setValue(0);
-    stepSway.setValue(0);
-    Animated.parallel([
-      Animated.timing(walkProgress, { toValue: 1, duration: 1500, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-      Animated.sequence([
-        Animated.timing(stepSway, { toValue: 1, duration: 220, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(stepSway, { toValue: -1, duration: 240, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(stepSway, { toValue: 1, duration: 240, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(stepSway, { toValue: -1, duration: 240, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(stepSway, { toValue: 0.6, duration: 240, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(stepSway, { toValue: 0, duration: 220, easing: Easing.out(Easing.sin), useNativeDriver: true }),
-      ]),
-    ]).start();
-  }
-
-  function playPetReaction() {
-    setPetMood('Senang! ♥');
-    setTimeout(() => setPetMood(null), 1600);
-    if (reducedMotion) return;
-    hopAnim.setValue(0);
-    Animated.sequence([
-      Animated.spring(hopAnim, { toValue: 1, friction: 4, tension: 140, useNativeDriver: true }),
-      Animated.spring(hopAnim, { toValue: 0, friction: 5, tension: 110, useNativeDriver: true }),
-    ]).start();
-  }
-
-  useEffect(() => {
-    if (!detailId) return;
-    playWalkIn();
-    if (reducedMotion) return;
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(mascotAnim, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(mascotAnim, { toValue: 0, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [detailId, reducedMotion, mascotAnim]);
 
   async function refreshPets() {
     const { data, error } = await supabase
@@ -397,28 +343,8 @@ export function PetsSection({ groupId, onSendPing }: { groupId: string; onSendPi
                 <AppIcon name="checkmark-circle" size={22} color={palette.teal} />
               </View>
 
-              <View style={{ alignItems: 'center', marginTop: 6, marginBottom: 4 }}>
-                <Pressable accessibilityRole="button" accessibilityLabel={`Elus ${activePet.name}`} onPress={playPetReaction} style={{ alignItems: 'center' }}>
-                  {petMood && (
-                    <View style={{ marginBottom: 4, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: palette.mint }}>
-                      <Text style={{ color: palette.teal, fontSize: 12, fontWeight: '700' }}>{petMood}</Text>
-                    </View>
-                  )}
-                  <Animated.View style={{
-                    opacity: walkProgress.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0.6, 1, 1] }),
-                    transform: [
-                      { translateY: Animated.add(walkProgress.interpolate({ inputRange: [0, 1], outputRange: [-34, 0] }), Animated.add(mascotAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -5] }), hopAnim.interpolate({ inputRange: [0, 1], outputRange: [0, -18] }))) },
-                      { translateX: stepSway.interpolate({ inputRange: [-1, 0, 1], outputRange: [-6, 0, 6] }) },
-                      { scale: Animated.add(walkProgress.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }), hopAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.08] })) },
-                      { rotate: stepSway.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-4deg', '0deg', '4deg'] }) },
-                    ],
-                  }}>
-                    <Image source={PET_CAT_MASCOT} style={{ width: 176, height: 176, borderRadius: 24 }} resizeMode="contain" />
-                  </Animated.View>
-                </Pressable>
-                <Pressable accessibilityRole="button" onPress={() => { playWalkIn(); playPetReaction(); }} style={{ position: 'absolute', left: 0, bottom: 8, width: 42, height: 42, borderRadius: 21, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, alignItems: 'center', justifyContent: 'center', elevation: 2 }}>
-                  <AppIcon name="fish-outline" size={20} color={palette.teal} />
-                </Pressable>
+              <View style={{ marginTop: 6, marginBottom: 4 }}>
+                <PetModel3D height={230} />
               </View>
 
               <View style={{ alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: palette.soft }}>
