@@ -108,8 +108,8 @@ export default function App() {
       try {
         const res = await Updates.checkForUpdateAsync();
         if (res.isAvailable) {
+          // Download silently and apply on next cold start so reloadAsync never interrupts active location sharing.
           await Updates.fetchUpdateAsync();
-          await Updates.reloadAsync();
         }
       } catch {}
       finally { checking = false; }
