@@ -78,6 +78,7 @@ export async function displayLife360Notification(params: { senderName: string; b
   }
   const bodyText = friendlyPingText(params.body);
   await notifee.displayNotification({
+    id: `soulmaps-msg-${params.senderName}`,
     title: params.senderName,
     body: bodyText,
     android: {
