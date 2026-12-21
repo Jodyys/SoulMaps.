@@ -126,8 +126,8 @@ export function RoutesPanel(props: SheetProps) {
 
   return <View style={{ gap: 20 }}>
     <View style={{ paddingHorizontal: 2, gap: 2 }}>
-      <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 }}>{t('Routes', 'Rute')}</Text>
-      <Text style={{ color: palette.muted, fontSize: 12.5 }}>{mode === 'timeline' ? 'Daily Driving Report' : 'Weekly Driving Report'}</Text>
+      <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 }}>{t('History', 'Riwayat')}</Text>
+      <Text style={{ color: palette.muted, fontSize: 12.5 }}>{mode === 'timeline' ? t('Daily Driving Report', 'Laporan Berkendara Harian') : t('Weekly Driving Report', 'Laporan Berkendara Mingguan')}</Text>
     </View>
     <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: palette.line }}>
       {([
@@ -161,7 +161,7 @@ export function RoutesPanel(props: SheetProps) {
               flexDirection: 'row', alignItems: 'center', gap: 7,
               paddingVertical: 5, paddingLeft: 5, paddingRight: 13,
               borderRadius: 99,
-              backgroundColor: active ? palette.ink : palette.soft,
+              backgroundColor: active ? palette.teal : palette.soft,
             }, pressed && { opacity: 0.8 }]}
           >
             <View>
@@ -184,9 +184,9 @@ export function RoutesPanel(props: SheetProps) {
             accessibilityState={{ selected: active }}
             onPress={() => setSelectedDay(day.dateKey)}
             style={({ pressed }) => [{
-              flex: 1, minHeight: 58, paddingVertical: 6, borderRadius: 8,
-              alignItems: 'center', justifyContent: 'center', gap: 2,
-              backgroundColor: active ? palette.ink : 'transparent',
+              flex: 1, minHeight: 54, paddingVertical: 6, borderRadius: 12,
+              alignItems: 'center', justifyContent: 'center', gap: 3,
+              backgroundColor: active ? palette.teal : 'transparent',
               opacity: pressed ? 0.8 : 1,
             }]}
           >
@@ -194,7 +194,7 @@ export function RoutesPanel(props: SheetProps) {
               {day.top === 'HARI INI' ? 'HARI' : day.top === 'TODAY' ? 'NOW' : day.top === 'KEMARIN' ? 'KMRN' : day.top.slice(0, 3)}
             </Text>
             <Text style={{ color: active ? palette.pureWhite : (hasActivity ? palette.ink : palette.muted), fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{day.num}</Text>
-            <View style={{ width: 4, height: 4, borderRadius: 2, marginTop: 1, backgroundColor: active ? palette.tealBright : (hasActivity ? palette.tealAccent : 'transparent') }} />
+            <View style={{ width: 4, height: 4, borderRadius: 2, marginTop: 1, backgroundColor: active ? palette.pureWhite : (hasActivity ? palette.tealAccent : 'transparent') }} />
           </Pressable>;
         })}
       </View>

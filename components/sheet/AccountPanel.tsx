@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Updates from 'expo-updates';
 import type { SheetProps } from './types';
@@ -90,9 +90,9 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
       {props.onCloseSettings && <Pressable accessibilityRole="button" accessibilityLabel={t('Close settings', 'Tutup setelan')} onPress={props.onCloseSettings} style={({ pressed }) => [{ width: 36, height: 36, borderRadius: 10, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.65 : 1 }]}><AppIcon name="close" size={20} color={palette.ink} /></Pressable>}
     </View>
 
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 13, borderRadius: 12, backgroundColor: props.sharing ? palette.mint : palette.soft }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, backgroundColor: props.sharing ? palette.mint : palette.soft }}>
       <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: props.sharing ? palette.tealAccent : palette.muted }} />
-      <View style={{ flex: 1, minWidth: 0 }}><Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>{props.sharing ? t('Location is shared', 'Lokasi dibagikan') : t('Location is paused', 'Lokasi dijeda')}</Text><Text style={{ color: palette.secondary, fontSize: 11.5, marginTop: 1 }}>{props.sharing ? props.backgroundSharing ? t('Also active in background', 'Aktif juga di latar belakang') : t('While the app is open', 'Saat aplikasi terbuka') : t('Only you can turn it back on', 'Aktifkan lagi kapan saja')}</Text></View>
+      <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>{props.sharing ? t('Location sharing active', 'Berbagi lokasi aktif') : t('Location sharing paused', 'Berbagi lokasi dijeda')}</Text>
     </View>
 
     <View>
@@ -149,7 +149,7 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
     <View>
       <SettingsSectionLabel title={t('App', 'Aplikasi')} />
       <Card flush>
-        <SettingsRow icon="refresh-outline" tone="neutral" title={t('Apply Update', 'Terapkan Update')} detail={updateNote || t('Tap to check & apply OTA update', 'Ketuk untuk cek & pasang update')} onPress={applyUpdate} disabled={updating} />
+        <SettingsRow icon="refresh-outline" tone="neutral" title={t('Check for updates', 'Periksa pembaruan')} detail={updateNote || undefined} onPress={applyUpdate} disabled={updating} />
       </Card>
     </View>
 
@@ -180,61 +180,92 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
       </View>
 
       <View>
-        <SettingsSectionLabel title={t('Personal details', 'Data pribadi')} />
-        <View style={{ borderRadius: 16, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, overflow: 'hidden' }}>
-          <View style={{ padding: 14, gap: 6 }}>
-            <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>{t('Display Name', 'Nama Tampilan')}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <TextInput style={[field, { flex: 1, borderRadius: 10, borderWidth: 0, backgroundColor: palette.soft }]} value={name} onChangeText={setName} placeholder={t('Your name', 'Nama kamu')} placeholderTextColor={palette.muted} maxLength={40} />
-              <Pressable
-                accessibilityRole="button"
-                disabled={props.busy || !name.trim() || name.trim() === me?.nickname}
-                onPress={() => props.onRenameMember(name)}
-                style={({ pressed }) => [{ minHeight: 44, paddingHorizontal: 16, borderRadius: 10, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center', opacity: props.busy || !name.trim() || name.trim() === me?.nickname ? 0.3 : pressed ? 0.75 : 1 }]}
-              >
-                <Text style={{ color: palette.white, fontSize: 13.5, fontWeight: '700' }}>{t('Save', 'Simpan')}</Text>
-              </Pressable>
+        <SettingsSectionLabel title={t('Personal info', 'Informasi pribadi')} />
+        <Card flush>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
+            <AppIcon name="person-outline" size={20} color={palette.secondary} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>{t('Display Name', 'Nama tampilan')}</Text>
+              <TextInput style={{ color: palette.secondary, fontSize: 14, paddingVertical: 2 }} value={name} onChangeText={setName} placeholder={t('Your name', 'Nama kamu')} placeholderTextColor={palette.muted} maxLength={40} />
             </View>
           </View>
-          <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 14 }} />
-          <View style={{ padding: 14, gap: 6 }}>
-            <Text style={{ color: palette.muted, fontSize: 12, fontWeight: '600' }}>{t('Phone & WhatsApp', 'Nomor Telepon & WhatsApp')}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <TextInput style={[field, { flex: 1, borderRadius: 10, borderWidth: 0, backgroundColor: palette.soft }]} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder="08... / +62..." placeholderTextColor={palette.muted} maxLength={20} />
-              <Pressable accessibilityRole="button" disabled={props.busy || phone.trim() === (props.phones[props.userId] || '')} onPress={() => props.onSaveContactPhone(phone)} style={({ pressed }) => [{ minHeight: 44, paddingHorizontal: 16, borderRadius: 10, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center', opacity: props.busy || phone.trim() === (props.phones[props.userId] || '') ? 0.3 : pressed ? 0.75 : 1 }]}>
-                <Text style={{ color: palette.white, fontSize: 13.5, fontWeight: '700' }}>{t('Save', 'Simpan')}</Text>
-              </Pressable>
+          <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 46 }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
+            <AppIcon name="logo-whatsapp" size={20} color={palette.secondary} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>{t('WhatsApp Number', 'Nomor WhatsApp')}</Text>
+              <TextInput style={{ color: palette.secondary, fontSize: 14, paddingVertical: 2 }} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder="+62 ..." placeholderTextColor={palette.muted} maxLength={20} />
             </View>
           </View>
-        </View>
+          <View style={{ paddingHorizontal: 14, paddingBottom: 14, paddingTop: 4 }}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={props.busy || ((!name.trim() || name.trim() === me?.nickname) && phone.trim() === (props.phones[props.userId] || ''))}
+              onPress={() => {
+                if (name.trim() && name.trim() !== me?.nickname) props.onRenameMember(name);
+                if (phone.trim() !== (props.phones[props.userId] || '')) props.onSaveContactPhone(phone);
+              }}
+              style={({ pressed }) => [{
+                minHeight: 44, borderRadius: 12, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center',
+                opacity: props.busy || ((!name.trim() || name.trim() === me?.nickname) && phone.trim() === (props.phones[props.userId] || '')) ? 0.45 : pressed ? 0.8 : 1,
+              }]}
+            >
+              <Text style={{ color: palette.pureWhite, fontSize: 14.5, fontWeight: '700' }}>{t('Save changes', 'Simpan perubahan')}</Text>
+            </Pressable>
+          </View>
+        </Card>
       </View>
 
       <View>
         <SettingsSectionLabel title={t('Language', 'Bahasa')} />
-        <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 12, padding: 3, gap: 3 }}>
-          <Pressable accessibilityRole="tab" accessibilityState={{ selected: lang === 'en' }} onPress={() => setLang('en')} style={{ flex: 1, minHeight: 40, borderRadius: 9, backgroundColor: lang === 'en' ? palette.white : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: lang === 'en' ? palette.ink : palette.muted, fontSize: 13.5, fontWeight: lang === 'en' ? '700' : '500' }}>English</Text>
+        <Card flush>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setLang(lang === 'id' ? 'en' : 'id')}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13, backgroundColor: pressed ? palette.soft : palette.white }]}
+          >
+            <AppIcon name="globe-outline" size={20} color={palette.secondary} />
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: palette.ink, fontSize: 14.5, fontWeight: '700' }}>{t('Language', 'Bahasa')}</Text>
+              <Text style={{ color: palette.muted, fontSize: 12.5, marginTop: 1 }}>{lang === 'id' ? 'Bahasa Indonesia' : 'English'}</Text>
+            </View>
+            <AppIcon name="chevron-forward" size={16} color={palette.muted} />
           </Pressable>
-          <Pressable accessibilityRole="tab" accessibilityState={{ selected: lang === 'id' }} onPress={() => setLang('id')} style={{ flex: 1, minHeight: 40, borderRadius: 9, backgroundColor: lang === 'id' ? palette.white : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: lang === 'id' ? palette.ink : palette.muted, fontSize: 13.5, fontWeight: lang === 'id' ? '700' : '500' }}>Bahasa Indonesia</Text>
-          </Pressable>
-        </View>
+        </Card>
       </View>
 
-      <Pressable accessibilityRole="button" disabled={props.busy} onPress={props.onSignOut} style={({ pressed }) => [{ minHeight: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.coralSoft, opacity: pressed || props.busy ? 0.7 : 1 }]}>
-        <Text style={{ color: palette.coral, fontSize: 15, fontWeight: '700' }}>{t('Sign Out', 'Keluar Akun')}</Text>
-      </Pressable>
+      <Card flush>
+        <Pressable accessibilityRole="button" disabled={props.busy} onPress={props.onSignOut} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, minHeight: 50, backgroundColor: pressed ? palette.coralSoft : palette.white, opacity: props.busy ? 0.6 : 1 }]}>
+          <AppIcon name="log-out-outline" size={20} color={palette.coral} />
+          <Text style={{ color: palette.coral, fontSize: 15, fontWeight: '700' }}>{t('Sign Out', 'Keluar')}</Text>
+        </Pressable>
+      </Card>
     </>}
 
     {view === 'invite' && <Card>
-      <Text style={{ color: palette.muted, fontSize: 12.5, fontWeight: '500' }}>{t('Share this code', 'Bagikan kode ini')}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 8, marginBottom: 14, backgroundColor: palette.canvas, borderRadius: 12, paddingLeft: 14, paddingRight: 8, paddingVertical: 10 }}>
-        <Text selectable style={{ color: palette.ink, fontSize: 20, fontWeight: '700', letterSpacing: 1.5, fontVariant: ['tabular-nums'] }}>{props.group.invite_code}</Text>
-        <Pressable accessibilityRole="button" onPress={copyCode} style={({ pressed }) => [{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: palette.teal, opacity: pressed ? 0.72 : 1 }]}>
-          <Text style={{ color: palette.white, fontSize: 13, fontWeight: '600' }}>{copied ? t('Copied', 'Disalin') : t('Copy', 'Salin')}</Text>
+      <Text style={{ color: palette.secondary, fontSize: 14, textAlign: 'center', lineHeight: 20, marginBottom: 16 }}>
+        {t('Share this code with people you trust.', 'Bagikan kode ini dengan orang yang kamu percaya.')}
+      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 16, backgroundColor: palette.mint, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14 }}>
+        <Text selectable style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: 1.5, fontVariant: ['tabular-nums'] }}>{props.group.invite_code}</Text>
+        <Pressable accessibilityRole="button" onPress={copyCode} style={({ pressed }) => [{ width: 38, height: 38, borderRadius: 10, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 }]}>
+          <AppIcon name={copied ? 'checkmark' : 'copy-outline'} size={18} color={palette.teal} />
         </Pressable>
       </View>
-      {owner && <Action label={t('Rotate Invite Code', 'Ganti Kode Undangan')} secondary disabled={props.busy} onPress={() => showDialog({ title: t('Rotate invite code?', 'Ganti kode undangan?'), message: t('The old code will stop working immediately.', 'Kode lama tidak akan berlaku lagi.'), tone: 'warning', confirmLabel: t('Rotate', 'Ganti'), onConfirm: props.onRotateCode })} />}
+      <View style={{ gap: 10 }}>
+        <Pressable accessibilityRole="button" onPress={copyCode} style={({ pressed }) => [{ minHeight: 46, borderRadius: 12, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 }]}>
+          <Text style={{ color: palette.pureWhite, fontSize: 15, fontWeight: '700' }}>{copied ? t('Code copied', 'Kode disalin') : t('Copy code', 'Salin kode')}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => Share.share({ message: `Gabung lingkaran "${props.group.name}" di SoulMaps pakai kode: ${props.group.invite_code}` }).catch(() => {})}
+          style={({ pressed }) => [{ minHeight: 46, borderRadius: 12, backgroundColor: pressed ? palette.mint : palette.white, borderWidth: 1.5, borderColor: palette.teal, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }]}
+        >
+          <AppIcon name="share-social-outline" size={18} color={palette.teal} />
+          <Text style={{ color: palette.teal, fontSize: 15, fontWeight: '700' }}>{t('Share invite', 'Bagikan undangan')}</Text>
+        </Pressable>
+        {owner && <Action label={t('Rotate Invite Code', 'Ganti Kode Undangan')} secondary disabled={props.busy} onPress={() => showDialog({ title: t('Rotate invite code?', 'Ganti kode undangan?'), message: t('The old code will stop working immediately.', 'Kode lama tidak akan berlaku lagi.'), tone: 'warning', confirmLabel: t('Rotate', 'Ganti'), onConfirm: props.onRotateCode })} />}
+      </View>
     </Card>}
 
     {view === 'group' && <View style={{ gap: 16 }}>

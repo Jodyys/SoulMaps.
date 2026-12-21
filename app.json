@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "SoulMaps",
+    "name": "Soulmaps",
     "icon": "./assets/soulmaps-icon.png",
     "splash": {
       "image": "./assets/soulmaps-splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0B4B4C"
+      "backgroundColor": "#03544E"
     },
     "owner": "jodyys",
     "slug": "soulmaps",
@@ -29,7 +29,7 @@
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/soulmaps-icon.png",
-        "backgroundColor": "#0B4B4C"
+        "backgroundColor": "#03544E"
       }
     },
     "plugins": [
@@ -47,7 +47,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0B4B4C",
+          "backgroundColor": "#03544E",
           "image": "./assets/soulmaps-splash.png",
           "imageWidth": 164
         }

@@ -7,7 +7,7 @@ import { palette } from './ui';
 const VIDEO_ASSET = require('../../assets/ciku_pet_video.mp4');
 const FALLBACK_IMG = require('../../assets/pet-cat.jpg');
 
-function buildVideoHtml(dataUri: string) {
+function buildVideoHtml(dataUri: string, bg: string) {
   return `<!doctype html>
 <html>
 <head>
@@ -15,12 +15,11 @@ function buildVideoHtml(dataUri: string) {
 <style>
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    background: transparent; overflow: hidden;
+    background: ${bg}; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
   }
   video {
     width: 100%; height: 100%; object-fit: contain;
-    background: transparent;
     mix-blend-mode: multiply;
     pointer-events: none;
   }
@@ -32,7 +31,7 @@ function buildVideoHtml(dataUri: string) {
 </html>`;
 }
 
-export function PetModel3D({ height = 220 }: { height?: number }) {
+export function PetModel3D({ height = 220, bg = '#FFFFFF' }: { height?: number; bg?: string }) {
   const [html, setHtml] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -52,7 +51,7 @@ export function PetModel3D({ height = 220 }: { height?: number }) {
         }
         const b64 = await new File(fileUri).base64();
         if (!alive) return;
-        setHtml(buildVideoHtml(`data:video/mp4;base64,${b64}`));
+        setHtml(buildVideoHtml(`data:video/mp4;base64,${b64}`, bg));
       } catch {
         if (alive) setFailed(true);
       }
@@ -72,7 +71,7 @@ export function PetModel3D({ height = 220 }: { height?: number }) {
     </View>;
   }
 
-  return <View style={{ width: '100%', height, overflow: 'hidden', backgroundColor: 'transparent' }}>
+  return <View style={{ width: '100%', height, overflow: 'hidden', backgroundColor: bg }}>
     <WebView
       source={{ html }}
       originWhitelist={['*']}
@@ -81,7 +80,7 @@ export function PetModel3D({ height = 220 }: { height?: number }) {
       allowsInlineMediaPlayback
       scrollEnabled={false}
       bounces={false}
-      style={{ flex: 1, backgroundColor: 'transparent' }}
+      style={{ flex: 1, backgroundColor: bg }}
     />
   </View>;
 }

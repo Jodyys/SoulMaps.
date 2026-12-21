@@ -14,13 +14,18 @@ import { supabase } from '../../lib/supabase';
 import { fetchWeather, type WeatherInfo } from '../../lib/weather';
 import { recordPhoneDrivingUse } from '../../lib/drivingReport';
 
-const STATUS_PRESETS = ['Lagi kerja', 'Di jalan', 'Istirahat', 'Sibuk'] as const;
+const STATUS_PRESETS: { icon: IconName; label: string }[] = [
+  { icon: 'briefcase-outline', label: 'Lagi kerja' },
+  { icon: 'car-outline', label: 'Di jalan' },
+  { icon: 'cafe-outline', label: 'Istirahat' },
+  { icon: 'pause-outline', label: 'Sibuk' },
+];
 
 const quickNotes: { icon: IconName; color: string; label: string; message: string }[] = [
-  { icon: 'heart', color: palette.coral, label: 'Sayang kamu', message: 'Sayang kamu!' },
-  { icon: 'shield-checkmark', color: palette.teal, label: 'Hati-hati', message: 'Hati-hati ya!' },
-  { icon: 'car', color: palette.teal, label: 'Aku otw', message: 'Aku otw!' },
-  { icon: 'call', color: palette.teal, label: 'Telepon aku', message: 'Telepon aku ya!' },
+  { icon: 'heart-outline', color: palette.teal, label: 'Sayang kamu', message: 'Sayang kamu!' },
+  { icon: 'shield-checkmark-outline', color: palette.teal, label: 'Hati-hati', message: 'Hati-hati ya!' },
+  { icon: 'send-outline', color: palette.teal, label: 'Aku otw', message: 'Aku otw!' },
+  { icon: 'call-outline', color: palette.teal, label: 'Telepon', message: 'Telepon aku ya!' },
 ];
 
 function formatClock24(iso: string) {
@@ -52,6 +57,7 @@ export function CirclePanel(props: SheetProps) {
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(() => Number(localStorage.getItem(PING_COOLDOWN_KEY) || 0));
   const [section, setSection] = useState<'members' | 'kabar' | 'pets'>('members');
+  const [activityOpen, setActivityOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(timer); }, []);
   const [memberRoadDistances, setMemberRoadDistances] = useState<Record<string, number | null>>({});
@@ -297,57 +303,41 @@ export function CirclePanel(props: SheetProps) {
         </Text>
       )}
 
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ borderRadius: 16, backgroundColor: palette.white, overflow: 'hidden' }}>
         <Pressable
           accessibilityRole="button"
           onPress={() => { if (activeTripPlace) props.onSendPing(`TRIP_CANCEL:${activeTripPlace.id}`); else { setReminderPickerOpen(false); setTripPickerOpen(!tripPickerOpen); } }}
-          style={({ pressed }) => [{
-            flex: 1, padding: 12, borderRadius: 14,
-            backgroundColor: activeTripPlace ? palette.mint : pressed ? palette.soft : palette.white,
-            borderWidth: 1, borderColor: activeTripPlace || tripPickerOpen ? palette.teal : palette.line,
-            gap: 8,
-          }]}
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13, backgroundColor: pressed ? palette.soft : palette.white }]}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: activeTripPlace ? palette.teal : palette.mint, alignItems: 'center', justifyContent: 'center' }}>
-              <AppIcon name="compass" size={17} color={activeTripPlace ? palette.pureWhite : palette.teal} />
-            </View>
-            {activeTripPlace && <Text style={{ color: palette.coral, fontSize: 11.5, fontWeight: '700' }}>Selesai</Text>}
-          </View>
-          <View>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>
-              {activeTripPlace ? `Ke ${activeTripPlace.name}` : 'Bagikan perjalanan'}
+          <AppIcon name="compass-outline" size={20} color={palette.ink} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14.5, fontWeight: '700' }}>
+              {activeTripPlace ? `Menuju ${activeTripPlace.name}` : 'Bagikan perjalanan'}
             </Text>
-            <Text numberOfLines={1} style={{ color: activeTripPlace ? palette.teal : palette.muted, fontSize: 11.5, marginTop: 2 }}>
-              {activeTripPlace ? 'Sedang dibagikan' : 'Selesai saat tiba'}
+            <Text numberOfLines={1} style={{ color: activeTripPlace ? palette.teal : palette.muted, fontSize: 12, marginTop: 1 }}>
+              {activeTripPlace ? 'Sedang dibagikan · ketuk untuk selesai' : 'Selesai saat tiba'}
             </Text>
           </View>
+          <AppIcon name={activeTripPlace ? 'close-circle' : tripPickerOpen ? 'chevron-down' : 'chevron-forward'} size={17} color={activeTripPlace ? palette.coral : palette.muted} />
         </Pressable>
+
+        <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 46 }} />
 
         <Pressable
           accessibilityRole="button"
           onPress={() => { if (pendingReminder) cancelReminder(); else { setTripPickerOpen(false); setReminderPickerOpen(!reminderPickerOpen); } }}
-          style={({ pressed }) => [{
-            flex: 1, padding: 12, borderRadius: 14,
-            backgroundColor: pendingReminder ? palette.mint : pressed ? palette.soft : palette.white,
-            borderWidth: 1, borderColor: pendingReminder || reminderPickerOpen ? palette.teal : palette.line,
-            gap: 8,
-          }]}
+          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13, backgroundColor: pressed ? palette.soft : palette.white }]}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: pendingReminder ? palette.teal : palette.soft, alignItems: 'center', justifyContent: 'center' }}>
-              <AppIcon name="alarm-outline" size={17} color={pendingReminder ? palette.pureWhite : palette.ink} />
-            </View>
-            {pendingReminder && <Text style={{ color: palette.coral, fontSize: 11.5, fontWeight: '700' }}>Batal</Text>}
-          </View>
-          <View>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>
-              {pendingReminder ? `Pukul ${formatClock24(pendingReminder.due_at)}` : 'Pengingat tiba'}
+          <AppIcon name="notifications-outline" size={20} color={palette.ink} />
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14.5, fontWeight: '700' }}>
+              {pendingReminder ? `Pengingat pukul ${formatClock24(pendingReminder.due_at)}` : 'Pengingat tiba'}
             </Text>
-            <Text numberOfLines={1} style={{ color: pendingReminder ? palette.teal : palette.muted, fontSize: 11.5, marginTop: 2 }}>
-              {pendingReminder ? (props.places.find(place => place.id === pendingReminder.place_id)?.name || 'Tujuan') : 'Cek jika belum sampai'}
+            <Text numberOfLines={1} style={{ color: pendingReminder ? palette.teal : palette.muted, fontSize: 12, marginTop: 1 }}>
+              {pendingReminder ? 'Ketuk untuk batal' : 'Cek jika belum sampai'}
             </Text>
           </View>
+          <AppIcon name={pendingReminder ? 'close-circle' : reminderPickerOpen ? 'chevron-down' : 'chevron-forward'} size={17} color={pendingReminder ? palette.coral : palette.muted} />
         </Pressable>
       </View>
 
@@ -400,17 +390,9 @@ export function CirclePanel(props: SheetProps) {
             onPress={() => props.onMemberSelect(partner.user_id)}
             style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12, backgroundColor: pressed ? palette.soft : palette.white }]}
           >
-            <View style={{ alignItems: 'center' }}>
-              <View>
-                <Avatar member={partner} uri={props.avatars[partner.user_id]} size={56} ring={partnerMeta.fresh ? palette.tealBright : palette.offline} inactive={!partnerMeta.fresh} />
-                <View style={{ position: 'absolute', right: 0, top: 0, width: 13, height: 13, borderRadius: 6.5, backgroundColor: partnerMeta.fresh ? palette.live : palette.offline, borderWidth: 2, borderColor: palette.white }} />
-              </View>
-              {typeof partnerMeta.point?.battery_pct === 'number' && (
-                <View style={{ marginTop: -10, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: partnerMeta.point.battery_charging ? palette.mint : partnerMeta.lowBattery ? palette.coralSoft : palette.white, borderWidth: 1, borderColor: partnerMeta.point.battery_charging ? palette.live : partnerMeta.lowBattery ? palette.coral : palette.line, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
-                  <AppIcon name={partnerMeta.point.battery_charging ? 'battery-charging' : partnerMeta.lowBattery ? 'battery-dead' : partnerMeta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={12} color={partnerMeta.point.battery_charging ? palette.live : partnerMeta.lowBattery ? palette.coral : palette.teal} />
-                  <Text style={{ color: partnerMeta.point.battery_charging ? palette.teal : partnerMeta.lowBattery ? palette.coral : palette.ink, fontSize: 10.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
-                </View>
-              )}
+            <View>
+              <Avatar member={partner} uri={props.avatars[partner.user_id]} size={56} ring={partnerMeta.fresh ? palette.tealBright : palette.offline} inactive={!partnerMeta.fresh} />
+              <View style={{ position: 'absolute', right: 0, bottom: 0, width: 14, height: 14, borderRadius: 7, backgroundColor: partnerMeta.fresh ? palette.live : palette.offline, borderWidth: 2.5, borderColor: palette.white }} />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -423,26 +405,34 @@ export function CirclePanel(props: SheetProps) {
               </View>
               <Text numberOfLines={1} style={{ color: partnerMeta.fresh && partnerMeta.speed >= 3 ? palette.teal : palette.secondary, fontSize: 13.5, fontWeight: '500', marginTop: 2 }}>{partnerMeta.status}</Text>
             </View>
+            {typeof partnerMeta.point?.battery_pct === 'number' && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: partnerMeta.lowBattery ? palette.coralSoft : palette.mint }}>
+                <AppIcon name={partnerMeta.point.battery_charging ? 'battery-charging' : partnerMeta.lowBattery ? 'battery-dead' : partnerMeta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={13} color={partnerMeta.lowBattery ? palette.coral : palette.teal} />
+                <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.teal, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
+              </View>
+            )}
           </Pressable>
 
           {partnerTripPlace && <View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 5 }}><Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>{partner.nickname} menuju {partnerTripPlace.name}</Text><Text style={{ color: palette.secondary, fontSize: 12 }}>{tripDistanceKm === null ? 'Menghitung jarak jalan…' : `${tripDistanceKm.toFixed(1)} km tersisa · sekitar ${tripEtaMinutes} menit`}</Text></View>}
-          {(partnerMeta.distanceLabel || partnerWeather) && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 16, paddingBottom: 14 }}>
-            {partnerMeta.distanceLabel ? (
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 5 }}>
+          {(partnerMeta.distanceLabel || partnerWeather) && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 14 }}>
+            {partnerMeta.distanceLabel && (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                <AppIcon name="location-outline" size={16} color={palette.ink} />
                 <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text>
-                <Text style={{ color: palette.muted, fontSize: 11 }}>{partnerMeta.distanceSource}</Text>
               </View>
-            ) : <View />}
+            )}
+            {partnerMeta.distanceLabel && partnerWeather && <View style={{ width: 1, height: 16, backgroundColor: palette.line }} />}
             {partnerWeather && (
-              <View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, backgroundColor: partnerWeather.isRain ? palette.mint : palette.soft }}>
-                <Text style={{ color: partnerWeather.isRain ? palette.teal : palette.secondary, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: palette.mint }}>
+                <AppIcon name={partnerWeather.isRain ? 'rainy-outline' : 'partly-sunny-outline'} size={15} color={palette.teal} />
+                <Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
                   {partnerWeather.tempC}°C · {partnerWeather.label}
                 </Text>
               </View>
             )}
           </View>}
 
-          <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 14 }}>
+          <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: 14 }}>
             {([
               { kind: 'route', icon: 'navigate', label: t('Route', 'Rute'), primary: true },
               { kind: 'pickup', icon: 'car', label: t('Pick up', 'Jemput'), primary: false },
@@ -460,13 +450,12 @@ export function CirclePanel(props: SheetProps) {
               }}
               style={({ pressed }) => [{
                 flex: 1, minHeight: 42, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-                backgroundColor: action.primary ? palette.teal : pressed ? palette.soft : palette.white,
-                borderWidth: action.primary ? 0 : 1, borderColor: palette.line,
+                backgroundColor: action.primary ? palette.teal : pressed ? palette.soft : 'transparent',
                 opacity: action.primary && pressed ? 0.85 : 1,
               }]}
             >
               <AppIcon name={action.icon} size={16} color={action.primary ? palette.pureWhite : palette.ink} />
-              <Text style={{ color: action.primary ? palette.pureWhite : palette.ink, fontSize: 13, fontWeight: '700' }}>{action.label}</Text>
+              <Text style={{ color: action.primary ? palette.pureWhite : palette.ink, fontSize: 13.5, fontWeight: '700' }}>{action.label}</Text>
             </Pressable>)}
           </View>
         </View>
@@ -482,7 +471,7 @@ export function CirclePanel(props: SheetProps) {
         </Card>
       )}
 
-      {others.length > 0 && <View style={{ marginTop: 4 }}><SectionTitle title={t('Also here', 'Juga di sini')} /><Card flush>
+      {others.length > 0 && <Card flush>
         {others.map((member, index) => {
           const isMe = member.user_id === props.userId;
           const meta = memberMeta(member.user_id, isMe);
@@ -495,25 +484,27 @@ export function CirclePanel(props: SheetProps) {
               style={({ pressed }) => [{ minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: pressed ? palette.soft : palette.white }]}
             >
               <View>
-                <Avatar member={member} uri={props.avatars[member.user_id]} size={40} inactive={!meta.fresh} />
-                <View style={{ position: 'absolute', right: -1, bottom: -1, width: 11, height: 11, borderRadius: 6, backgroundColor: meta.fresh ? palette.live : palette.offline, borderWidth: 2, borderColor: palette.white }} />
+                <Avatar member={member} uri={props.avatars[member.user_id]} size={44} inactive={!meta.fresh} />
+                <View style={{ position: 'absolute', right: -1, bottom: -1, width: 12, height: 12, borderRadius: 6, backgroundColor: meta.fresh ? palette.live : palette.offline, borderWidth: 2, borderColor: palette.white }} />
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 15, fontWeight: '600', letterSpacing: -0.2 }}>
+                <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 15.5, fontWeight: '700', letterSpacing: -0.2 }}>
                   {member.nickname}{isMe ? ` (${t('You', 'Kamu')})` : ''}
                 </Text>
                 <Text numberOfLines={1} style={{ color: meta.fresh && meta.speed >= 3 ? palette.teal : palette.muted, fontSize: 12.5, marginTop: 1 }}>
                   {meta.status}
                 </Text>
               </View>
-              <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                {meta.distanceLabel && <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{meta.distanceLabel} <Text style={{ color: palette.muted, fontSize: 10, fontWeight: '400' }}>· {meta.distanceSource}</Text></Text>}
-                {typeof meta.point?.battery_pct === 'number' && <Text style={{ color: meta.lowBattery ? palette.coral : palette.muted, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{meta.point.battery_pct}%</Text>}
-              </View>
+              {typeof meta.point?.battery_pct === 'number' && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: meta.lowBattery ? palette.coralSoft : palette.mint }}>
+                  <AppIcon name={meta.point.battery_charging ? 'battery-charging' : meta.lowBattery ? 'battery-dead' : meta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={12} color={meta.lowBattery ? palette.coral : palette.teal} />
+                  <Text style={{ color: meta.lowBattery ? palette.coral : palette.teal, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{meta.point.battery_pct}%</Text>
+                </View>
+              )}
             </Pressable>
           </View>;
         })}
-      </Card></View>}
+      </Card>}
     </View>}
 
     {section === 'pets' && <PetsSection groupId={props.group.id} memberName={meMember?.nickname || 'Anggota'} onSendPing={props.onSendPing} />}
@@ -522,17 +513,19 @@ export function CirclePanel(props: SheetProps) {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
         {STATUS_PRESETS.map(status => (
           <Pressable
-            key={status}
+            key={status.label}
             accessibilityRole="button"
             disabled={pingLocked}
-            onPress={() => sendPingLimited(`STATUS: ${status}`)}
+            onPress={() => sendPingLimited(`STATUS: ${status.label}`)}
             style={({ pressed }) => [{
-              minHeight: 36, paddingHorizontal: 13, borderRadius: 999, justifyContent: 'center',
+              minHeight: 38, paddingHorizontal: 13, borderRadius: 999,
+              flexDirection: 'row', alignItems: 'center', gap: 6,
               backgroundColor: pressed ? palette.line : palette.mint,
               opacity: pingLocked ? 0.45 : 1,
             }]}
           >
-            <Text style={{ color: palette.teal, fontSize: 13, fontWeight: '700' }}>{status}</Text>
+            <AppIcon name={status.icon} size={15} color={palette.teal} />
+            <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{status.label}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -540,7 +533,7 @@ export function CirclePanel(props: SheetProps) {
     {section === 'kabar' && <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
         <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 }}>
-          {remainingSec > 0 ? t(`Wait ${remainingSec}s`, `Tunggu ${remainingSec}d`) : t('Quick Note', 'Kirim Kabar')}
+          {remainingSec > 0 ? t(`Wait ${remainingSec}s`, `Tunggu ${remainingSec}d`) : t('Quick Note', 'Pesan cepat')}
         </Text>
       </View>
 
@@ -553,40 +546,42 @@ export function CirclePanel(props: SheetProps) {
           style={({ pressed }) => [{
             minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 6,
             paddingHorizontal: 13, borderRadius: 999,
-            backgroundColor: pressed ? palette.line : palette.soft,
+            backgroundColor: pressed ? palette.line : palette.mint,
             opacity: pingLocked ? 0.45 : 1,
           }]}
         >
           <AppIcon name={item.icon} size={15} color={item.color} />
-          <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '600' }}>{item.label}</Text>
+          <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{item.label}</Text>
         </Pressable>)}
       </ScrollView>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, borderRadius: 12, paddingLeft: 14, paddingRight: 6, minHeight: 48 }}>
-        <TextInput
-          accessibilityLabel={t('Write a short message', 'Tulis pesan singkat')}
-          value={note}
-          onChangeText={setNote}
-          onSubmitEditing={sendNote}
-          returnKeyType="send"
-          maxLength={100}
-          placeholder={t('Send a quick note...', 'Tulis kabar singkat...')}
-          placeholderTextColor={palette.muted}
-          style={{ flex: 1, color: palette.ink, fontSize: 15, paddingVertical: 10 }}
-        />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ flex: 1, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.lineStrong, borderRadius: 999, paddingHorizontal: 16, minHeight: 46, justifyContent: 'center' }}>
+          <TextInput
+            accessibilityLabel={t('Write a short message', 'Tulis pesan singkat')}
+            value={note}
+            onChangeText={setNote}
+            onSubmitEditing={sendNote}
+            returnKeyType="send"
+            maxLength={100}
+            placeholder={t('Write a message...', 'Tulis pesan...')}
+            placeholderTextColor={palette.muted}
+            style={{ color: palette.ink, fontSize: 15, paddingVertical: 8 }}
+          />
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('Send note', 'Kirim kabar')}
           disabled={!note.trim() || pingLocked}
           onPress={sendNote}
           style={({ pressed }) => [{
-            width: 36, height: 36, borderRadius: 10,
+            width: 46, height: 46, borderRadius: 23,
             backgroundColor: note.trim() && !pingLocked ? palette.teal : palette.soft,
             alignItems: 'center', justifyContent: 'center',
             opacity: pressed ? 0.8 : 1,
           }]}
         >
-          <AppIcon name="send" size={16} color={note.trim() && !pingLocked ? palette.pureWhite : palette.muted} />
+          <AppIcon name="send" size={18} color={note.trim() && !pingLocked ? palette.pureWhite : palette.muted} />
         </Pressable>
       </View>
     </View>}
@@ -620,22 +615,30 @@ export function CirclePanel(props: SheetProps) {
         </>}
       </Card>
     </View>}
-    {section === 'members' && <View style={{ gap: 10 }}>
-      <SectionTitle title="Ringkasan hari ini" />
-      <Card flush>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 13 }}>
+    {section === 'members' && <Card flush>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setActivityOpen(!activityOpen)}
+        style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 14, backgroundColor: pressed ? palette.soft : palette.white }]}
+      >
+        <AppIcon name="calendar-outline" size={20} color={palette.teal} />
+        <Text style={{ flex: 1, color: palette.ink, fontSize: 15, fontWeight: '700' }}>Aktivitas hari ini</Text>
+        <AppIcon name={activityOpen ? 'chevron-down' : 'chevron-forward'} size={17} color={palette.muted} />
+      </Pressable>
+      {activityOpen && <>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12, borderTopWidth: 1, borderColor: palette.line }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
             <View>
-              <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{todayPlaces.size}</Text>
+              <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{todayPlaces.size}</Text>
               <Text style={{ color: palette.muted, fontSize: 11.5 }}>Tempat</Text>
             </View>
-            <View style={{ width: 1, height: 24, backgroundColor: palette.line }} />
+            <View style={{ width: 1, height: 22, backgroundColor: palette.line }} />
             <View>
-              <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{todayEvents.length}</Text>
+              <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{todayEvents.length}</Text>
               <Text style={{ color: palette.muted, fontSize: 11.5 }}>Tiba / pergi</Text>
             </View>
           </View>
-          <Text style={{ color: palette.muted, fontSize: 12 }}>Detail di tab Rute</Text>
+          <Text style={{ color: palette.muted, fontSize: 12 }}>Detail di tab Riwayat</Text>
         </View>
         {todayEvents.slice(0, 5).map(event => (
           <View key={event.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: 1, borderColor: palette.line }}>
@@ -646,7 +649,7 @@ export function CirclePanel(props: SheetProps) {
             <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>{formatClock24(event.occurred_at)}</Text>
           </View>
         ))}
-      </Card>
-    </View>}
+      </>}
+    </Card>}
   </View>;
 }
