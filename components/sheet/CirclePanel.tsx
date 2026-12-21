@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
 import { PetsSection } from './PetsSection';
+import { AvatarSparks, DoodleActionButton, DoodleIcon, type DoodleName } from './DoodleIcons';
 import { AppIcon, type IconName } from '../AppIcon';
 import { stayLabel } from '../../lib/stayDuration';
 import { friendlyPingText } from '../../lib/activityText';
@@ -14,18 +16,19 @@ import { supabase } from '../../lib/supabase';
 import { fetchWeather, type WeatherInfo } from '../../lib/weather';
 import { recordPhoneDrivingUse } from '../../lib/drivingReport';
 
-const STATUS_PRESETS: { icon: IconName; label: string }[] = [
-  { icon: 'briefcase-outline', label: 'Lagi kerja' },
-  { icon: 'car-outline', label: 'Di jalan' },
-  { icon: 'cafe-outline', label: 'Istirahat' },
-  { icon: 'pause-outline', label: 'Sibuk' },
+const STATUS_DOODLES: { icon: DoodleName; label: string }[] = [
+  { icon: 'work', label: 'Lagi kerja' },
+  { icon: 'road', label: 'Di jalan' },
+  { icon: 'rest', label: 'Istirahat' },
+  { icon: 'busy', label: 'Sibuk' },
 ];
 
-const quickNotes: { icon: IconName; color: string; label: string; message: string }[] = [
-  { icon: 'heart-outline', color: palette.teal, label: 'Sayang kamu', message: 'Sayang kamu!' },
-  { icon: 'shield-checkmark-outline', color: palette.teal, label: 'Hati-hati', message: 'Hati-hati ya!' },
-  { icon: 'send-outline', color: palette.teal, label: 'Aku otw', message: 'Aku otw!' },
-  { icon: 'call-outline', color: palette.teal, label: 'Telepon', message: 'Telepon aku ya!' },
+const QUICK_DOODLES: { icon: DoodleName; label: string; message: string; idle?: boolean }[] = [
+  { icon: 'safe', label: 'Aku aman', message: 'CHECKIN: Aku aman bub' },
+  { icon: 'love', label: 'Sayang\nkamu', message: 'Sayang kamu!', idle: true },
+  { icon: 'careful', label: 'Hati-hati', message: 'Hati-hati ya!' },
+  { icon: 'otw', label: 'Aku otw', message: 'Aku otw!', idle: true },
+  { icon: 'call', label: 'Telepon', message: 'Telepon aku ya!' },
 ];
 
 function formatClock24(iso: string) {
@@ -58,6 +61,9 @@ export function CirclePanel(props: SheetProps) {
   const [cooldownUntil, setCooldownUntil] = useState(() => Number(localStorage.getItem(PING_COOLDOWN_KEY) || 0));
   const [section, setSection] = useState<'members' | 'kabar' | 'pets'>('members');
   const [activityOpen, setActivityOpen] = useState(false);
+  const [shareSheetOpen, setShareSheetOpen] = useState(false);
+  const [showAllFeed, setShowAllFeed] = useState(false);
+  const insets = useSafeAreaInsets();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(timer); }, []);
   const [memberRoadDistances, setMemberRoadDistances] = useState<Record<string, number | null>>({});
@@ -256,130 +262,273 @@ export function CirclePanel(props: SheetProps) {
       </View>
     </View>
 
-    {section === 'kabar' && <View style={{ gap: 10 }}>
-      <SectionTitle title={t('Check on each other', 'Saling kabar')} />
+    {section === 'kabar' && <View style={{ gap: 16 }}>
       {checkInRequest && !checkInAnswered && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 12, backgroundColor: palette.mint }}>
-          <AppIcon name="notifications-outline" size={18} color={palette.teal} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, backgroundColor: palette.mint }}>
+          <DoodleIcon name="reminder" size={22} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>{t('Your circle asked for a check-in', 'Pasangan minta kabar darimu')}</Text>
             <Text style={{ color: palette.muted, fontSize: 12, marginTop: 1 }}>{formatWhen(checkInRequest.created_at)}</Text>
           </View>
         </View>
       )}
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Pressable
-          accessibilityRole="button"
-          disabled={pingLocked}
-          onPress={() => sendPingLimited('CHECKIN_REQUEST: Kamu lagi dimana bub!')}
-          style={({ pressed }) => [{
-            flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
-            paddingHorizontal: 12, borderRadius: 12, backgroundColor: pressed ? palette.mint : palette.white,
-            borderWidth: 1.5, borderColor: palette.teal,
-            opacity: pingLocked ? 0.45 : 1,
-          }]}
-        >
-          <AppIcon name="chatbubble-ellipses-outline" size={16} color={palette.teal} />
-          <Text style={{ color: palette.teal, fontSize: 14, fontWeight: '700' }}>Tanya kabar</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          disabled={pingLocked}
-          onPress={() => sendPingLimited('CHECKIN: Aku aman bub')}
-          style={({ pressed }) => [{
-            flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
-            paddingHorizontal: 12, borderRadius: 12, backgroundColor: palette.teal,
-            opacity: pingLocked ? 0.45 : pressed ? 0.85 : 1,
-          }]}
-        >
-          <AppIcon name="shield-checkmark-outline" size={17} color={palette.pureWhite} />
-          <Text style={{ color: palette.pureWhite, fontSize: 14, fontWeight: '700' }}>Aku aman</Text>
-        </Pressable>
+
+      {partner && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 14, borderRadius: 18, backgroundColor: '#EEF8F5' }}>
+          <View style={{ position: 'relative' }}>
+            <Avatar member={partner} uri={props.avatars[partner.user_id]} size={48} />
+            <AvatarSparks />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 16, fontWeight: '800', letterSpacing: -0.3 }}>{partner.nickname}</Text>
+            <Text numberOfLines={1} style={{ color: palette.secondary, fontSize: 13, marginTop: 2 }}>
+              {partnerStatusText || (activeTripPlace ? `Menuju ${activeTripPlace.name}` : 'Belum ada status')}
+            </Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            disabled={pingLocked}
+            onPress={() => sendPingLimited('CHECKIN_REQUEST: Kamu lagi dimana bub!')}
+            style={({ pressed }) => [{
+              flexDirection: 'row', alignItems: 'center', gap: 6,
+              paddingHorizontal: 13, paddingVertical: 9, borderRadius: 999,
+              backgroundColor: pressed ? '#DCF1EB' : 'rgba(255,255,255,0.65)',
+              borderWidth: 1.5, borderColor: palette.teal,
+              opacity: pingLocked ? 0.45 : 1,
+            }]}
+          >
+            <DoodleIcon name="chat" size={16} />
+            <Text style={{ color: palette.teal, fontSize: 13, fontWeight: '700' }}>Tanya kabar</Text>
+          </Pressable>
+        </View>
+      )}
+
+      <View style={{ gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
+          <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '800', letterSpacing: -0.3 }}>Kabar hari ini</Text>
+          {(props.pings.length > 1 || props.events.length > 1) && (
+            <Pressable accessibilityRole="button" onPress={() => setShowAllFeed(!showAllFeed)} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+              <Text style={{ color: palette.teal, fontSize: 13.5, fontWeight: '600' }}>{showAllFeed ? 'Tutup' : 'Lihat semua'}</Text>
+              <AppIcon name={showAllFeed ? 'chevron-up' : 'chevron-forward'} size={14} color={palette.teal} />
+            </Pressable>
+          )}
+        </View>
+
+        {recentPing || recentEvent ? (
+          <View>
+            {(showAllFeed ? props.pings.slice(0, 6) : recentPing ? [recentPing] : []).map((ping, idx) => {
+              const sender = props.members.find(m => m.user_id === ping.user_id);
+              return (
+                <View key={ping.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: idx > 0 ? StyleSheet.hairlineWidth : 0, borderTopColor: palette.line }}>
+                  <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#E7F6F2', alignItems: 'center', justifyContent: 'center' }}>
+                    <DoodleIcon name="chat" size={20} />
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14.5, fontWeight: '700' }}>{sender?.nickname || t('Member', 'Anggota')}</Text>
+                    <Text numberOfLines={2} style={{ color: palette.secondary, fontSize: 13, marginTop: 1 }}>{friendlyPingText(ping.message)}</Text>
+                    {(ping.message.startsWith('SOS:') || ping.message.startsWith('CHECKIN:')) && typeof ping.latitude === 'number' && typeof ping.longitude === 'number' && (
+                      <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://www.google.com/maps/search/?api=1&query=' + ping.latitude + ',' + ping.longitude)} style={{ alignSelf: 'flex-start', paddingTop: 4 }}>
+                        <Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>{t('Open location', 'Buka lokasi')}</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                  <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>{formatClock24(ping.created_at)}</Text>
+                </View>
+              );
+            })}
+            {(showAllFeed ? props.events.slice(0, 4) : recentEvent ? [recentEvent] : []).map((ev, idx) => {
+              const evPlace = props.places.find(p => p.id === ev.place_id);
+              const evMember = props.members.find(m => m.user_id === ev.user_id);
+              return (
+                <View key={ev.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: (recentPing || idx > 0) ? StyleSheet.hairlineWidth : 0, borderTopColor: palette.line }}>
+                  <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#FDEEEB', alignItems: 'center', justifyContent: 'center' }}>
+                    <DoodleIcon name="pin" size={20} />
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14.5, fontWeight: '700' }}>
+                      {ev.kind === 'arrived' ? 'Tiba di' : 'Pergi dari'} {evPlace?.name || 'tempat'}
+                    </Text>
+                    {showAllFeed && evMember ? <Text numberOfLines={1} style={{ color: palette.secondary, fontSize: 12.5, marginTop: 1 }}>{evMember.nickname}</Text> : null}
+                  </View>
+                  <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>{formatClock24(ev.occurred_at)}</Text>
+                </View>
+              );
+            })}
+          </View>
+        ) : (
+          <Text style={{ color: palette.muted, fontSize: 13, paddingVertical: 8 }}>Belum ada kabar hari ini.</Text>
+        )}
       </View>
 
-      {partner && partnerMeta && !partnerMeta.fresh && (
-        <Text style={{ color: palette.muted, fontSize: 12.5, lineHeight: 18, paddingHorizontal: 2 }}>
-          Lokasi {partner.nickname} sedang dijeda atau tidak aktif.
+      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line }} />
+
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingVertical: 4, gap: 4 }}>
+        {QUICK_DOODLES.map(item => (
+          <DoodleActionButton
+            key={item.icon}
+            icon={item.icon}
+            label={item.label}
+            disabled={pingLocked}
+            idle={item.idle}
+            onPress={() => sendPingLimited(item.message)}
+          />
+        ))}
+      </View>
+
+      {remainingSec > 0 && (
+        <Text style={{ color: palette.muted, fontSize: 12, textAlign: 'center', marginTop: -8 }}>
+          {t(`Wait ${remainingSec}s before sending again`, `Tunggu ${remainingSec} detik untuk kirim lagi`)}
         </Text>
       )}
 
-      <View style={{ borderRadius: 16, backgroundColor: palette.white, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 2 }}>
         <Pressable
           accessibilityRole="button"
-          onPress={() => { if (activeTripPlace) props.onSendPing(`TRIP_CANCEL:${activeTripPlace.id}`); else { setReminderPickerOpen(false); setTripPickerOpen(!tripPickerOpen); } }}
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13, backgroundColor: pressed ? palette.soft : palette.white }]}
+          accessibilityLabel="Bagikan kabar"
+          onPress={() => setShareSheetOpen(true)}
+          style={({ pressed }) => [{
+            width: 42, height: 42, borderRadius: 21,
+            backgroundColor: pressed ? palette.line : '#F2F4F3',
+            alignItems: 'center', justifyContent: 'center',
+          }]}
         >
-          <AppIcon name="compass-outline" size={20} color={palette.ink} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14.5, fontWeight: '700' }}>
-              {activeTripPlace ? `Menuju ${activeTripPlace.name}` : 'Bagikan perjalanan'}
-            </Text>
-            <Text numberOfLines={1} style={{ color: activeTripPlace ? palette.teal : palette.muted, fontSize: 12, marginTop: 1 }}>
-              {activeTripPlace ? 'Sedang dibagikan · ketuk untuk selesai' : 'Selesai saat tiba'}
-            </Text>
-          </View>
-          <AppIcon name={activeTripPlace ? 'close-circle' : tripPickerOpen ? 'chevron-down' : 'chevron-forward'} size={17} color={activeTripPlace ? palette.coral : palette.muted} />
+          <AppIcon name="add" size={22} color={palette.ink} />
         </Pressable>
-
-        <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 46 }} />
-
+        <View style={{ flex: 1, backgroundColor: '#F3F5F4', borderRadius: 999, paddingHorizontal: 16, minHeight: 42, justifyContent: 'center' }}>
+          <TextInput
+            accessibilityLabel={t('Write a short message', 'Tulis kabar')}
+            value={note}
+            onChangeText={setNote}
+            onSubmitEditing={sendNote}
+            returnKeyType="send"
+            maxLength={100}
+            placeholder="Tulis kabar..."
+            placeholderTextColor={palette.muted}
+            style={{ color: palette.ink, fontSize: 14.5, paddingVertical: 8 }}
+          />
+        </View>
         <Pressable
           accessibilityRole="button"
-          onPress={() => { if (pendingReminder) cancelReminder(); else { setTripPickerOpen(false); setReminderPickerOpen(!reminderPickerOpen); } }}
-          style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13, backgroundColor: pressed ? palette.soft : palette.white }]}
+          accessibilityLabel={t('Send note', 'Kirim kabar')}
+          disabled={!note.trim() || pingLocked}
+          onPress={sendNote}
+          style={({ pressed }) => [{
+            width: 42, height: 42, borderRadius: 21,
+            backgroundColor: note.trim() && !pingLocked ? palette.teal : '#A9D6CC',
+            alignItems: 'center', justifyContent: 'center',
+            opacity: pressed ? 0.8 : 1,
+          }]}
         >
-          <AppIcon name="notifications-outline" size={20} color={palette.ink} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14.5, fontWeight: '700' }}>
-              {pendingReminder ? `Pengingat pukul ${formatClock24(pendingReminder.due_at)}` : 'Pengingat tiba'}
-            </Text>
-            <Text numberOfLines={1} style={{ color: pendingReminder ? palette.teal : palette.muted, fontSize: 12, marginTop: 1 }}>
-              {pendingReminder ? 'Ketuk untuk batal' : 'Cek jika belum sampai'}
-            </Text>
-          </View>
-          <AppIcon name={pendingReminder ? 'close-circle' : reminderPickerOpen ? 'chevron-down' : 'chevron-forward'} size={17} color={pendingReminder ? palette.coral : palette.muted} />
+          <AppIcon name="send" size={18} color={palette.pureWhite} />
         </Pressable>
       </View>
 
-      {tripPickerOpen && !activeTripPlace && (
-        <Card>
-          <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '700', marginBottom: 8 }}>Pilih tempat tujuan</Text>
-          {props.places.length ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {props.places.map(place => (
-                <Pressable key={place.id} accessibilityRole="button" onPress={() => { props.onSendPing(`TRIP_START:${place.id}`); setTripPickerOpen(false); }} style={({ pressed }) => [{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: pressed ? palette.line : palette.soft }]}>
-                  <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{place.name}</Text>
-                </Pressable>
-              ))}
+      <Modal transparent statusBarTranslucent visible={shareSheetOpen} animationType="fade" onRequestClose={() => setShareSheetOpen(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.35)', justifyContent: 'flex-end' }}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setShareSheetOpen(false)} />
+          <View style={{ backgroundColor: palette.white, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 22, paddingTop: 12, paddingBottom: Math.max(insets.bottom + 20, 28), gap: 18 }}>
+            <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#D9DFE3', alignSelf: 'center' }} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={{ color: palette.ink, fontSize: 19, fontWeight: '800', letterSpacing: -0.3 }}>Bagikan kabar</Text>
+              <Pressable accessibilityRole="button" onPress={() => setShareSheetOpen(false)} hitSlop={10} style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }}>
+                <AppIcon name="close" size={22} color={palette.ink} />
+              </Pressable>
             </View>
-          ) : <Text style={{ color: palette.muted, fontSize: 12.5 }}>Simpan tempat tujuan dulu di tab Tempat.</Text>}
-        </Card>
-      )}
 
-      {reminderPickerOpen && !pendingReminder && (
-        <Card>
-          <View style={{ gap: 10 }}>
-            <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '700' }}>Ingatkan jika {partner?.nickname || 'pasangan'} belum tiba</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {props.places.map(place => (
-                <Pressable key={place.id} accessibilityRole="button" onPress={() => setReminderPlaceId(place.id)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: reminderPlaceId === place.id ? palette.teal : palette.soft }}>
-                  <Text style={{ color: reminderPlaceId === place.id ? palette.pureWhite : palette.ink, fontSize: 13, fontWeight: '600' }}>{place.name}</Text>
-                </Pressable>
-              ))}
+            <View style={{ gap: 12 }}>
+              <Text style={{ color: palette.muted, fontSize: 13.5, fontWeight: '600' }}>Status singkat</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+                {STATUS_DOODLES.map(status => (
+                  <DoodleActionButton
+                    key={status.label}
+                    icon={status.icon}
+                    label={status.label}
+                    disabled={pingLocked}
+                    idle={status.icon === 'rest'}
+                    onPress={() => { sendPingLimited(`STATUS: ${status.label}`); setShareSheetOpen(false); }}
+                  />
+                ))}
+              </View>
             </View>
-            <View style={{ flexDirection: 'row', gap: 6 }}>
-              {[15, 30, 60, 120].map(minutes => (
-                <Pressable key={minutes} accessibilityRole="button" onPress={() => setReminderMinutes(minutes)} style={{ flex: 1, paddingVertical: 7, borderRadius: 8, alignItems: 'center', backgroundColor: reminderMinutes === minutes ? palette.teal : palette.soft }}>
-                  <Text style={{ color: reminderMinutes === minutes ? palette.pureWhite : palette.ink, fontSize: 12.5, fontWeight: '600' }}>{minutes}m</Text>
-                </Pressable>
-              ))}
+
+            <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line }} />
+
+            <View style={{ gap: 4 }}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => { if (activeTripPlace) { props.onSendPing(`TRIP_CANCEL:${activeTripPlace.id}`); setShareSheetOpen(false); } else { setReminderPickerOpen(false); setTripPickerOpen(!tripPickerOpen); } }}
+                style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, opacity: pressed ? 0.7 : 1 }]}
+              >
+                <DoodleIcon name="trip" size={28} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>
+                    {activeTripPlace ? `Menuju ${activeTripPlace.name}` : 'Bagikan perjalanan'}
+                  </Text>
+                  <Text numberOfLines={1} style={{ color: activeTripPlace ? palette.teal : palette.muted, fontSize: 13, marginTop: 1 }}>
+                    {activeTripPlace ? 'Sedang dibagikan · ketuk untuk selesai' : 'Selesai saat tiba'}
+                  </Text>
+                </View>
+                <AppIcon name={activeTripPlace ? 'close-circle' : tripPickerOpen ? 'chevron-down' : 'chevron-forward'} size={18} color={activeTripPlace ? palette.coral : palette.muted} />
+              </Pressable>
+
+              {tripPickerOpen && !activeTripPlace && (
+                <View style={{ paddingVertical: 8, gap: 8 }}>
+                  <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '700' }}>Pilih tempat tujuan</Text>
+                  {props.places.length ? (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                      {props.places.map(place => (
+                        <Pressable key={place.id} accessibilityRole="button" onPress={() => { props.onSendPing(`TRIP_START:${place.id}`); setTripPickerOpen(false); setShareSheetOpen(false); }} style={({ pressed }) => [{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: pressed ? palette.line : palette.mint }]}>
+                          <Text style={{ color: palette.teal, fontSize: 13, fontWeight: '600' }}>{place.name}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  ) : <Text style={{ color: palette.muted, fontSize: 12.5 }}>Simpan tempat tujuan dulu di tab Tempat.</Text>}
+                </View>
+              )}
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => { if (pendingReminder) { cancelReminder(); setShareSheetOpen(false); } else { setTripPickerOpen(false); setReminderPickerOpen(!reminderPickerOpen); } }}
+                style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, opacity: pressed ? 0.7 : 1 }]}
+              >
+                <DoodleIcon name="reminder" size={28} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>
+                    {pendingReminder ? `Pengingat pukul ${formatClock24(pendingReminder.due_at)}` : 'Pengingat tiba'}
+                  </Text>
+                  <Text numberOfLines={1} style={{ color: pendingReminder ? palette.teal : palette.muted, fontSize: 13, marginTop: 1 }}>
+                    {pendingReminder ? 'Ketuk untuk batal' : 'Cek jika belum sampai'}
+                  </Text>
+                </View>
+                <AppIcon name={pendingReminder ? 'close-circle' : reminderPickerOpen ? 'chevron-down' : 'chevron-forward'} size={18} color={pendingReminder ? palette.coral : palette.muted} />
+              </Pressable>
+
+              {reminderPickerOpen && !pendingReminder && (
+                <View style={{ paddingVertical: 8, gap: 10 }}>
+                  <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '700' }}>Ingatkan jika {partner?.nickname || 'pasangan'} belum tiba</Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    {props.places.map(place => (
+                      <Pressable key={place.id} accessibilityRole="button" onPress={() => setReminderPlaceId(place.id)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: reminderPlaceId === place.id ? palette.teal : palette.soft }}>
+                        <Text style={{ color: reminderPlaceId === place.id ? palette.pureWhite : palette.ink, fontSize: 13, fontWeight: '600' }}>{place.name}</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                  <View style={{ flexDirection: 'row', gap: 6 }}>
+                    {[15, 30, 60, 120].map(minutes => (
+                      <Pressable key={minutes} accessibilityRole="button" onPress={() => setReminderMinutes(minutes)} style={{ flex: 1, paddingVertical: 7, borderRadius: 8, alignItems: 'center', backgroundColor: reminderMinutes === minutes ? palette.teal : palette.soft }}>
+                        <Text style={{ color: reminderMinutes === minutes ? palette.pureWhite : palette.ink, fontSize: 12.5, fontWeight: '600' }}>{minutes}m</Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                  <Pressable accessibilityRole="button" disabled={!partner || !reminderPlaceId} onPress={async () => { await saveReminder(); setShareSheetOpen(false); }} style={{ minHeight: 42, justifyContent: 'center', backgroundColor: palette.teal, borderRadius: 12, opacity: partner && reminderPlaceId ? 1 : 0.45 }}>
+                    <Text style={{ color: palette.pureWhite, fontSize: 14, textAlign: 'center', fontWeight: '700' }}>Aktifkan pengingat</Text>
+                  </Pressable>
+                </View>
+              )}
             </View>
-            <Pressable accessibilityRole="button" disabled={!partner || !reminderPlaceId} onPress={saveReminder} style={{ minHeight: 40, justifyContent: 'center', backgroundColor: palette.ink, borderRadius: 10, opacity: partner && reminderPlaceId ? 1 : 0.45 }}>
-              <Text style={{ color: palette.pureWhite, fontSize: 13.5, textAlign: 'center', fontWeight: '600' }}>Aktifkan pengingat</Text>
-            </Pressable>
           </View>
-        </Card>
-      )}
+        </View>
+      </Modal>
     </View>}
     {section === 'members' && <View style={{ gap: 14 }}>
 
@@ -508,113 +657,6 @@ export function CirclePanel(props: SheetProps) {
     </View>}
 
     {section === 'pets' && <PetsSection groupId={props.group.id} memberName={meMember?.nickname || 'Anggota'} onSendPing={props.onSendPing} />}
-    {section === 'kabar' && <View style={{ gap: 8 }}>
-      <SectionTitle title="Status singkat" />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
-        {STATUS_PRESETS.map(status => (
-          <Pressable
-            key={status.label}
-            accessibilityRole="button"
-            disabled={pingLocked}
-            onPress={() => sendPingLimited(`STATUS: ${status.label}`)}
-            style={({ pressed }) => [{
-              minHeight: 38, paddingHorizontal: 13, borderRadius: 999,
-              flexDirection: 'row', alignItems: 'center', gap: 6,
-              backgroundColor: pressed ? palette.line : palette.mint,
-              opacity: pingLocked ? 0.45 : 1,
-            }]}
-          >
-            <AppIcon name={status.icon} size={15} color={palette.teal} />
-            <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{status.label}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-    </View>}
-    {section === 'kabar' && <View style={{ gap: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 2 }}>
-        <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700', letterSpacing: -0.2 }}>
-          {remainingSec > 0 ? t(`Wait ${remainingSec}s`, `Tunggu ${remainingSec}d`) : t('Quick Note', 'Pesan cepat')}
-        </Text>
-      </View>
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
-        {quickNotes.map(item => <Pressable
-          key={item.label}
-          accessibilityRole="button"
-          disabled={pingLocked}
-          onPress={() => sendPingLimited(item.message)}
-          style={({ pressed }) => [{
-            minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 6,
-            paddingHorizontal: 13, borderRadius: 999,
-            backgroundColor: pressed ? palette.line : palette.mint,
-            opacity: pingLocked ? 0.45 : 1,
-          }]}
-        >
-          <AppIcon name={item.icon} size={15} color={item.color} />
-          <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{item.label}</Text>
-        </Pressable>)}
-      </ScrollView>
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <View style={{ flex: 1, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.lineStrong, borderRadius: 999, paddingHorizontal: 16, minHeight: 46, justifyContent: 'center' }}>
-          <TextInput
-            accessibilityLabel={t('Write a short message', 'Tulis pesan singkat')}
-            value={note}
-            onChangeText={setNote}
-            onSubmitEditing={sendNote}
-            returnKeyType="send"
-            maxLength={100}
-            placeholder={t('Write a message...', 'Tulis pesan...')}
-            placeholderTextColor={palette.muted}
-            style={{ color: palette.ink, fontSize: 15, paddingVertical: 8 }}
-          />
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('Send note', 'Kirim kabar')}
-          disabled={!note.trim() || pingLocked}
-          onPress={sendNote}
-          style={({ pressed }) => [{
-            width: 46, height: 46, borderRadius: 23,
-            backgroundColor: note.trim() && !pingLocked ? palette.teal : palette.soft,
-            alignItems: 'center', justifyContent: 'center',
-            opacity: pressed ? 0.8 : 1,
-          }]}
-        >
-          <AppIcon name="send" size={18} color={note.trim() && !pingLocked ? palette.pureWhite : palette.muted} />
-        </Pressable>
-      </View>
-    </View>}
-
-    {section === 'kabar' && (recentPing || recentEvent) && <View>
-      <SectionTitle title={t('Recent', 'Terbaru')} />
-      <Card flush>
-        {recentPing && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
-          <Avatar member={pingMember || { user_id: '', nickname: '?' }} uri={pingMember ? props.avatars[pingMember.user_id] : undefined} size={36} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14, fontWeight: '500' }}>
-              <Text style={{ fontWeight: '700' }}>{pingMember?.nickname || t('Member', 'Anggota')}</Text> · {friendlyPingText(recentPing.message)}
-            </Text>
-            <Text style={{ color: palette.muted, fontSize: 12, marginTop: 2, fontVariant: ['tabular-nums'] }}>{formatWhen(recentPing.created_at)}</Text>
-            {(recentPing.message.startsWith('SOS:') || recentPing.message.startsWith('CHECKIN:')) && typeof recentPing.latitude === 'number' && typeof recentPing.longitude === 'number' && <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://www.google.com/maps/search/?api=1&query=' + recentPing.latitude + ',' + recentPing.longitude)} style={{ alignSelf: 'flex-start', paddingTop: 6 }}>
-              <Text style={{ color: palette.teal, fontSize: 13, fontWeight: '700' }}>{t('Open location', 'Buka lokasi')}</Text>
-            </Pressable>}
-          </View>
-        </View>}
-        {recentEvent && <>
-          {recentPing && <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 62 }} />}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
-            <Avatar member={eventMember || { user_id: '', nickname: '?' }} uri={eventMember ? props.avatars[eventMember.user_id] : undefined} size={36} />
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text numberOfLines={2} style={{ color: palette.ink, fontSize: 14 }}>
-                <Text style={{ fontWeight: '700' }}>{eventMember?.nickname || t('Member', 'Anggota')}</Text> {recentEvent.kind === 'arrived' ? t('arrived at', 'tiba di') : t('left', 'pergi dari')} {eventPlace?.name || t('a place', 'tempat')}
-              </Text>
-              <Text style={{ color: palette.muted, fontSize: 12, marginTop: 2, fontVariant: ['tabular-nums'] }}>{formatWhen(recentEvent.occurred_at)}</Text>
-            </View>
-          </View>
-        </>}
-      </Card>
-    </View>}
     {section === 'members' && <Card flush>
       <Pressable
         accessibilityRole="button"

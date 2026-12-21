@@ -1,11 +1,6 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, View } from 'react-native';
+import { View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { File, Paths } from 'expo-file-system';
-import { palette } from './ui';
-
-const VIDEO_ASSET = require('../../assets/ciku_pet_video.mp4');
-const FALLBACK_IMG = require('../../assets/pet-cat.jpg');
+import { CIKU_VIDEO_DATA_URI } from './cikuVideoData';
 
 function buildVideoHtml(dataUri: string, bg: string) {
   return `<!doctype html>
@@ -18,60 +13,59 @@ function buildVideoHtml(dataUri: string, bg: string) {
     background: ${bg}; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
   }
-  video {
-    width: 100%; height: 100%; object-fit: contain;
-    pointer-events: none;
-    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 56%, transparent 94%);
-    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 56%, transparent 94%);
-  }
+  video { display: none; }
+  canvas { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 </style>
 </head>
 <body>
-  <video src="${dataUri}" autoplay loop muted playsinline></video>
+  <video id="v" src="${dataUri}" autoplay loop muted playsinline></video>
+  <canvas id="c"></canvas>
+  <script>
+    const v = document.getElementById('v');
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    let bgR = 232, bgG = 246, bgB = 242, sampled = false;
+    function draw() {
+      if (v.readyState >= 2 && v.videoWidth > 0) {
+        if (c.width !== v.videoWidth || c.height !== v.videoHeight) {
+          c.width = v.videoWidth;
+          c.height = v.videoHeight;
+        }
+        ctx.drawImage(v, 0, 0, c.width, c.height);
+        const frame = ctx.getImageData(0, 0, c.width, c.height);
+        const d = frame.data;
+        if (!sampled) {
+          bgR = d[0]; bgG = d[1]; bgB = d[2];
+          sampled = true;
+        }
+        for (let i = 0; i < d.length; i += 4) {
+          const dr = d[i] - bgR, dg = d[i + 1] - bgG, db = d[i + 2] - bgB;
+          const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+          if (dist < 32) {
+            d[i + 3] = 0;
+          } else if (dist < 64) {
+            d[i + 3] = Math.round(((dist - 32) / 32) * 255);
+          }
+        }
+        ctx.putImageData(frame, 0, 0);
+      }
+      requestAnimationFrame(draw);
+    }
+    v.play().catch(() => {});
+    requestAnimationFrame(draw);
+  </script>
 </body>
 </html>`;
 }
 
-export function PetModel3D({ height = 220, bg = '#FFFFFF' }: { height?: number; bg?: string }) {
-  const [html, setHtml] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
+const HTML_CACHE = new Map<string, string>();
 
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const resolved = Image.resolveAssetSource(VIDEO_ASSET);
-        if (!resolved?.uri) throw new Error('Asset URI missing');
-        let fileUri = resolved.uri;
-        if (fileUri.startsWith('http://') || fileUri.startsWith('https://')) {
-          const cached = new File(Paths.cache, 'ciku_pet_video.mp4');
-          if (!cached.exists || cached.size === 0) {
-            await File.downloadFileAsync(fileUri, cached, { idempotent: true });
-          }
-          fileUri = cached.uri;
-        }
-        const b64 = await new File(fileUri).base64();
-        if (!alive) return;
-        setHtml(buildVideoHtml(`data:video/mp4;base64,${b64}`, bg));
-      } catch {
-        if (alive) setFailed(true);
-      }
-    })();
-    return () => { alive = false; };
-  }, []);
-
-  if (failed) {
-    return <View style={{ height, alignItems: 'center', justifyContent: 'center' }}>
-      <Image source={FALLBACK_IMG} style={{ width: height - 30, height: height - 30, borderRadius: 24 }} resizeMode="contain" />
-    </View>;
-  }
-
+export function PetModel3D({ height = 220, bg = 'transparent' }: { height?: number; bg?: string }) {
+  let html = HTML_CACHE.get(bg);
   if (!html) {
-    return <View style={{ height, alignItems: 'center', justifyContent: 'center' }}>
-      <ActivityIndicator color={palette.teal} />
-    </View>;
+    html = buildVideoHtml(CIKU_VIDEO_DATA_URI, bg);
+    HTML_CACHE.set(bg, html);
   }
-
   return <View style={{ width: '100%', height, overflow: 'hidden', backgroundColor: bg }}>
     <WebView
       source={{ html }}

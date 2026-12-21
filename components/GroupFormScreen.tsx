@@ -39,7 +39,7 @@ export function GroupFormScreen(props: Props) {
 
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 14, paddingBottom: 28 }}>
           <View style={{ position: 'relative', alignSelf: 'flex-start', marginBottom: 14 }}>
-            <Image source={COUPLE_EMBLEM} style={{ width: 126, height: 72 }} resizeMode="contain" />
+            <Image source={COUPLE_EMBLEM} style={{ width: 144, height: 82 }} resizeMode="contain" />
             {create && (
               <View style={{ position: 'absolute', right: 2, bottom: 2, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.teal, alignItems: 'center', justifyContent: 'center' }}>
                 <AppIcon name="add" size={14} color={colors.teal} />

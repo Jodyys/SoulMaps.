@@ -490,7 +490,7 @@ export function GroupDetail(props: Props) {
           </View>
 
           <View style={{ alignItems: 'center', gap: 10 }}>
-            <Image source={COUPLE_EMBLEM} style={{ width: 136, height: 78 }} resizeMode="contain" />
+            <Image source={COUPLE_EMBLEM} style={{ width: 156, height: 88 }} resizeMode="contain" />
             <Text style={{ color: colors.secondary, fontSize: 14, textAlign: 'center', lineHeight: 20, maxWidth: 260 }}>
               {t('Share this code with people you trust.', 'Bagikan kode ini dengan orang yang kamu percaya.')}
             </Text>
