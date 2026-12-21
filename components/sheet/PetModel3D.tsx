@@ -20,8 +20,9 @@ function buildVideoHtml(dataUri: string, bg: string) {
   }
   video {
     width: 100%; height: 100%; object-fit: contain;
-    mix-blend-mode: multiply;
     pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 56%, transparent 94%);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 56%, transparent 94%);
   }
 </style>
 </head>

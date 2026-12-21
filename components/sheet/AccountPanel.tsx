@@ -45,7 +45,7 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
   const [copied, setCopied] = useState(false);
   const [updateNote, setUpdateNote] = useState<string | null>(null);
   const [updating, setUpdating] = useState(false);
-  const [view, setView] = useState<'settings' | 'profile' | 'group' | 'invite'>(props.tab === 'account' ? 'profile' : 'settings');
+  const [view, setView] = useState<'settings' | 'profile' | 'group' | 'invite' | 'notifications' | 'appearance'>(props.tab === 'account' ? 'profile' : 'settings');
   useEffect(() => setName(me?.nickname || ''), [me?.nickname, props.group.id]);
   useEffect(() => setPhone(props.phones[props.userId] || ''), [props.phones[props.userId], props.userId]);
   useEffect(() => setGroupName(props.group.name), [props.group.id, props.group.name]);
@@ -81,78 +81,103 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
     }
   }
 
-  if (view === 'settings') return <View style={{ gap: 24 }}>
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ color: palette.ink, fontSize: 23, fontWeight: '800', letterSpacing: -0.6 }}>{t('Settings', 'Pengaturan')}</Text>
-        <Text numberOfLines={1} style={{ color: palette.muted, fontSize: 12.5, marginTop: 3 }}>{props.group.name}</Text>
+  if (view === 'settings') return <View style={{ gap: 18 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      {props.onCloseSettings && (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('Close settings', 'Tutup setelan')} onPress={props.onCloseSettings} style={({ pressed }) => [{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? palette.soft : 'transparent' }]}>
+          <AppIcon name="arrow-back" size={22} color={palette.ink} />
+        </Pressable>
+      )}
+      <Text style={{ color: palette.ink, fontSize: 21, fontWeight: '800', letterSpacing: -0.4 }}>{t('Settings', 'Pengaturan')}</Text>
+    </View>
+
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {props.members.slice(0, 2).map((member, idx) => (
+          <View key={member.user_id} style={{ marginLeft: idx ? -10 : 0, borderWidth: 2, borderColor: palette.white, borderRadius: 22 }}>
+            <Avatar member={member} uri={props.avatars[member.user_id]} size={40} />
+          </View>
+        ))}
       </View>
-      {props.onCloseSettings && <Pressable accessibilityRole="button" accessibilityLabel={t('Close settings', 'Tutup setelan')} onPress={props.onCloseSettings} style={({ pressed }) => [{ width: 36, height: 36, borderRadius: 10, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.65 : 1 }]}><AppIcon name="close" size={20} color={palette.ink} /></Pressable>}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 17, fontWeight: '800', letterSpacing: -0.3 }}>{props.group.name}</Text>
+        <Text style={{ color: palette.muted, fontSize: 13, marginTop: 1 }}>{props.members.length} {t('members', 'anggota')}</Text>
+      </View>
     </View>
 
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, backgroundColor: props.sharing ? palette.mint : palette.soft }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: props.sharing ? palette.mint : palette.soft }}>
       <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: props.sharing ? palette.tealAccent : palette.muted }} />
-      <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>{props.sharing ? t('Location sharing active', 'Berbagi lokasi aktif') : t('Location sharing paused', 'Berbagi lokasi dijeda')}</Text>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700' }}>{props.sharing ? t('Location sharing active', 'Berbagi lokasi aktif') : t('Location sharing paused', 'Berbagi lokasi dijeda')}</Text>
+        <Text style={{ color: palette.secondary, fontSize: 12, marginTop: 1 }}>{props.sharing ? props.backgroundSharing ? t('Active in background', 'Aktif di latar belakang') : t('While app is open', 'Saat aplikasi terbuka') : t('Tap to resume', 'Ketuk untuk aktifkan')}</Text>
+      </View>
+      <Switch accessibilityLabel={t('Share My Location', 'Bagikan Lokasiku')} value={Boolean(props.sharing)} disabled={props.busy} onValueChange={props.onSharingChange} trackColor={{ false: palette.lineStrong, true: palette.tealAccent }} thumbColor={palette.pureWhite} />
     </View>
 
-    <View>
-      <SettingsSectionLabel title={t('Location', 'Lokasi')} />
-      <Card flush>
-        <SettingsRow icon="navigate-outline" title={t('Share My Location', 'Bagikan Lokasiku')} detail={props.sharing ? props.backgroundSharing ? t('Active in background', 'Aktif di latar belakang') : t('While app is open', 'Saat aplikasi terbuka') : t('Paused', 'Dijeda')} value={props.sharing} onChange={props.onSharingChange} disabled={props.busy} />
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
-        <SettingsRow icon="location-outline" tone="neutral" title={t('Phone Permissions', 'Izin Lokasi')} detail={props.backgroundSharing ? t('Always allowed', 'Diizinkan di latar belakang') : t('Open device settings', 'Periksa pengaturan HP')} onPress={() => Linking.openSettings()} />
-      </Card>
+    <View style={{ backgroundColor: palette.white, borderRadius: 16, overflow: 'hidden' }}>
+      <SettingsRow icon="location-outline" tone="teal" title={t('Phone permissions', 'Izin perangkat')} detail={props.backgroundSharing ? t('Always allowed', 'Selalu diizinkan') : t('Open device settings', 'Buka pengaturan HP')} onPress={() => Linking.openSettings()} />
+      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 50 }} />
+      <SettingsRow icon="notifications-outline" tone="teal" title={t('Notifications', 'Notifikasi')} detail={t('Place alerts, background push', 'Kabar tempat, push latar belakang')} onPress={() => setView('notifications')} />
+      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 50 }} />
+      <SettingsRow icon="people-outline" tone="teal" title={t('Circle', 'Lingkaran')} detail={t('Members and invite code', 'Anggota dan kode undangan')} onPress={() => setView('invite')} />
+      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 50 }} />
+      <SettingsRow icon="layers-outline" tone="teal" title={t('Appearance', 'Tampilan')} detail={THEMES[themeId].label} onPress={() => setView('appearance')} />
+      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 50 }} />
+      <SettingsRow icon="refresh-outline" tone="teal" title={t('Check for updates', 'Periksa pembaruan')} detail={updateNote || undefined} onPress={applyUpdate} disabled={updating} />
     </View>
+  </View>;
 
-    <View>
-      <SettingsSectionLabel title={t('Notifications', 'Notifikasi')} />
-      <Card flush>
-        <SettingsRow icon="notifications-outline" title={t('Place Alerts', 'Kabar Tempat')} detail={t('Arrivals and departures', 'Saat anggota tiba atau pergi')} value={props.localAlerts} onChange={props.onLocalAlertsChange} disabled={props.busy} />
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
-        <SettingsRow icon="send-outline" tone="neutral" title={t('Background Push', 'Notifikasi Saat Tertutup')} detail={!props.pushAvailable ? t('Available in APK', 'Tersedia di APK') : !props.pushEnabled ? t('Off', 'Mati') : t('Active', 'Aktif')} value={props.pushEnabled} onChange={props.onPushChange} disabled={props.busy || !props.pushAvailable} />
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
-        <SettingsRow icon="notifications-outline" tone="neutral" title={t('Send Test Notification', 'Tes Notifikasi')} onPress={props.onTestLocalNotification} />
-      </Card>
+  if (view === 'notifications') return <View style={{ gap: 16 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Pressable accessibilityRole="button" onPress={() => setView('settings')} style={({ pressed }) => [{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? palette.soft : 'transparent' }]}>
+        <AppIcon name="arrow-back" size={22} color={palette.ink} />
+      </Pressable>
+      <Text style={{ color: palette.ink, fontSize: 21, fontWeight: '800', letterSpacing: -0.4 }}>{t('Notifications', 'Notifikasi')}</Text>
     </View>
-
-    <View>
-      <SettingsSectionLabel title={t('Circle', 'Grup')} />
-      <Card flush>
-        <SettingsRow icon="people-outline" title={t('Manage Circle', 'Kelola Grup')} detail={`${props.group.name} · ${props.members.length} ${t('members', 'anggota')}`} onPress={() => setView('group')} />
-        <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 34 }} />
-        <SettingsRow icon="ticket-outline" tone="neutral" title={t('Invite Code', 'Kode Undangan')} detail={props.group.invite_code} onPress={() => setView('invite')} />
-      </Card>
+    <View style={{ backgroundColor: palette.white, borderRadius: 16, overflow: 'hidden' }}>
+      <SettingsRow icon="notifications-outline" tone="teal" title={t('Place alerts', 'Kabar tempat')} detail={t('Arrivals and departures', 'Kedatangan dan keberangkatan')} value={props.localAlerts} onChange={props.onLocalAlertsChange} disabled={props.busy} />
+      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 50 }} />
+      <SettingsRow icon="send-outline" tone="teal" title={t('Background push', 'Push latar belakang')} detail={!props.pushAvailable ? t('Available in APK', 'Tersedia di APK') : !props.pushEnabled ? t('Off', 'Mati') : t('Active', 'Aktif')} value={props.pushEnabled} onChange={props.onPushChange} disabled={props.busy || !props.pushAvailable} />
+      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 50 }} />
+      <SettingsRow icon="notifications-outline" tone="teal" title={t('Send test notification', 'Kirim notifikasi uji')} onPress={props.onTestLocalNotification} />
     </View>
+  </View>;
 
-    <View>
-      <SettingsSectionLabel title={t('Appearance', 'Tampilan')} />
-      <Card>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {(['teal', 'purple', 'bento'] as ThemeId[]).map(id => {
-            const item = THEMES[id];
-            const active = themeId === id;
-            return <Pressable
-              key={id}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              onPress={() => setThemeId(id)}
-              style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, borderRadius: 12, borderWidth: active ? 2 : 1, borderColor: active ? item.teal : palette.line, backgroundColor: item.canvas }}
-            >
-              <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: item.teal }} />
-              <Text numberOfLines={1} style={{ color: item.ink, fontSize: 12, fontWeight: active ? '700' : '600' }}>{item.label}</Text>
-            </Pressable>;
-          })}
-        </View>
-      </Card>
+  if (view === 'appearance') return <View style={{ gap: 16 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Pressable accessibilityRole="button" onPress={() => setView('settings')} style={({ pressed }) => [{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? palette.soft : 'transparent' }]}>
+        <AppIcon name="arrow-back" size={22} color={palette.ink} />
+      </Pressable>
+      <Text style={{ color: palette.ink, fontSize: 21, fontWeight: '800', letterSpacing: -0.4 }}>{t('Appearance', 'Tampilan')}</Text>
     </View>
-
-    <View>
-      <SettingsSectionLabel title={t('App', 'Aplikasi')} />
-      <Card flush>
-        <SettingsRow icon="refresh-outline" tone="neutral" title={t('Check for updates', 'Periksa pembaruan')} detail={updateNote || undefined} onPress={applyUpdate} disabled={updating} />
-      </Card>
+    <View style={{ backgroundColor: palette.white, borderRadius: 16, overflow: 'hidden' }}>
+      {(['teal', 'purple', 'bento'] as ThemeId[]).map((id, idx) => {
+        const item = THEMES[id];
+        const active = themeId === id;
+        return <View key={id}>
+          {idx > 0 && <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 16 }} />}
+          <Pressable accessibilityRole="radio" accessibilityState={{ selected: active }} onPress={() => setThemeId(id)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, backgroundColor: pressed ? palette.soft : palette.white }]}>
+            <View style={{ width: 64, height: 64, borderRadius: 14, backgroundColor: item.mint, borderWidth: active ? 2 : 1, borderColor: active ? item.teal : item.line, padding: 8, justifyContent: 'space-between' }}>
+              <View style={{ height: 8, width: '65%', borderRadius: 4, backgroundColor: item.teal }} />
+              <View style={{ gap: 4 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: item.tealBright }} />
+                  <View style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: item.white }} />
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: item.tealBright }} />
+                  <View style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: item.white }} />
+                </View>
+              </View>
+            </View>
+            <Text style={{ flex: 1, color: palette.ink, fontSize: 16, fontWeight: '700' }}>{item.label}</Text>
+            <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: active ? palette.teal : palette.lineStrong, alignItems: 'center', justifyContent: 'center' }}>
+              {active && <View style={{ width: 11, height: 11, borderRadius: 5.5, backgroundColor: palette.teal }} />}
+            </View>
+          </Pressable>
+        </View>;
+      })}
     </View>
-
   </View>;
 
   return <View style={{ gap: 18 }}>

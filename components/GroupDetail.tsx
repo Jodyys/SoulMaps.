@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Animated, Image, PanResponder, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Group, Journey, Member, Ping, Place, PlaceAlertPreference, PlaceEvent, Position, RoutePoint } from './types';
 import { PremiumSheet, type SheetTab } from './sheet/PremiumSheet';
@@ -19,6 +19,8 @@ import { SosCountdown } from './SosCountdown';
 import { NotificationCenter } from './NotificationCenter';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import * as Clipboard from 'expo-clipboard';
+
+const COUPLE_EMBLEM = require('../assets/couple-emblem.jpg');
 
 type Props = {
   group: Group; groups: Group[]; userId: string; members: Member[]; avatars: Record<string, string>; phones: Record<string, string>;
@@ -87,6 +89,8 @@ export function GroupDetail(props: Props) {
   const [sosOpen, setSosOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setClock(Date.now()), 60_000); return () => clearInterval(timer); }, []);
   const drawerWidth = Math.min(width * 0.74, 360);
@@ -338,7 +342,7 @@ export function GroupDetail(props: Props) {
       <AppIcon name="chevron-down" size={16} color={colors.muted} />
     </Pressable>
     <View style={{ position: 'absolute', top: 14, right: 64 }}>
-      <FloatingButton icon="person-add-outline" label={t('Invite member', 'Undang anggota')} onPress={() => showDialog({ title: t('Invite to circle', 'Undang ke grup'), message: t(`Circle code: ${props.group.invite_code}. Copy it to share with someone you trust.`, `Kode grup: ${props.group.invite_code}. Salin untuk dibagikan ke orang yang kamu percaya.`), tone: 'info', confirmLabel: t('Copy code', 'Salin kode'), onConfirm: () => { Clipboard.setStringAsync(props.group.invite_code).then(() => showDialog({ title: t('Code copied', 'Kode disalin'), message: t('Share it with someone you trust.', 'Bagikan ke orang yang kamu percaya.'), tone: 'success' })); } })} />
+      <FloatingButton icon="person-add-outline" label={t('Invite member', 'Undang anggota')} onPress={() => { setInviteCopied(false); setInviteOpen(true); }} />
     </View><View style={{ position: 'absolute', top: 14, right: 16 }}>
       <FloatingButton icon="notifications-outline" label="Kabar terbaru" onPress={() => setNotificationsOpen(true)} />
     </View></>
@@ -472,5 +476,62 @@ export function GroupDetail(props: Props) {
     {notificationsOpen && <NotificationCenter members={props.members} avatars={props.avatars} places={props.places} events={props.events} pings={props.pings} onClose={() => setNotificationsOpen(false)} />}
     <SosCountdown visible={sosOpen} onCancel={() => setSosOpen(false)} onSend={() => { setSosOpen(false); props.onSendPing('SOS: Butuh bantuan sekarang!'); }} />
     <GroupFormScreen mode={groupFormMode} nickname={props.nickname} groupName={props.groupName} inviteCode={props.inviteCode} busy={props.busy} onClose={() => setGroupFormMode(null)} onNicknameChange={props.onNicknameChange} onGroupNameChange={props.onGroupNameChange} onInviteCodeChange={props.onInviteCodeChange} onSubmit={props.onChangeGroup} />
+
+    <Modal visible={inviteOpen} transparent animationType="slide" onRequestClose={() => setInviteOpen(false)}>
+      <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(17,19,21,0.42)' }}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => setInviteOpen(false)} />
+        <View style={{ backgroundColor: colors.white, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 10, paddingBottom: Math.max(insets.bottom + 18, 28), gap: 16 }}>
+          <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.lineStrong, alignSelf: 'center' }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ color: colors.ink, fontSize: 19, fontWeight: '800', letterSpacing: -0.4 }}>{t('Invite member', 'Undang anggota')}</Text>
+            <Pressable accessibilityRole="button" onPress={() => setInviteOpen(false)} style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' }}>
+              <AppIcon name="close" size={20} color={colors.ink} />
+            </Pressable>
+          </View>
+
+          <View style={{ alignItems: 'center', gap: 10 }}>
+            <Image source={COUPLE_EMBLEM} style={{ width: 136, height: 78 }} resizeMode="contain" />
+            <Text style={{ color: colors.secondary, fontSize: 14, textAlign: 'center', lineHeight: 20, maxWidth: 260 }}>
+              {t('Share this code with people you trust.', 'Bagikan kode ini dengan orang yang kamu percaya.')}
+            </Text>
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.mint, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14 }}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <View style={{ alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: '#D4F0EC' }}>
+                <Text style={{ color: colors.teal, fontSize: 11, fontWeight: '700' }}>{t('Invite code', 'Kode undangan')}</Text>
+              </View>
+              <Text selectable style={{ color: colors.ink, fontSize: 23, fontWeight: '800', letterSpacing: 1.4, fontVariant: ['tabular-nums'] }}>{props.group.invite_code}</Text>
+            </View>
+            <View style={{ width: 1, height: 34, backgroundColor: '#C4E4DF', marginHorizontal: 12 }} />
+            <Pressable
+              accessibilityRole="button"
+              onPress={async () => { await Clipboard.setStringAsync(props.group.invite_code); setInviteCopied(true); setTimeout(() => setInviteCopied(false), 1800); }}
+              style={({ pressed }) => [{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.65 : 1 }]}
+            >
+              <AppIcon name={inviteCopied ? 'checkmark' : 'copy-outline'} size={22} color={colors.teal} />
+            </Pressable>
+          </View>
+
+          <View style={{ gap: 10 }}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={async () => { await Clipboard.setStringAsync(props.group.invite_code); setInviteCopied(true); setTimeout(() => setInviteCopied(false), 1800); }}
+              style={({ pressed }) => [{ minHeight: 48, borderRadius: 12, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 }]}
+            >
+              <Text style={{ color: colors.pureWhite, fontSize: 15, fontWeight: '700' }}>{inviteCopied ? t('Code copied', 'Kode disalin') : t('Copy code', 'Salin kode')}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => Share.share({ message: `Gabung lingkaran "${props.group.name}" di Soulmaps pakai kode: ${props.group.invite_code}` }).catch(() => {})}
+              style={({ pressed }) => [{ minHeight: 48, borderRadius: 12, backgroundColor: pressed ? colors.mint : colors.white, borderWidth: 1.5, borderColor: colors.teal, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }]}
+            >
+              <AppIcon name="share-social-outline" size={18} color={colors.teal} />
+              <Text style={{ color: colors.ink, fontSize: 15, fontWeight: '700' }}>{t('Share invite', 'Bagikan undangan')}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
   </View>;
 }

@@ -359,11 +359,11 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
           </View>
 
           <ScrollView contentContainerStyle={{ paddingBottom: 110 + insets.bottom }}>
-            <View style={{ backgroundColor: palette.mint, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 14 }}>
+            <View style={{ backgroundColor: palette.white, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 6 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <Pressable accessibilityRole="button" onPress={() => updatePetPhoto(activePet)} style={{ position: 'relative' }}>
-                  <View style={{ width: 68, height: 68, borderRadius: 34, backgroundColor: palette.soft, borderWidth: 3, borderColor: palette.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                    {activePet.photo_url ? <Image source={{ uri: activePet.photo_url }} style={{ width: 68, height: 68 }} /> : <AppIcon name="paw" size={28} color={palette.teal} />}
+                  <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: palette.soft, borderWidth: 2, borderColor: palette.line, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                    {activePet.photo_url ? <Image source={{ uri: activePet.photo_url }} style={{ width: 64, height: 64 }} /> : <AppIcon name="paw" size={26} color={palette.teal} />}
                   </View>
                   <View style={{ position: 'absolute', right: -2, bottom: -2, width: 22, height: 22, borderRadius: 11, backgroundColor: palette.teal, borderWidth: 2, borderColor: palette.white, alignItems: 'center', justifyContent: 'center' }}>
                     <AppIcon name="camera" size={11} color={palette.pureWhite} />
@@ -371,16 +371,16 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
                 </Pressable>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 24, fontWeight: '800', letterSpacing: -0.5 }}>{activePet.name}</Text>
-                  <Text style={{ color: palette.secondary, fontSize: 13, fontWeight: '500', marginTop: 2 }}>{activePet.kind} · Hari ini, {todayLabel()}</Text>
+                  <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '500', marginTop: 2 }}>{activePet.kind} · Hari ini, {todayLabel()}</Text>
                 </View>
               </View>
 
-              <View style={{ marginTop: 8 }}>
-                <PetModel3D height={210} bg={palette.mint} />
+              <View style={{ marginTop: 6 }}>
+                <PetModel3D height={220} bg={palette.white} />
               </View>
             </View>
 
-            <View style={{ backgroundColor: palette.white, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 20 }}>
+            <View style={{ backgroundColor: palette.white, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20 }}>
 
               {editing && (
                 <View style={{ marginTop: 16, padding: 14, borderRadius: 16, backgroundColor: palette.soft, gap: 10 }}>
@@ -471,92 +471,90 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
       )}
     </Modal>
 
-    {/* Create Routine 2-step Modal (Life360 style) */}
+    {/* Create Routine 2-step Modal */}
     <Modal visible={routineStep > 0 && Boolean(activePet)} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setRoutineStep(0)}>
       {activePet && (
-        <View style={{ flex: 1, backgroundColor: palette.white, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderColor: palette.line }}>
-            <Pressable accessibilityRole="button" onPress={() => setRoutineStep(routineStep === 1 ? 0 : 1)} style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
-              <AppIcon name={routineStep === 1 ? 'close' : 'arrow-back'} size={24} color={palette.ink} />
+        <View style={{ flex: 1, backgroundColor: palette.canvas, paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 12 }}>
+            <Pressable accessibilityRole="button" onPress={() => setRoutineStep(routineStep === 1 ? 0 : 1)} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center' }}>
+              <AppIcon name={routineStep === 1 ? 'close' : 'arrow-back'} size={20} color={palette.ink} />
             </Pressable>
-            <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700' }}>Buat rutinitas</Text>
-            <View style={{ width: 36 }} />
+            <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700' }}>{routineStep === 1 ? 'Buat rutinitas' : (routineTitle || 'Rutinitas baru')}</Text>
+            <View style={{ width: 38 }} />
           </View>
 
           {routineStep === 1 ? (
-            <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 16 }}>
-              <Text style={{ color: palette.muted, fontSize: 13.5, fontWeight: '600', marginBottom: 8 }}>Ingatkan tentang</Text>
-              {ROUTINE_TYPES.map((item, idx) => (
-                <View key={item.title}>
-                  {idx > 0 && <View style={{ height: 1, backgroundColor: palette.line }} />}
+            <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 14, gap: 16 }}>
+              <View>
+                <Text style={{ color: palette.ink, fontSize: 24, fontWeight: '800', letterSpacing: -0.5 }}>Mau diingatkan apa?</Text>
+                <Text style={{ color: palette.muted, fontSize: 14, marginTop: 4 }}>Pilih jenis perawatan rutin untuk {activePet.name}.</Text>
+              </View>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+                {ROUTINE_TYPES.map(item => (
                   <Pressable
+                    key={item.title}
                     accessibilityRole="button"
                     onPress={() => { setRoutineTitle(item.title === 'Lainnya' ? '' : item.title); setRoutineStep(2); }}
                     style={({ pressed }) => [{
-                      flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 62,
+                      width: '48%', minHeight: 118, padding: 16, borderRadius: 20,
                       backgroundColor: pressed ? palette.soft : palette.white,
+                      borderWidth: 1, borderColor: palette.line,
+                      justifyContent: 'space-between',
                     }]}
                   >
-                    <AppIcon name={item.icon} size={24} color={palette.teal} />
-                    <Text style={{ flex: 1, color: palette.ink, fontSize: 16, fontWeight: '600' }}>{item.title}</Text>
-                    <AppIcon name="chevron-forward" size={17} color={palette.muted} />
+                    <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' }}>
+                      <AppIcon name={item.icon} size={22} color={palette.ink} />
+                    </View>
+                    <Text style={{ color: palette.ink, fontSize: 15.5, fontWeight: '700', letterSpacing: -0.2 }}>{item.title}</Text>
                   </Pressable>
-                </View>
-              ))}
+                ))}
+              </View>
             </View>
           ) : (
-            <View style={{ flex: 1, padding: 20, justifyContent: 'space-between' }}>
-              <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: 16 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14, backgroundColor: palette.mint }}>
-                  <AppIcon name="fish-outline" size={22} color={palette.teal} />
-                  <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '700' }}>{routineTitle || 'Rutinitas baru'}</Text>
-                </View>
-
-                <View style={{ gap: 10 }}>
-                  <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '800', letterSpacing: -0.3 }}>Kapan?</Text>
+            <View style={{ flex: 1, paddingHorizontal: 18, paddingTop: 8, justifyContent: 'space-between' }}>
+              <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 16 }}>
+                <View style={{ backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.line, padding: 16, gap: 12 }}>
+                  <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>Jadwal harian</Text>
                   {!routineTitle && (
-                    <TextInput value={routineTitle} onChangeText={setRoutineTitle} placeholder="Nama rutinitas" placeholderTextColor={palette.muted} style={{ minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: palette.lineStrong, paddingHorizontal: 14, color: palette.ink, fontSize: 15 }} />
+                    <TextInput value={routineTitle} onChangeText={setRoutineTitle} placeholder="Nama rutinitas" placeholderTextColor={palette.muted} style={{ minHeight: 46, borderRadius: 12, backgroundColor: palette.soft, paddingHorizontal: 14, color: palette.ink, fontSize: 15 }} />
                   )}
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     {TIME_PRESETS.map(preset => {
                       const active = routineTime === preset;
-                      return <Pressable key={preset} accessibilityRole="button" onPress={() => setRoutineTime(preset)} style={{ flex: 1, minHeight: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? palette.teal : palette.mint }}>
-                        <Text style={{ color: active ? palette.pureWhite : palette.teal, fontSize: 13.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{preset}</Text>
+                      return <Pressable key={preset} accessibilityRole="button" onPress={() => setRoutineTime(preset)} style={{ flex: 1, minHeight: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: active ? palette.ink : palette.soft }}>
+                        <Text style={{ color: active ? palette.pureWhite : palette.ink, fontSize: 13.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{preset}</Text>
                       </Pressable>;
                     })}
                   </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 14 }}>
-                    <AppIcon name="time-outline" size={19} color={palette.teal} />
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, borderRadius: 12, backgroundColor: palette.soft, paddingHorizontal: 14 }}>
+                    <AppIcon name="time-outline" size={18} color={palette.secondary} />
                     <TextInput value={routineTime} onChangeText={setRoutineTime} placeholder="07:00" placeholderTextColor={palette.muted} maxLength={5} style={{ flex: 1, color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }} />
-                    <View style={{ width: 1, height: 18, backgroundColor: palette.line }} />
-                    <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '600' }}>Setiap hari</Text>
+                    <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '600' }}>Setiap hari</Text>
                   </View>
                 </View>
 
-                <View style={{ gap: 8 }}>
-                  <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '800', letterSpacing: -0.3 }}>Catatan pengingat</Text>
-                  <TextInput value={routineNote} onChangeText={setRoutineNote} placeholder="Misal: 1 sendok makan kering" placeholderTextColor={palette.muted} style={{ minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: palette.lineStrong, paddingHorizontal: 14, color: palette.ink, fontSize: 15 }} />
+                <View style={{ backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.line, padding: 16, gap: 8 }}>
+                  <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>Catatan</Text>
+                  <TextInput value={routineNote} onChangeText={setRoutineNote} placeholder="Misal: 1 sendok makan kering" placeholderTextColor={palette.muted} style={{ minHeight: 46, borderRadius: 12, backgroundColor: palette.soft, paddingHorizontal: 14, color: palette.ink, fontSize: 14.5 }} />
                 </View>
 
-                <View style={{ gap: 6 }}>
-                  <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '800', letterSpacing: -0.3, marginBottom: 4 }}>Siapa yang diingatkan?</Text>
+                <View style={{ backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.line, overflow: 'hidden' }}>
+                  <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 }}>Ingatkan siapa?</Text>
                   {['Semua di grup', 'Saya sendiri'].map((opt, idx) => {
                     const selected = routineTarget === opt;
                     return <View key={opt}>
-                      {idx > 0 && <View style={{ height: 1, backgroundColor: palette.line }} />}
-                      <Pressable accessibilityRole="radio" accessibilityState={{ selected }} onPress={() => setRoutineTarget(opt)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 }}>
-                        <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: selected ? palette.teal : palette.lineStrong, alignItems: 'center', justifyContent: 'center' }}>
-                          {selected && <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: palette.teal }} />}
-                        </View>
-                        <Text style={{ color: palette.ink, fontSize: 15, fontWeight: selected ? '700' : '500' }}>{opt}</Text>
+                      {idx > 0 && <View style={{ height: 1, backgroundColor: palette.line, marginLeft: 16 }} />}
+                      <Pressable accessibilityRole="radio" accessibilityState={{ selected }} onPress={() => setRoutineTarget(opt)} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, minHeight: 50 }}>
+                        <Text style={{ color: palette.ink, fontSize: 14.5, fontWeight: selected ? '700' : '500' }}>{opt}</Text>
+                        <AppIcon name={selected ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={selected ? palette.teal : palette.lineStrong} />
                       </Pressable>
                     </View>;
                   })}
                 </View>
               </ScrollView>
 
-              <Pressable accessibilityRole="button" onPress={() => saveNewRoutine(activePet)} style={{ minHeight: 50, borderRadius: 14, backgroundColor: palette.teal, alignItems: 'center', justifyContent: 'center', marginTop: 12 }}>
-                <Text style={{ color: palette.pureWhite, fontSize: 16, fontWeight: '700' }}>Simpan rutinitas</Text>
+              <Pressable accessibilityRole="button" onPress={() => saveNewRoutine(activePet)} style={{ minHeight: 52, borderRadius: 14, backgroundColor: palette.ink, alignItems: 'center', justifyContent: 'center', marginTop: 12 }}>
+                <Text style={{ color: palette.pureWhite, fontSize: 15.5, fontWeight: '700' }}>Simpan rutinitas</Text>
               </Pressable>
             </View>
           )}
