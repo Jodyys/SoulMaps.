@@ -225,11 +225,11 @@ export function CirclePanel(props: SheetProps) {
         <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '500' }}>{props.members.length} {t('members', 'anggota')}</Text>
       </View>
 
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: palette.line }}>
         {([
-          { key: 'members', icon: 'people' as IconName, label: t('Members', 'Anggota') },
-          { key: 'kabar', icon: 'chatbubble-ellipses' as IconName, label: t('Check-in', 'Kabar') },
-          { key: 'pets', icon: 'paw' as IconName, label: 'Pets' },
+          { key: 'members', icon: 'people-outline' as IconName, label: 'Members' },
+          { key: 'kabar', icon: 'location-outline' as IconName, label: 'Check-in' },
+          { key: 'pets', icon: 'paw-outline' as IconName, label: 'Pets' },
         ] as const).map(item => {
           const active = section === item.key;
           return <Pressable
@@ -238,15 +238,13 @@ export function CirclePanel(props: SheetProps) {
             accessibilityState={{ selected: active }}
             onPress={() => setSection(item.key)}
             style={({ pressed }) => [{
-              flex: 1, minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-              borderRadius: 999,
-              backgroundColor: active ? palette.ink : pressed ? palette.soft : palette.white,
-              borderWidth: 1, borderColor: active ? palette.ink : palette.line,
-              shadowColor: '#191816', shadowOpacity: active ? 0.1 : 0.04, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: active ? 2 : 1,
+              flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+              borderBottomWidth: 2.5, borderBottomColor: active ? palette.teal : 'transparent',
+              opacity: pressed ? 0.7 : 1,
             }]}
           >
-            <AppIcon name={item.icon} size={17} color={active ? palette.pureWhite : palette.ink} />
-            <Text style={{ color: active ? palette.pureWhite : palette.ink, fontSize: 13.5, fontWeight: '700' }}>{item.label}</Text>
+            <AppIcon name={item.icon} size={17} color={active ? palette.teal : palette.secondary} />
+            <Text style={{ color: active ? palette.teal : palette.secondary, fontSize: 13.5, fontWeight: active ? '700' : '600' }}>{item.label}</Text>
           </Pressable>;
         })}
       </View>
@@ -263,19 +261,20 @@ export function CirclePanel(props: SheetProps) {
           </View>
         </View>
       )}
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
         <Pressable
           accessibilityRole="button"
           disabled={pingLocked}
           onPress={() => sendPingLimited('CHECKIN_REQUEST: Kamu lagi dimana bub!')}
           style={({ pressed }) => [{
             flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
-            paddingHorizontal: 12, borderRadius: 12, backgroundColor: pressed ? palette.line : palette.soft,
+            paddingHorizontal: 12, borderRadius: 12, backgroundColor: pressed ? palette.mint : palette.white,
+            borderWidth: 1.5, borderColor: palette.teal,
             opacity: pingLocked ? 0.45 : 1,
           }]}
         >
-          <AppIcon name="chatbubble-ellipses-outline" size={16} color={palette.ink} />
-          <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '600' }}>Tanya kabar</Text>
+          <AppIcon name="chatbubble-ellipses-outline" size={16} color={palette.teal} />
+          <Text style={{ color: palette.teal, fontSize: 14, fontWeight: '700' }}>Tanya kabar</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -287,8 +286,8 @@ export function CirclePanel(props: SheetProps) {
             opacity: pingLocked ? 0.45 : pressed ? 0.85 : 1,
           }]}
         >
-          <AppIcon name="checkmark-circle" size={17} color={palette.pureWhite} />
-          <Text style={{ color: palette.pureWhite, fontSize: 14, fontWeight: '600' }}>Aku aman</Text>
+          <AppIcon name="shield-checkmark-outline" size={17} color={palette.pureWhite} />
+          <Text style={{ color: palette.pureWhite, fontSize: 14, fontWeight: '700' }}>Aku aman</Text>
         </Pressable>
       </View>
 
@@ -443,12 +442,12 @@ export function CirclePanel(props: SheetProps) {
             )}
           </View>}
 
-          <View style={{ flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.line }}>
+          <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 14 }}>
             {([
-              { kind: 'route', icon: 'navigate', label: t('Directions', 'Arah') },
-              { kind: 'pickup', icon: 'car', label: t('Pick up', 'Jemput') },
-              { kind: 'whatsapp', icon: 'logo-whatsapp', label: 'WhatsApp' },
-            ] as const).map((action, idx) => <Pressable
+              { kind: 'route', icon: 'navigate', label: t('Route', 'Rute'), primary: true },
+              { kind: 'pickup', icon: 'car', label: t('Pick up', 'Jemput'), primary: false },
+              { kind: 'whatsapp', icon: 'logo-whatsapp', label: 'WhatsApp', primary: false },
+            ] as const).map(action => <Pressable
               key={action.kind}
               accessibilityRole="button"
               onPress={() => {
@@ -459,10 +458,15 @@ export function CirclePanel(props: SheetProps) {
                   contact(partner.user_id, action.kind);
                 }
               }}
-              style={({ pressed }) => [{ flex: 1, minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: pressed ? palette.soft : palette.white, borderLeftWidth: idx > 0 ? StyleSheet.hairlineWidth : 0, borderLeftColor: palette.line }]}
+              style={({ pressed }) => [{
+                flex: 1, minHeight: 42, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+                backgroundColor: action.primary ? palette.teal : pressed ? palette.soft : palette.white,
+                borderWidth: action.primary ? 0 : 1, borderColor: palette.line,
+                opacity: action.primary && pressed ? 0.85 : 1,
+              }]}
             >
-              <AppIcon name={action.icon} size={16} color={palette.teal} />
-              <Text style={{ color: palette.ink, fontSize: 13, fontWeight: '600' }}>{action.label}</Text>
+              <AppIcon name={action.icon} size={16} color={action.primary ? palette.pureWhite : palette.ink} />
+              <Text style={{ color: action.primary ? palette.pureWhite : palette.ink, fontSize: 13, fontWeight: '700' }}>{action.label}</Text>
             </Pressable>)}
           </View>
         </View>

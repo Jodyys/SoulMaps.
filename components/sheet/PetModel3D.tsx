@@ -4,33 +4,30 @@ import { WebView } from 'react-native-webview';
 import { File, Paths } from 'expo-file-system';
 import { palette } from './ui';
 
-const GLB_ASSET = require('../../assets/ciku_pet_3d.glb');
+const VIDEO_ASSET = require('../../assets/ciku_pet_video.mp4');
 const FALLBACK_IMG = require('../../assets/pet-cat.jpg');
 
-function buildHtml(dataUri: string) {
+function buildVideoHtml(dataUri: string) {
   return `<!doctype html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 <style>
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #FFFFFF; overflow: hidden; }
-  model-viewer { width: 100%; height: 100%; --poster-color: transparent; --progress-bar-height: 0px; --progress-bar-color: transparent; background: #FFFFFF; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: transparent; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  video {
+    width: 100%; height: 100%; object-fit: contain;
+    background: transparent;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
 </style>
 </head>
 <body>
-  <model-viewer
-    src="${dataUri}"
-    autoplay
-    auto-rotate
-    auto-rotate-delay="600"
-    rotation-per-second="24deg"
-    camera-controls
-    disable-zoom
-    shadow-intensity="0.8"
-    exposure="1.08"
-    interaction-prompt="none"
-  ><div slot="progress-bar"></div></model-viewer>
+  <video src="${dataUri}" autoplay loop muted playsinline></video>
 </body>
 </html>`;
 }
@@ -43,11 +40,11 @@ export function PetModel3D({ height = 220 }: { height?: number }) {
     let alive = true;
     (async () => {
       try {
-        const resolved = Image.resolveAssetSource(GLB_ASSET);
+        const resolved = Image.resolveAssetSource(VIDEO_ASSET);
         if (!resolved?.uri) throw new Error('Asset URI missing');
         let fileUri = resolved.uri;
         if (fileUri.startsWith('http://') || fileUri.startsWith('https://')) {
-          const cached = new File(Paths.cache, 'ciku_pet_3d.glb');
+          const cached = new File(Paths.cache, 'ciku_pet_video.mp4');
           if (!cached.exists || cached.size === 0) {
             await File.downloadFileAsync(fileUri, cached, { idempotent: true });
           }
@@ -55,7 +52,7 @@ export function PetModel3D({ height = 220 }: { height?: number }) {
         }
         const b64 = await new File(fileUri).base64();
         if (!alive) return;
-        setHtml(buildHtml(`data:model/gltf-binary;base64,${b64}`));
+        setHtml(buildVideoHtml(`data:video/mp4;base64,${b64}`));
       } catch {
         if (alive) setFailed(true);
       }
@@ -75,15 +72,16 @@ export function PetModel3D({ height = 220 }: { height?: number }) {
     </View>;
   }
 
-  return <View style={{ width: '100%', height, overflow: 'hidden', borderRadius: 20 }}>
+  return <View style={{ width: '100%', height, overflow: 'hidden', backgroundColor: 'transparent' }}>
     <WebView
       source={{ html }}
       originWhitelist={['*']}
       javaScriptEnabled
-      domStorageEnabled
+      mediaPlaybackRequiresUserAction={false}
+      allowsInlineMediaPlayback
       scrollEnabled={false}
       bounces={false}
-      style={{ flex: 1, backgroundColor: '#FFFFFF' }}
+      style={{ flex: 1, backgroundColor: 'transparent' }}
     />
   </View>;
 }

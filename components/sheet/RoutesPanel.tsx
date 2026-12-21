@@ -129,9 +129,9 @@ export function RoutesPanel(props: SheetProps) {
       <Text style={{ color: palette.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 }}>{t('Routes', 'Rute')}</Text>
       <Text style={{ color: palette.muted, fontSize: 12.5 }}>{mode === 'timeline' ? 'Daily Driving Report' : 'Weekly Driving Report'}</Text>
     </View>
-    <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 12, padding: 3 }}>
+    <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: palette.line }}>
       {([
-        { key: 'timeline', label: t('Timeline', 'Linimasa') },
+        { key: 'timeline', label: 'Timeline' },
         { key: 'weekly', label: t('Weekly', 'Mingguan') },
       ] as const).map(item => {
         const active = mode === item.key;
@@ -140,9 +140,9 @@ export function RoutesPanel(props: SheetProps) {
           accessibilityRole="tab"
           accessibilityState={{ selected: active }}
           onPress={() => setMode(item.key)}
-          style={{ flex: 1, minHeight: 42, borderRadius: 9, backgroundColor: active ? palette.white : 'transparent', alignItems: 'center', justifyContent: 'center' }}
+          style={{ flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2.5, borderBottomColor: active ? palette.teal : 'transparent' }}
         >
-          <Text style={{ color: active ? palette.ink : palette.muted, fontSize: 14, fontWeight: active ? '700' : '500' }}>{item.label}</Text>
+          <Text style={{ color: active ? palette.teal : palette.muted, fontSize: 14, fontWeight: active ? '700' : '600' }}>{item.label}</Text>
         </Pressable>;
       })}
     </View>
@@ -199,18 +199,20 @@ export function RoutesPanel(props: SheetProps) {
         })}
       </View>
 
-      <View style={{ backgroundColor: palette.ink, borderRadius: 18, padding: 18, gap: 14 }}>
+      <View style={{ backgroundColor: palette.mint, borderRadius: 18, padding: 18, gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <View>
-            <Text style={{ color: palette.tealBright, fontSize: 12, fontWeight: '600' }}>Daily Driving Report</Text>
-            <Text style={{ color: palette.pureWhite, fontSize: 20, fontWeight: '800', letterSpacing: -0.5, marginTop: 2 }}>{activeDay?.label || activeCalendar.label}</Text>
+            <Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>Laporan Berkendara Hari Ini</Text>
+            <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '600', marginTop: 2 }}>{activeDay?.label || activeCalendar.label}</Text>
           </View>
-          <AppIcon name="compass-outline" size={20} color={palette.tealBright} />
+          <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center' }}>
+            <AppIcon name="car" size={19} color={palette.teal} />
+          </View>
         </View>
         {activeDay && movingTrips > 0 ? <View style={{ gap: 4 }}>
-          <Text style={{ color: palette.pureWhite, fontSize: 32, fontWeight: '800', fontVariant: ['tabular-nums'], letterSpacing: -1 }}>{displayedTotalKm.toFixed(1)} <Text style={{ fontSize: 16, fontWeight: '600' }}>km</Text></Text>
-          <Text style={{ color: '#CBD5D5', fontSize: 12.5 }}>{movingTrips} {t('trips', 'perjalanan')} · {roadComplete ? t('Estimated road distance', 'Estimasi jarak jalan') : roadReady ? t('GPS estimate · road route unavailable', 'Estimasi GPS · rute jalan tak tersedia') : t('GPS estimate · road distance loading', 'Estimasi GPS · menghitung jarak jalan')}</Text>
-        </View> : <Text style={{ color: '#CBD5D5', fontSize: 13 }}>
+          <Text style={{ color: palette.ink, fontSize: 32, fontWeight: '800', fontVariant: ['tabular-nums'], letterSpacing: -1 }}>{displayedTotalKm.toFixed(1)} <Text style={{ fontSize: 16, fontWeight: '600' }}>km</Text></Text>
+          <Text style={{ color: palette.secondary, fontSize: 12.5 }}>{movingTrips} {t('trips', 'perjalanan')} · {roadComplete ? t('Estimated road distance', 'Estimasi jarak berkendara') : roadReady ? t('GPS estimate · road route unavailable', 'Estimasi GPS · rute jalan tak tersedia') : t('GPS estimate · road distance loading', 'Estimasi GPS · menghitung jarak jalan')}</Text>
+        </View> : <Text style={{ color: palette.secondary, fontSize: 13 }}>
           {activeDay ? `${activeDay.trips.length} ${t('stop', 'lokasi')} · ${formatDuration(totalMinutes, lang)}` : (activePoint ? `${t('Updated', 'Diperbarui')} ${formatWhen(activePoint.updated_at)}` : t('No activity', 'Belum ada aktivitas'))}
         </Text>}
       </View>

@@ -451,11 +451,9 @@ export function GroupDetail(props: Props) {
               opacity: pressed ? 0.55 : 1,
             }]}
           >
-            <View style={{ paddingHorizontal: 14, paddingVertical: 4, borderRadius: 999, backgroundColor: active ? theme.mint : 'transparent' }}>
-              <AppIcon name={active ? item.activeIcon : item.icon} color={active ? theme.teal : theme.muted} size={20} />
-            </View>
-            <Text style={{ color: active ? theme.teal : theme.muted, fontSize: 11, fontWeight: active ? '700' : '500' }}>
-              {item.key === 'people' ? t('Circle', 'Grup') : item.key === 'routes' ? t('Routes', 'Rute') : item.key === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}
+            <AppIcon name={active ? item.activeIcon : item.icon} color={active ? theme.teal : theme.muted} size={22} />
+            <Text style={{ color: active ? theme.teal : theme.muted, fontSize: 11.5, fontWeight: active ? '700' : '500' }}>
+              {item.key === 'people' ? t('Map', 'Peta') : item.key === 'routes' ? t('History', 'Riwayat') : item.key === 'places' ? t('Places', 'Tempat') : t('Profile', 'Profil')}
             </Text>
           </Pressable>;
         })}

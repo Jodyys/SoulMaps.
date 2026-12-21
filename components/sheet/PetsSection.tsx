@@ -239,11 +239,12 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
         accessibilityRole="button"
         onPress={openWizard}
         style={({ pressed }) => [{
-          minHeight: 46, borderRadius: 14, backgroundColor: pressed ? palette.line : palette.soft,
-          alignItems: 'center', justifyContent: 'center',
+          minHeight: 46, borderRadius: 14, backgroundColor: pressed ? palette.line : palette.mint,
+          flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
         }]}
       >
-        <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700' }}>Tambah hewan</Text>
+        <AppIcon name="add" size={16} color={palette.teal} />
+        <Text style={{ color: palette.teal, fontSize: 15, fontWeight: '700' }}>Tambah hewan</Text>
       </Pressable>
     </View>
 
@@ -454,18 +455,18 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
             </View>
           </ScrollView>
 
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: palette.canvas, paddingTop: 12, paddingBottom: Math.max(insets.bottom + 16, 28) }}>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: palette.white, borderTopWidth: 1, borderColor: palette.line, paddingTop: 12, paddingBottom: Math.max(insets.bottom + 16, 28) }}>
             <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16 }}>
-              <Pressable accessibilityRole="button" onPress={() => onSendPing(`SOS: ${activePet.name} hilang, tolong bantu cari!`)} style={({ pressed }) => [{ flex: 1.2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 46, borderRadius: 14, backgroundColor: pressed ? palette.coralSoft : palette.white, elevation: 2, shadowColor: '#191816', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
-                <AppIcon name="alert-circle-outline" size={18} color={palette.coral} />
-                <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>Hewan Hilang</Text>
+              <Pressable accessibilityRole="button" onPress={() => onSendPing(`SOS: ${activePet.name} hilang, tolong bantu cari!`)} style={({ pressed }) => [{ flex: 1.2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, borderRadius: 12, backgroundColor: pressed ? palette.coralSoft : palette.white, borderWidth: 1.5, borderColor: palette.coral }]}>
+                <AppIcon name="alert-circle-outline" size={17} color={palette.coral} />
+                <Text numberOfLines={1} style={{ color: palette.coral, fontSize: 13.5, fontWeight: '700' }}>Hewan hilang</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => setRoutineStep(1)} style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 46, borderRadius: 14, backgroundColor: pressed ? palette.soft : palette.white, elevation: 2, shadowColor: '#191816', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
-                <AppIcon name="list-outline" size={18} color={palette.ink} />
-                <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>Rutinitas</Text>
+              <Pressable accessibilityRole="button" onPress={() => setRoutineStep(1)} style={({ pressed }) => [{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, borderRadius: 12, backgroundColor: pressed ? palette.mint : palette.white, borderWidth: 1.5, borderColor: palette.teal }]}>
+                <AppIcon name="list-outline" size={17} color={palette.teal} />
+                <Text numberOfLines={1} style={{ color: palette.teal, fontSize: 13.5, fontWeight: '700' }}>Rutinitas</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => updatePetPhoto(activePet)} style={({ pressed }) => [{ width: 48, minHeight: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? palette.soft : palette.white, elevation: 2, shadowColor: '#191816', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }]}>
-                <AppIcon name="camera-outline" size={19} color={palette.ink} />
+              <Pressable accessibilityRole="button" onPress={() => updatePetPhoto(activePet)} style={({ pressed }) => [{ width: 46, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? palette.mint : palette.white, borderWidth: 1.5, borderColor: palette.teal }]}>
+                <AppIcon name="camera-outline" size={18} color={palette.teal} />
               </Pressable>
             </View>
           </View>
