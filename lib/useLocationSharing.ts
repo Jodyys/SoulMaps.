@@ -105,8 +105,8 @@ export function useLocationSharing(
     try {
       await Location.startLocationUpdatesAsync(LOCATION_TASK, {
         accuracy: Location.Accuracy.High,
-        timeInterval: 8000,
-        distanceInterval: 10,
+        timeInterval: 15000,
+        distanceInterval: 0,
         deferredUpdatesInterval: 0,
         deferredUpdatesDistance: 0,
         pausesUpdatesAutomatically: false,
