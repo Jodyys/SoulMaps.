@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
@@ -449,6 +449,19 @@ export function CirclePanel(props: SheetProps) {
                   />
                 ))}
               </View>
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+                {['Happy', 'Capek', 'Laper', 'Kangen'].map(mood => (
+                  <Pressable
+                    key={mood}
+                    accessibilityRole="button"
+                    disabled={pingLocked}
+                    onPress={() => { sendPingLimited(`STATUS: ${mood}`); setShareSheetOpen(false); }}
+                    style={({ pressed }) => [{ flex: 1, paddingVertical: 7, borderRadius: 999, backgroundColor: pressed ? palette.line : palette.mint, alignItems: 'center', opacity: pingLocked ? 0.45 : 1 }]}
+                  >
+                    <Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>{mood}</Text>
+                  </Pressable>
+                ))}
+              </View>
             </View>
 
             <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line }} />
@@ -546,14 +559,33 @@ export function CirclePanel(props: SheetProps) {
             <View style={{ flex: 1, minWidth: 0 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.5 }}>{partner.nickname}</Text>
-                {partnerStatusText ? (
+                {partnerMeta.fresh && partnerMeta.speed >= 10 ? (
+                  <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: palette.mint }}>
+                    <Text style={{ color: palette.teal, fontSize: 11, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{Math.round(partnerMeta.speed)} km/j</Text>
+                  </View>
+                ) : partnerStatusText ? (
                   <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: palette.mint }}>
                     <Text numberOfLines={1} style={{ color: palette.teal, fontSize: 11, fontWeight: '700' }}>{partnerStatusText}</Text>
                   </View>
                 ) : null}
               </View>
-              <Text numberOfLines={1} style={{ color: partnerMeta.fresh && partnerMeta.speed >= 3 ? palette.teal : palette.secondary, fontSize: 13.5, fontWeight: '500', marginTop: 2 }}>{partnerMeta.status}</Text>
+              <Text numberOfLines={1} style={{ color: partnerMeta.fresh && partnerMeta.speed >= 3 ? palette.teal : palette.secondary, fontSize: 13.5, fontWeight: '500', marginTop: 2 }}>
+                {!partnerMeta.fresh && typeof partnerMeta.point?.battery_pct === 'number'
+                  ? `${partnerMeta.status} · baterai terakhir ${partnerMeta.point.battery_pct}%`
+                  : partnerMeta.status}
+              </Text>
             </View>
+            {partnerPoint && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('Share location link', 'Bagikan titik lokasi')}
+                hitSlop={8}
+                onPress={() => Share.share({ message: `Lokasi ${partner.nickname}: https://maps.google.com/?q=${partnerPoint.latitude},${partnerPoint.longitude}` }).catch(() => {})}
+                style={({ pressed }) => [{ width: 32, height: 32, borderRadius: 16, backgroundColor: pressed ? palette.line : palette.soft, alignItems: 'center', justifyContent: 'center' }]}
+              >
+                <AppIcon name="share-outline" size={16} color={palette.teal} />
+              </Pressable>
+            )}
             {typeof partnerMeta.point?.battery_pct === 'number' && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: partnerMeta.lowBattery ? palette.coralSoft : palette.mint }}>
                 <AppIcon name={partnerMeta.point.battery_charging ? 'battery-charging' : partnerMeta.lowBattery ? 'battery-dead' : partnerMeta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={13} color={partnerMeta.lowBattery ? palette.coral : palette.teal} />

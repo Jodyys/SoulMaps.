@@ -81,10 +81,12 @@ export function GroupDetail(props: Props) {
   const [minimized, setMinimized] = useState(false);
   const [mapStyle, setMapStyle] = useState<MapStyle>(() => {
     const saved = localStorage.getItem('soulmaps:map-style');
-    return saved === 'liberty' || saved === 'bright' ? saved : 'positron';
+    return saved === 'liberty' || saved === 'bright' || saved === 'dark' ? saved : 'positron';
   });
+  const [autoDarkMap, setAutoDarkMap] = useState<boolean>(() => localStorage.getItem('soulmaps:auto-dark-map') !== '0');
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
   useEffect(() => { localStorage.setItem('soulmaps:map-style', mapStyle); }, [mapStyle]);
+  useEffect(() => { localStorage.setItem('soulmaps:auto-dark-map', autoDarkMap ? '1' : '0'); }, [autoDarkMap]);
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
   const [sosOpen, setSosOpen] = useState(false);
@@ -94,6 +96,8 @@ export function GroupDetail(props: Props) {
   const [inviteCopied, setInviteCopied] = useState(false);
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setClock(Date.now()), 60_000); return () => clearInterval(timer); }, []);
+  const hourNow = new Date(clock).getHours();
+  const effectiveMapStyle: MapStyle = autoDarkMap && (hourNow >= 18 || hourNow < 6) ? 'dark' : mapStyle;
   const drawerWidth = Math.min(width * 0.74, 360);
   const drawerX = useRef(new Animated.Value(-drawerWidth)).current;
   const openSettings = () => {
@@ -304,7 +308,7 @@ export function GroupDetail(props: Props) {
     <LeafletMap
       key={props.group.id}
       ref={props.mapRef}
-      mapStyle={mapStyle}
+      mapStyle={effectiveMapStyle}
       style={StyleSheet.absoluteFill}
       initialRegion={{ latitude: ownPosition?.latitude || props.positions[0]?.latitude || -6.2, longitude: ownPosition?.longitude || props.positions[0]?.longitude || 106.8, latitudeDelta: 0.08, longitudeDelta: 0.08 }}
       markers={markers}
@@ -373,6 +377,7 @@ export function GroupDetail(props: Props) {
           { id: 'liberty', label: t('Standard', 'Standar'), bg: '#F4F1E8', road: '#F6C270', water: '#A5D8F3' },
           { id: 'bright', label: t('Bright', 'Cerah'), bg: '#F8F9FA', road: '#FFFFFF', water: '#90CAF9' },
           { id: 'positron', label: t('Minimal', 'Minimalis'), bg: '#ECEFF1', road: '#FFFFFF', water: '#CFD8DC' },
+          { id: 'dark', label: t('Dark', 'Gelap'), bg: '#1D2228', road: '#343D46', water: '#11161C' },
         ] as const).map(item => {
           const active = mapStyle === item.id;
           return <Pressable

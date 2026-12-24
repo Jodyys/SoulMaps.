@@ -44,6 +44,15 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
   const [groupName, setGroupName] = useState(props.group.name);
   const [copied, setCopied] = useState(false);
   const [updateNote, setUpdateNote] = useState<string | null>(null);
+  const [quietHours, setQuietHours] = useState<boolean>(() => localStorage.getItem('soulmaps:quiet-hours') === '1');
+  const toggleQuietHours = (v: boolean) => { setQuietHours(v); localStorage.setItem('soulmaps:quiet-hours', v ? '1' : '0'); };
+  const greeting = (() => {
+    const h = new Date().getHours();
+    if (h < 11) return t('Good morning', 'Selamat pagi');
+    if (h < 15) return t('Good afternoon', 'Selamat siang');
+    if (h < 18) return t('Good afternoon', 'Selamat sore');
+    return t('Good evening', 'Selamat malam');
+  })();
   const [updating, setUpdating] = useState(false);
   const [view, setView] = useState<'settings' | 'profile' | 'group' | 'invite' | 'notifications' | 'appearance'>(props.tab === 'account' ? 'profile' : 'settings');
   useEffect(() => setName(me?.nickname || ''), [me?.nickname, props.group.id]);
@@ -174,6 +183,8 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
       <SettingsRow icon="notifications-outline" tone="teal" title={t('Place alerts', 'Kabar tempat')} detail={t('Arrivals and departures', 'Kedatangan dan keberangkatan')} value={props.localAlerts} onChange={props.onLocalAlertsChange} disabled={props.busy} />
       <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 50 }} />
       <SettingsRow icon="send-outline" tone="teal" title={t('Background push', 'Push latar belakang')} detail={!props.pushAvailable ? t('Available in APK', 'Tersedia di APK') : !props.pushEnabled ? t('Off', 'Mati') : t('Active', 'Aktif')} value={props.pushEnabled} onChange={props.onPushChange} disabled={props.busy || !props.pushAvailable} />
+      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 50 }} />
+      <SettingsRow icon="notifications-outline" tone="teal" title={t('Quiet hours', 'Jam hening')} detail={t('23:00–06:00 (SOS still rings)', '23:00–06:00 (SOS tetap tembus)')} value={quietHours} onChange={toggleQuietHours} />
       <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 50 }} />
       <SettingsRow icon="notifications-outline" tone="teal" title={t('Send test notification', 'Kirim notifikasi uji')} onPress={props.onTestLocalNotification} />
     </View>

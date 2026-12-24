@@ -7,7 +7,7 @@ import { reactionSounds } from '../lib/reactionSounds';
 const WebView = RNWebView as unknown as ComponentType<any>;
 
 export type MapRegion = { latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number };
-export type MapStyle = 'liberty' | 'bright' | 'positron';
+export type MapStyle = 'liberty' | 'bright' | 'positron' | 'dark';
 
 export type LeafletMarkerItem = {
   id: string;
@@ -164,7 +164,7 @@ const HTML = `<!DOCTYPE html>
       if (interactive && L.maplibreGL && window.WebGLRenderingContext) {
         try {
           tileLayer = L.maplibreGL({
-            style: 'https://tiles.openfreemap.org/styles/' + (['liberty', 'bright', 'positron'].indexOf(style) >= 0 ? style : 'positron'),
+            style: style === 'dark' ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json' : 'https://tiles.openfreemap.org/styles/' + (['liberty', 'bright', 'positron'].indexOf(style) >= 0 ? style : 'positron'),
             attribution: '© OpenStreetMap contributors © OpenMapTiles'
           }).addTo(map);
           return;
