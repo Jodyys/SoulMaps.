@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, Text, View, type TextStyle, type ViewStyle } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useReducedMotion } from '../lib/useReducedMotion';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 /** 1. Pulse Rings Loader (expanding concentric rings) */
 export function PulseRingsLoader({ color = '#B7DFD9', size = 44 }: { color?: string; size?: number }) {
@@ -293,4 +294,115 @@ export function AnimatedNumber({ value, suffix = '', style }: { value: number; s
   }, [value, reduced]);
 
   return <Text style={style}>{shown}{suffix}</Text>;
+}
+
+/** 9. Infinity Trail Loader (#12 — matches Soulmaps infinity mark) */
+export function InfinityTrailLoader({ color = '#B7DFD9', size = 56 }: { color?: string; size?: number }) {
+  const reduced = useReducedMotion();
+  const offset = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (reduced) return;
+    const loop = Animated.loop(
+      Animated.timing(offset, { toValue: -160, duration: 1500, easing: Easing.linear, useNativeDriver: false }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [reduced, offset]);
+
+  const d = 'M22 16C22 10.5 16.5 7 11.5 9.5C6.5 12 6.5 20 11.5 22.5C16.5 25 22 21.5 28 16C34 10.5 39.5 7 44.5 9.5C49.5 12 49.5 20 44.5 22.5C39.5 25 34 21.5 28 16';
+  return (
+    <Svg width={size} height={size * 0.56} viewBox="0 0 56 32" fill="none">
+      <Path d={d} stroke="rgba(183,223,217,0.22)" strokeWidth={3} strokeLinecap="round" />
+      <AnimatedPath d={d} stroke={color} strokeWidth={3} strokeLinecap="round" strokeDasharray="36 124" strokeDashoffset={offset} />
+    </Svg>
+  );
+}
+
+/** 10. Battery Charge Animation (#20) */
+export function BatteryChargeIcon({ color = '#0E7C6B', size = 18 }: { color?: string; size?: number }) {
+  const reduced = useReducedMotion();
+  const [step, setStep] = useState(3);
+
+  useEffect(() => {
+    if (reduced) { setStep(3); return; }
+    const id = setInterval(() => setStep(s => (s >= 3 ? 1 : s + 1)), 420);
+    return () => clearInterval(id);
+  }, [reduced]);
+
+  return (
+    <Svg width={size} height={size * 0.62} viewBox="0 0 26 16" fill="none">
+      <Rect x={1} y={2} width={21} height={12} rx={2.5} stroke={color} strokeWidth={1.8} />
+      <Rect x={23} y={5.5} width={2.2} height={5} rx={1} fill={color} />
+      {step >= 1 && <Rect x={3.5} y={4.5} width={4.2} height={7} rx={1} fill={color} />}
+      {step >= 2 && <Rect x={9.2} y={4.5} width={4.2} height={7} rx={1} fill={color} />}
+      {step >= 3 && <Rect x={14.9} y={4.5} width={4.2} height={7} rx={1} fill={color} />}
+    </Svg>
+  );
+}
+
+/** 11. Indeterminate Progress Bar (#5) */
+export function IndeterminateBar({ active, color = '#0E7C6B' }: { active: boolean; color?: string }) {
+  const reduced = useReducedMotion();
+  const anim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!active || reduced) return;
+    anim.setValue(0);
+    const loop = Animated.loop(
+      Animated.timing(anim, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [active, reduced, anim]);
+
+  if (!active) return null;
+
+  return (
+    <View style={{ height: 2.5, width: '100%', backgroundColor: 'rgba(14,124,107,0.14)', overflow: 'hidden' }}>
+      <Animated.View
+        style={{
+          width: '38%',
+          height: '100%',
+          backgroundColor: color,
+          borderRadius: 2,
+          transform: [{ translateX: anim.interpolate({ inputRange: [0, 1], outputRange: [-120, 380] }) }],
+        }}
+      />
+    </View>
+  );
+}
+
+/** 12. Bouncing Dots (#3) */
+export function BouncingDots({ color = '#0E7C6B', size = 5 }: { color?: string; size?: number }) {
+  const reduced = useReducedMotion();
+  const d0 = useRef(new Animated.Value(0)).current;
+  const d1 = useRef(new Animated.Value(0)).current;
+  const d2 = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (reduced) return;
+    const make = (v: Animated.Value, delay: number) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(delay),
+          Animated.timing(v, { toValue: -4, duration: 240, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(v, { toValue: 0, duration: 240, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+          Animated.delay(320 - delay),
+        ]),
+      );
+    const a0 = make(d0, 0);
+    const a1 = make(d1, 120);
+    const a2 = make(d2, 240);
+    a0.start(); a1.start(); a2.start();
+    return () => { a0.stop(); a1.stop(); a2.stop(); };
+  }, [reduced, d0, d1, d2]);
+
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+      {[d0, d1, d2].map((v, i) => (
+        <Animated.View key={i} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: color, transform: [{ translateY: v }] }} />
+      ))}
+    </View>
+  );
 }

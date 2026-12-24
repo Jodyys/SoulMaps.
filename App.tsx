@@ -15,7 +15,7 @@ import { stationarySince } from './lib/stayDuration';
 import { detectJourneys } from './lib/autoJourney';
 import { normalizeContactPhone } from './lib/contactPhone';
 import { AuthScreen } from './components/AuthScreen';
-import { PulseRingsLoader } from './components/MotionPrimitives';
+import { InfinityTrailLoader } from './components/MotionPrimitives';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { useAppDialog } from './components/AppDialog';
 import { GroupControls } from './components/GroupControls';
@@ -557,7 +557,7 @@ export default function App() {
       <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', letterSpacing: -0.8, marginTop: 18 }}>Soulmaps</Text>
       <Text style={{ color: '#B7DFD9', fontSize: 13, fontWeight: '600', marginTop: 4 }}>Stay close, anywhere.</Text>
       <View style={{ marginTop: 28 }}>
-        <PulseRingsLoader color="#B7DFD9" size={44} />
+        <InfinityTrailLoader color="#B7DFD9" size={64} />
       </View>
     </SafeAreaView>
   );

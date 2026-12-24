@@ -8,7 +8,7 @@ import { GroupPicker } from './GroupPicker';
 import { GroupFormScreen } from './GroupFormScreen';
 import { colors, styles } from './styles';
 import { AppIcon, type IconName } from './AppIcon';
-import { DockTab, ToastPop } from './MotionPrimitives';
+import { DockTab, IndeterminateBar, ToastPop } from './MotionPrimitives';
 import { stayLabel } from '../lib/stayDuration';
 import { friendlyPingText } from '../lib/activityText';
 import { groupRouteByDay } from '../lib/routeTimeline';
@@ -434,6 +434,7 @@ export function GroupDetail(props: Props) {
     </Animated.View>}
 
     <Animated.View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: expandedHeight, transform: [{ translateY }], backgroundColor: theme.canvas, borderTopLeftRadius: 28, borderTopRightRadius: 28, elevation: 14, shadowColor: '#111315', shadowOpacity: 0.14, shadowRadius: 20, shadowOffset: { width: 0, height: -4 }, overflow: 'hidden' }}>
+      <IndeterminateBar active={props.busy} color={theme.teal} />
       {minimized ? <View {...pan.panHandlers} accessible accessibilityRole="adjustable" accessibilityLabel="Panel informasi, geser naik atau turun" style={{ height: 92, backgroundColor: theme.canvas, paddingHorizontal: 20, alignItems: 'center' }}>
         <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: theme.lineStrong, marginTop: 10 }} />
         <Text numberOfLines={1} style={{ alignSelf: 'flex-start', color: theme.ink, fontSize: 22, fontWeight: '800', letterSpacing: -0.6, marginTop: 12 }}>{tab === 'people' ? props.group.name : tab === 'routes' ? t('Routes', 'Rute') : tab === 'places' ? t('Places', 'Tempat') : t('Account', 'Akun')}</Text>

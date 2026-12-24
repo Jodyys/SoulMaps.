@@ -5,7 +5,7 @@ import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, formatWhen, palette } from './ui';
 import { PetsSection } from './PetsSection';
 import { AvatarSparks, DoodleActionButton, DoodleIcon, type DoodleName } from './DoodleIcons';
-import { FadeSlideIn } from '../MotionPrimitives';
+import { BatteryChargeIcon, FadeSlideIn } from '../MotionPrimitives';
 import { AppIcon, type IconName } from '../AppIcon';
 import { stayLabel } from '../../lib/stayDuration';
 import { friendlyPingText } from '../../lib/activityText';
@@ -666,7 +666,9 @@ export function CirclePanel(props: SheetProps) {
             )}
             {typeof partnerMeta.point?.battery_pct === 'number' && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: partnerMeta.lowBattery ? palette.coralSoft : palette.mint }}>
-                <AppIcon name={partnerMeta.point.battery_charging ? 'battery-charging' : partnerMeta.lowBattery ? 'battery-dead' : partnerMeta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={13} color={partnerMeta.lowBattery ? palette.coral : palette.teal} />
+                {partnerMeta.point.battery_charging
+                  ? <BatteryChargeIcon color={palette.teal} size={18} />
+                  : <AppIcon name={partnerMeta.lowBattery ? 'battery-dead' : partnerMeta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={13} color={partnerMeta.lowBattery ? palette.coral : palette.teal} />}
                 <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.teal, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
                   {partnerMeta.point.battery_charging ? `Dicas · ${partnerMeta.point.battery_pct}%` : `${partnerMeta.point.battery_pct}%`}
                 </Text>
