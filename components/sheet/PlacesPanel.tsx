@@ -4,6 +4,7 @@ import type { Place } from '../types';
 import type { SheetProps } from './types';
 import { Action, Avatar, Card, EmptyState, IconTile, SectionTitle, formatWhen, palette, u } from './ui';
 import { AppIcon } from '../AppIcon';
+import { FadeSlideIn } from '../MotionPrimitives';
 import { useAppDialog } from '../AppDialog';
 import { useLanguage } from '../../lib/i18n';
 
@@ -31,7 +32,7 @@ export function PlacesPanel(props: SheetProps) {
     onConfirm: () => { props.onRemovePlace(place); setEditing(null); },
   });
 
-  if (editing) return <View style={{ gap: 18 }}>
+  if (editing) return <FadeSlideIn key={`edit-${editing.id}`} style={{ gap: 18 }}>
     <Pressable accessibilityRole="button" onPress={() => setEditing(null)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 }}>
       <AppIcon name="chevron-back" size={22} color={palette.teal} />
       <Text style={{ color: palette.teal, fontSize: 16, fontWeight: '500' }}>{t('Places', 'Tempat')}</Text>
@@ -91,7 +92,7 @@ export function PlacesPanel(props: SheetProps) {
     <Pressable accessibilityRole="button" onPress={() => deletePlace(editing)} style={({ pressed }) => [{ minHeight: 48, borderRadius: 14, backgroundColor: palette.coralSoft, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 }]}>
       <Text style={{ color: palette.coral, fontSize: 15, fontWeight: '700' }}>{t('Delete Place', 'Hapus Tempat')}</Text>
     </Pressable>
-  </View>;
+  </FadeSlideIn>;
 
   return <View style={{ gap: 26 }}>
     <View>

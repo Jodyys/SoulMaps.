@@ -241,3 +241,35 @@ export function ToastPop({ message }: { message: string | null }) {
     </Animated.View>
   );
 }
+
+/** 7. Smooth Fade + Slide Entrance */
+export function FadeSlideIn({ delay = 0, distance = 10, children, style }: { delay?: number; distance?: number; children: React.ReactNode; style?: ViewStyle }) {
+  const reduced = useReducedMotion();
+  const anim = useRef(new Animated.Value(reduced ? 1 : 0)).current;
+
+  useEffect(() => {
+    if (reduced) { anim.setValue(1); return; }
+    anim.setValue(0);
+    Animated.timing(anim, {
+      toValue: 1,
+      duration: 240,
+      delay,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  }, [reduced, delay, anim]);
+
+  return (
+    <Animated.View
+      style={[
+        style,
+        {
+          opacity: anim,
+          transform: [{ translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [distance, 0] }) }],
+        },
+      ]}
+    >
+      {children}
+    </Animated.View>
+  );
+}

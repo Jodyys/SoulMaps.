@@ -5,6 +5,7 @@ import * as Updates from 'expo-updates';
 import type { SheetProps } from './types';
 import { Action, Avatar, Card, SectionTitle, palette, u } from './ui';
 import { AppIcon, type IconName } from '../AppIcon';
+import { FadeSlideIn } from '../MotionPrimitives';
 import { useAppDialog } from '../AppDialog';
 import { useLanguage } from '../../lib/i18n';
 import { THEMES, useTheme, type ThemeId } from '../../lib/theme';
@@ -90,7 +91,7 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
     }
   }
 
-  if (view === 'settings') return <View style={{ gap: 18 }}>
+  if (view === 'settings') return <FadeSlideIn key="settings" style={{ gap: 18 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       {props.onCloseSettings && (
         <Pressable accessibilityRole="button" accessibilityLabel={t('Close settings', 'Tutup setelan')} onPress={props.onCloseSettings} style={({ pressed }) => [{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? palette.soft : 'transparent' }]}>
@@ -170,9 +171,9 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
       <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 50 }} />
       <SettingsRow icon="refresh-outline" tone="teal" title={t('Check for updates', 'Periksa pembaruan')} detail={updateNote || undefined} onPress={applyUpdate} disabled={updating} />
     </View>
-  </View>;
+  </FadeSlideIn>;
 
-  if (view === 'notifications') return <View style={{ gap: 16 }}>
+  if (view === 'notifications') return <FadeSlideIn key="notifications" style={{ gap: 16 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <Pressable accessibilityRole="button" onPress={() => setView('settings')} style={({ pressed }) => [{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? palette.soft : 'transparent' }]}>
         <AppIcon name="arrow-back" size={22} color={palette.ink} />
@@ -188,9 +189,9 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
       <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line, marginLeft: 50 }} />
       <SettingsRow icon="notifications-outline" tone="teal" title={t('Send test notification', 'Kirim notifikasi uji')} onPress={props.onTestLocalNotification} />
     </View>
-  </View>;
+  </FadeSlideIn>;
 
-  if (view === 'appearance') return <View style={{ gap: 16 }}>
+  if (view === 'appearance') return <FadeSlideIn key="appearance" style={{ gap: 16 }}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <Pressable accessibilityRole="button" onPress={() => setView('settings')} style={({ pressed }) => [{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? palette.soft : 'transparent' }]}>
         <AppIcon name="arrow-back" size={22} color={palette.ink} />
@@ -225,7 +226,7 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
         </View>;
       })}
     </View>
-  </View>;
+  </FadeSlideIn>;
 
   return <View style={{ gap: 18 }}>
     {view !== 'profile' && <Pressable accessibilityRole="button" onPress={() => setView('settings')} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 }}>

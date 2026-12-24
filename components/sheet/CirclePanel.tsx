@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
 import { PetsSection } from './PetsSection';
 import { AvatarSparks, DoodleActionButton, DoodleIcon, type DoodleName } from './DoodleIcons';
+import { FadeSlideIn } from '../MotionPrimitives';
 import { AppIcon, type IconName } from '../AppIcon';
 import { stayLabel } from '../../lib/stayDuration';
 import { friendlyPingText } from '../../lib/activityText';
@@ -63,6 +64,8 @@ export function CirclePanel(props: SheetProps) {
   const [activityOpen, setActivityOpen] = useState(false);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [showAllFeed, setShowAllFeed] = useState(false);
+  const [tabBarWidth, setTabBarWidth] = useState(0);
+  const tabSlide = useRef(new Animated.Value(0)).current;
   const insets = useSafeAreaInsets();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(timer); }, []);
@@ -237,21 +240,26 @@ export function CirclePanel(props: SheetProps) {
         <Text style={{ color: palette.muted, fontSize: 13, fontWeight: '500' }}>{props.members.length} {t('members', 'anggota')}</Text>
       </View>
 
-      <View style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: palette.line }}>
+      <View
+        onLayout={e => setTabBarWidth(e.nativeEvent.layout.width)}
+        style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: palette.line, position: 'relative' }}
+      >
         {([
           { key: 'members', icon: 'people-outline' as IconName, label: 'Members' },
           { key: 'kabar', icon: 'location-outline' as IconName, label: 'Check-in' },
           { key: 'pets', icon: 'paw-outline' as IconName, label: 'Pets' },
-        ] as const).map(item => {
+        ] as const).map((item, index) => {
           const active = section === item.key;
           return <Pressable
             key={item.key}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
-            onPress={() => setSection(item.key)}
+            onPress={() => {
+              setSection(item.key);
+              Animated.spring(tabSlide, { toValue: index, useNativeDriver: true, speed: 22, bounciness: 6 }).start();
+            }}
             style={({ pressed }) => [{
               flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-              borderBottomWidth: 2.5, borderBottomColor: active ? palette.teal : 'transparent',
               opacity: pressed ? 0.7 : 1,
             }]}
           >
@@ -259,10 +267,25 @@ export function CirclePanel(props: SheetProps) {
             <Text style={{ color: active ? palette.teal : palette.secondary, fontSize: 13.5, fontWeight: active ? '700' : '600' }}>{item.label}</Text>
           </Pressable>;
         })}
+        {tabBarWidth > 0 && (
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              bottom: -1,
+              left: 0,
+              width: tabBarWidth / 3,
+              height: 2.5,
+              borderRadius: 2,
+              backgroundColor: palette.teal,
+              transform: [{ translateX: tabSlide.interpolate({ inputRange: [0, 1, 2], outputRange: [0, tabBarWidth / 3, (tabBarWidth / 3) * 2] }) }],
+            }}
+          />
+        )}
       </View>
     </View>
 
-    {section === 'kabar' && <View style={{ gap: 16 }}>
+    {section === 'kabar' && <FadeSlideIn style={{ gap: 16 }}>
       {checkInRequest && !checkInAnswered && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, backgroundColor: palette.mint }}>
           <DoodleIcon name="reminder" size={22} />
@@ -542,8 +565,8 @@ export function CirclePanel(props: SheetProps) {
           </View>
         </View>
       </Modal>
-    </View>}
-    {section === 'members' && <View style={{ gap: 14 }}>
+    </FadeSlideIn>}
+    {section === 'members' && <FadeSlideIn style={{ gap: 14 }}>
 
       {partner && partnerMeta ? (
         <View style={{ borderWidth: 1, borderColor: palette.line, borderRadius: 18, overflow: 'hidden', backgroundColor: palette.white }}>
@@ -686,9 +709,9 @@ export function CirclePanel(props: SheetProps) {
           </View>;
         })}
       </Card>}
-    </View>}
+    </FadeSlideIn>}
 
-    {section === 'pets' && <PetsSection groupId={props.group.id} memberName={meMember?.nickname || 'Anggota'} onSendPing={props.onSendPing} />}
+    {section === 'pets' && <FadeSlideIn><PetsSection groupId={props.group.id} memberName={meMember?.nickname || 'Anggota'} onSendPing={props.onSendPing} /></FadeSlideIn>}
     {section === 'members' && <Card flush>
       <Pressable
         accessibilityRole="button"
