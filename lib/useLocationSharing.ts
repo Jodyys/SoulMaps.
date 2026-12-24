@@ -95,13 +95,16 @@ export function useLocationSharing(
       setBackgroundSharing(false);
       return false;
     }
+    const TRACKING_CFG_KEY = 'soulmaps-tracking-cfg-v2';
     const alreadyRunning = localStorage.getItem(TRACKING_GROUP_KEY) === groupId
+      && localStorage.getItem(TRACKING_CFG_KEY) === '1'
       && await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK).catch(() => false);
     if (alreadyRunning) {
       setBackgroundSharing(true);
       return true;
     }
     localStorage.setItem(TRACKING_GROUP_KEY, groupId);
+    localStorage.setItem(TRACKING_CFG_KEY, '1');
     try {
       await Location.startLocationUpdatesAsync(LOCATION_TASK, {
         accuracy: Location.Accuracy.High,
