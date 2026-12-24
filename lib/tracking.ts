@@ -5,6 +5,14 @@ import { supabase } from './supabase';
 
 export const LOCATION_TASK = 'kabarin-location';
 export const TRACKING_GROUP_KEY = 'kabarin-tracking-group';
+export const POSITION_FRESH_MS = 10 * 60_000;
+
+export function isPositionFresh(updatedAt?: string | null, now = Date.now(), maxAgeMs = POSITION_FRESH_MS) {
+  if (!updatedAt) return false;
+  const parsed = Date.parse(updatedAt);
+  if (!Number.isFinite(parsed)) return false;
+  return now - parsed < maxAgeMs;
+}
 
 export async function currentBatteryInfo(): Promise<{ battery_pct: number | null; battery_charging: boolean | null }> {
   try {
@@ -18,6 +26,30 @@ export async function currentBatteryInfo(): Promise<{ battery_pct: number | null
   }
 }
 
+async function resolveUserId(): Promise<string | null> {
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.user?.id) return session.user.id;
+  } catch {}
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    return user?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function upsertLocation(payload: Record<string, unknown>, extra: Record<string, unknown>) {
+  const full = Object.keys(extra).length ? { ...payload, ...extra } : payload;
+  const { error } = await supabase.from('locations').upsert(full);
+  if (!error) return null;
+  if (Object.keys(extra).length) {
+    const { error: fallbackError } = await supabase.from('locations').upsert(payload);
+    return fallbackError;
+  }
+  return error;
+}
+
 TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, async ({ data, error }) => {
   if (error || !data?.locations?.length) {
     if (error) console.error('Location task:', error.message);
@@ -25,8 +57,8 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, 
   }
   const groupId = localStorage.getItem(TRACKING_GROUP_KEY);
   if (!groupId) return;
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
+  const userId = await resolveUserId();
+  if (!userId) return;
   const valid = data.locations.filter(loc => typeof loc.coords.accuracy !== 'number' || loc.coords.accuracy <= 350);
   const latest = valid[valid.length - 1];
   if (!latest) return;
@@ -34,17 +66,16 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, 
   const speed_kmh = latest.coords.speed !== null && latest.coords.speed >= 0 ? Math.round(latest.coords.speed * 3.6) : null;
   const payload = {
     group_id: groupId,
-    user_id: user.id,
+    user_id: userId,
     latitude: latest.coords.latitude,
     longitude: latest.coords.longitude,
-    updated_at: new Date(latest.timestamp).toISOString(),
+    updated_at: new Date(latest.timestamp || Date.now()).toISOString(),
   };
   const extra = { ...(battery_pct !== null ? { battery_pct, battery_charging } : {}), ...(speed_kmh !== null ? { speed_kmh } : {}) };
-  const { error: uploadError } = await supabase.from('locations').upsert((Object.keys(extra).length ? { ...payload, ...extra } : payload) as Record<string, unknown>);
-  if (uploadError && Object.keys(extra).length) {
-    const { error: fallbackError } = await supabase.from('locations').upsert(payload);
-    if (fallbackError) console.error('Location upload:', fallbackError.message);
-  } else if (uploadError) {
-    console.error('Location upload:', uploadError.message);
+  let uploadError = await upsertLocation(payload, extra);
+  if (uploadError) {
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    uploadError = await upsertLocation(payload, extra);
   }
+  if (uploadError) console.error('Location upload:', uploadError.message);
 });

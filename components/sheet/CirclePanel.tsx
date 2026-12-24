@@ -8,6 +8,7 @@ import { AvatarSparks, DoodleActionButton, DoodleIcon, type DoodleName } from '.
 import { BatteryChargeIcon, BouncingDots, FadeSlideIn } from '../MotionPrimitives';
 import { AppIcon, type IconName } from '../AppIcon';
 import { stayLabel } from '../../lib/stayDuration';
+import { isPositionFresh } from '../../lib/tracking';
 import { friendlyPingText } from '../../lib/activityText';
 import { useLanguage } from '../../lib/i18n';
 import { useAppDialog } from '../AppDialog';
@@ -166,7 +167,7 @@ export function CirclePanel(props: SheetProps) {
 
   function memberMeta(memberId: string, isMe: boolean) {
     const point = props.positions.find(position => position.user_id === memberId);
-    const fresh = isMe ? props.sharing : Boolean(point);
+    const fresh = isMe ? props.sharing : isPositionFresh(point?.updated_at, now);
     const place = point && props.places.find(saved => distanceMeters(saved, point) <= Math.max(saved.radius_m, 150));
     const stay = stayLabel(props.stays[memberId], now, lang);
     const speed = point?.speed_kmh ?? props.journeys[memberId]?.speedKmh ?? 0;

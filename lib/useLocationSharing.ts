@@ -83,22 +83,57 @@ export function useLocationSharing(
     if (pos) await publishPosition(groupId, userId, pos);
   }
 
+  async function ensureBackgroundTracking(groupId: string, silent: boolean) {
+    if (!(await TaskManager.isAvailableAsync().catch(() => false))) {
+      setBackgroundSharing(false);
+      return false;
+    }
+    const backgroundPermission = silent
+      ? await Location.getBackgroundPermissionsAsync().catch(() => ({ status: 'denied' as const }))
+      : await Location.requestBackgroundPermissionsAsync().catch(() => ({ status: 'denied' as const }));
+    if (backgroundPermission.status !== 'granted') {
+      setBackgroundSharing(false);
+      return false;
+    }
+    const alreadyRunning = localStorage.getItem(TRACKING_GROUP_KEY) === groupId
+      && await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK).catch(() => false);
+    if (alreadyRunning) {
+      setBackgroundSharing(true);
+      return true;
+    }
+    localStorage.setItem(TRACKING_GROUP_KEY, groupId);
+    try {
+      await Location.startLocationUpdatesAsync(LOCATION_TASK, {
+        accuracy: Location.Accuracy.High,
+        timeInterval: 8000,
+        distanceInterval: 10,
+        deferredUpdatesInterval: 0,
+        deferredUpdatesDistance: 0,
+        pausesUpdatesAutomatically: false,
+        showsBackgroundLocationIndicator: true,
+        foregroundService: {
+          notificationTitle: 'Soulmaps',
+          notificationBody: 'Berbagi lokasi aktif',
+          notificationColor: '#0D9488',
+          killServiceOnDestroy: false,
+        },
+      });
+      setBackgroundSharing(true);
+      return true;
+    } catch {
+      localStorage.removeItem(TRACKING_GROUP_KEY);
+      setBackgroundSharing(false);
+      return false;
+    }
+  }
+
   useEffect(() => {
     if (!selected || !session || !sharing) return;
     const sub = AppState.addEventListener('change', state => {
       if (state === 'active') {
         publishOnce(selected.id, session.user.id).catch(() => {});
         startForegroundWatcher(selected.id, session.user.id, true).catch(() => {});
-        if (localStorage.getItem(TRACKING_GROUP_KEY) === selected.id) {
-          Location.hasStartedLocationUpdatesAsync(LOCATION_TASK)
-            .then(active => {
-              if (!active) {
-                localStorage.removeItem(TRACKING_GROUP_KEY);
-                toggleSharing(true, { silent: true });
-              }
-            })
-            .catch(() => {});
-        }
+        ensureBackgroundTracking(selected.id, true).catch(() => {});
       }
     });
     const timer = setInterval(() => {
@@ -194,32 +229,7 @@ export function useLocationSharing(
             if (!silent) showError(`Lokasi belum terkirim: ${String(error)}`);
           });
         }
-        if (await TaskManager.isAvailableAsync()) {
-          const backgroundPermission = silent
-            ? await Location.getBackgroundPermissionsAsync().catch(() => ({ status: 'denied' as const }))
-            : await Location.requestBackgroundPermissionsAsync().catch(() => ({ status: 'denied' as const }));
-          if (backgroundPermission.status === 'granted') {
-            localStorage.setItem(TRACKING_GROUP_KEY, groupId);
-            try {
-              await Location.startLocationUpdatesAsync(LOCATION_TASK, {
-                accuracy: Location.Accuracy.Balanced,
-                timeInterval: 10000,
-                distanceInterval: 10,
-                deferredUpdatesInterval: 0,
-                deferredUpdatesDistance: 0,
-                foregroundService: {
-                  notificationTitle: 'Soulmaps',
-                  notificationBody: 'Lokasi aktif',
-                  notificationColor: '#0D9488',
-                  killServiceOnDestroy: false,
-                },
-              });
-              setBackgroundSharing(true);
-            } catch {
-              localStorage.removeItem(TRACKING_GROUP_KEY);
-            }
-          }
-        }
+        await ensureBackgroundTracking(groupId, silent);
         await startForegroundWatcher(groupId, userId, silent);
         setSharing(true);
       } else {

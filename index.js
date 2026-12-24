@@ -17,5 +17,6 @@ if (Platform.OS === 'android') {
 }
 
 const configured = process.env.EXPO_PUBLIC_SUPABASE_URL && process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+if (configured) require('./lib/tracking');
 const App = configured ? require('./App').default : require('./Preview').default;
 registerRootComponent(() => createElement(SafeAreaProvider, null, createElement(ThemeProvider, null, createElement(LanguageProvider, null, createElement(AppDialogProvider, null, createElement(App))))));

@@ -10,6 +10,7 @@ import { colors, styles } from './styles';
 import { AppIcon, type IconName } from './AppIcon';
 import { DockTab, IndeterminateBar, ToastPop } from './MotionPrimitives';
 import { stayLabel } from '../lib/stayDuration';
+import { isPositionFresh } from '../lib/tracking';
 import { friendlyPingText } from '../lib/activityText';
 import { groupRouteByDay } from '../lib/routeTimeline';
 import { LeafletMap, type LeafletMapRef, type MapStyle } from './LeafletMap';
@@ -270,7 +271,7 @@ export function GroupDetail(props: Props) {
   const markers = useMemo(() => props.positions.map(point => {
     const member = props.members.find(person => person.user_id === point.user_id);
     const isMe = point.user_id === props.userId;
-    const fresh = isMe ? props.sharing : true;
+    const fresh = isMe ? props.sharing : isPositionFresh(point.updated_at, clock);
     const speed = point.speed_kmh ?? props.journeys[point.user_id]?.speedKmh ?? 0;
     const elapsed = Math.max(0, Math.floor((clock - Date.parse(point.updated_at)) / 60_000));
     const agoText = elapsed < 60
