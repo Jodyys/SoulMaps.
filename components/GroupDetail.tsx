@@ -160,7 +160,7 @@ export function GroupDetail(props: Props) {
   useEffect(() => () => { if (reactionTimer.current) clearTimeout(reactionTimer.current); if (centerTapTimer.current) clearTimeout(centerTapTimer.current); }, []);
   useEffect(() => { setGroupMenu(false); setGroupFormMode(null); setSettingsOpen(false); }, [props.group.id]);
 
-  const collapsedHeight = Math.min(height * 0.36, 280);
+  const collapsedHeight = Math.min(height * 0.34, 265);
   const expandedHeight = Math.min(height * 0.87, 760);
   const maxTranslate = Math.max(0, expandedHeight - collapsedHeight);
   const peekTranslate = Math.max(maxTranslate, expandedHeight - tabBarHeight - 92);
@@ -233,7 +233,14 @@ export function GroupDetail(props: Props) {
     },
   }), [maxTranslate, peekTranslate, expanded, minimized]);
 
-  const openTab = (next: SheetTab) => { setTab(next); moveSheet('half'); };
+  const openTab = (next: SheetTab) => {
+    if (next === 'people' && tab === 'people') {
+      moveSheet(minimized ? 'half' : 'peek');
+      return;
+    }
+    setTab(next);
+    moveSheet(next === 'account' ? 'full' : 'half');
+  };
   const openGroupForm = (mode: 'create' | 'join') => { setGroupMenu(false); setGroupFormMode(mode); };
   const ownPosition = props.positions.find(point => point.user_id === props.userId);
   const onCenterPress = () => {
@@ -349,7 +356,7 @@ export function GroupDetail(props: Props) {
     </View></>
 
     {!expanded && <Animated.View style={{ position: 'absolute', left: 16, bottom: expandedHeight + 14, transform: [{ translateY }] }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('SOS Emergency Alert', 'Peringatan Darurat SOS')} onPress={() => setSosOpen(true)} style={({ pressed }) => [{ minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: '#F0C7C1', elevation: 3, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, opacity: pressed ? 0.82 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={t('SOS Emergency Alert', 'Peringatan Darurat SOS')} onPress={() => setSosOpen(true)} style={({ pressed }) => [{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: '#F0C7C1', elevation: 3, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, opacity: pressed ? 0.82 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
         <AppIcon name="warning" size={16} color={colors.coral} />
         <Text style={{ color: colors.coral, fontSize: 13, fontWeight: '700', letterSpacing: 0.2 }}>SOS</Text>
       </Pressable>

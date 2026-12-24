@@ -9,6 +9,8 @@ import { supabase } from './supabase';
 import { currentBatteryInfo, LOCATION_TASK, TRACKING_GROUP_KEY } from './tracking';
 
 const PAUSED_KEY_PREFIX = 'soulmaps-sharing-paused:';
+const PAUSE_UNTIL_PREFIX = 'soulmaps-pause-until:';
+const LOW_BAT_KEY_PREFIX = 'soulmaps-low-bat:';
 
 export function useLocationSharing(
   selected: Group | null,
@@ -35,6 +37,18 @@ export function useLocationSharing(
     let { error } = await supabase.from('locations').upsert((Object.keys(extra).length ? { ...payload, ...extra } : payload) as Record<string, unknown>);
     if (error && Object.keys(extra).length) ({ error } = await supabase.from('locations').upsert(payload));
     if (error) throw error;
+    if (battery_pct !== null && !battery_charging && battery_pct <= 15) {
+      const key = LOW_BAT_KEY_PREFIX + groupId;
+      const lastSent = Number(localStorage.getItem(key) || '0');
+      if (Date.now() - lastSent > 2 * 3600_000) {
+        localStorage.setItem(key, String(Date.now()));
+        supabase.from('pings').insert({
+          group_id: groupId,
+          user_id: userId,
+          message: `LOW_BATTERY: Baterai tersisa ${battery_pct}%`,
+        }).then(() => {});
+      }
+    }
     refresh(groupId);
   }
 
@@ -96,6 +110,9 @@ export function useLocationSharing(
     if (!selected || !session || sharing || trackingBusy) return;
     const sub = AppState.addEventListener('change', async state => {
       if (state !== 'active') return;
+      const pauseUntil = Number(localStorage.getItem(PAUSE_UNTIL_PREFIX + selected.id) || '0');
+      if (pauseUntil > Date.now()) return;
+      if (pauseUntil > 0) localStorage.removeItem(PAUSE_UNTIL_PREFIX + selected.id);
       const [permission, servicesOn] = await Promise.all([
         Location.getForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const })),
         Location.hasServicesEnabledAsync().catch(() => false),
@@ -123,6 +140,17 @@ export function useLocationSharing(
         publishOnce(groupId, userId).catch(() => {});
         return;
       }
+      // Respect active timed pause (Bubble Mode) and auto-resume when expired.
+      const pauseUntil = Number(localStorage.getItem(PAUSE_UNTIL_PREFIX + groupId) || '0');
+      if (pauseUntil > Date.now()) {
+        setTimeout(() => {
+          if (!alive) return;
+          localStorage.removeItem(PAUSE_UNTIL_PREFIX + groupId);
+          toggleSharing(true, { silent: true });
+        }, pauseUntil - Date.now());
+        return;
+      }
+      if (pauseUntil > 0) localStorage.removeItem(PAUSE_UNTIL_PREFIX + groupId);
       // Restore sharing whenever this signed-in device opens an eligible circle.
       // Older builds could save a pause when switching circles, so clear that stale flag.
       localStorage.removeItem(PAUSED_KEY_PREFIX + groupId);
@@ -179,7 +207,7 @@ export function useLocationSharing(
                 deferredUpdatesInterval: 0,
                 deferredUpdatesDistance: 0,
                 foregroundService: {
-                  notificationTitle: 'SoulMaps',
+                  notificationTitle: 'Soulmaps',
                   notificationBody: 'Lokasi aktif',
                   notificationColor: '#0D9488',
                   killServiceOnDestroy: false,

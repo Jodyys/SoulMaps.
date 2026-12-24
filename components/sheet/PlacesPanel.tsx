@@ -52,7 +52,7 @@ export function PlacesPanel(props: SheetProps) {
 
       <Text style={{ color: palette.secondary, fontSize: 12.5, fontWeight: '600', marginTop: 16, marginBottom: 8 }}>{t('Alert Radius', 'Radius Notifikasi')}</Text>
       <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 10, borderWidth: 1, borderColor: palette.line, padding: 3, gap: 3 }}>
-        {[100, 150, 300, 500].map(radius => {
+        {[100, 150, 300, 500, 750, 1000].map(radius => {
           const active = editRadius === radius;
           return <Pressable
             key={radius}
@@ -128,7 +128,7 @@ export function PlacesPanel(props: SheetProps) {
 
         <Text style={{ color: palette.secondary, fontSize: 12.5, fontWeight: '600' }}>{t('Alert radius', 'Radius notifikasi')}</Text>
         <View style={{ flexDirection: 'row', backgroundColor: palette.soft, borderRadius: 12, borderWidth: 1, borderColor: palette.line, padding: 3, gap: 3 }}>
-          {[100, 150, 300, 500].map(r => {
+          {[100, 150, 300, 500, 750, 1000].map(r => {
             const active = props.placeRadius === r;
             return <Pressable
               key={r}

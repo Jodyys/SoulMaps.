@@ -105,13 +105,49 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
       </View>
     </View>
 
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: props.sharing ? palette.mint : palette.soft }}>
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: props.sharing ? palette.tealAccent : palette.muted }} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700' }}>{props.sharing ? t('Location sharing active', 'Berbagi lokasi aktif') : t('Location sharing paused', 'Berbagi lokasi dijeda')}</Text>
-        <Text style={{ color: palette.secondary, fontSize: 12, marginTop: 1 }}>{props.sharing ? props.backgroundSharing ? t('Active in background', 'Aktif di latar belakang') : t('While app is open', 'Saat aplikasi terbuka') : t('Tap to resume', 'Ketuk untuk aktifkan')}</Text>
+    <View style={{ borderRadius: 14, backgroundColor: props.sharing ? palette.mint : palette.soft, paddingVertical: 12, paddingHorizontal: 14, gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: props.sharing ? palette.tealAccent : palette.muted }} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700' }}>{props.sharing ? t('Location sharing active', 'Berbagi lokasi aktif') : t('Location sharing paused', 'Berbagi lokasi dijeda')}</Text>
+          <Text style={{ color: palette.secondary, fontSize: 12, marginTop: 1 }}>
+            {props.sharing
+              ? props.backgroundSharing ? t('Active in background', 'Aktif di latar belakang') : t('While app is open', 'Saat aplikasi terbuka')
+              : (() => {
+                const until = Number(localStorage.getItem('soulmaps-pause-until:' + props.group.id) || '0');
+                if (until > Date.now()) {
+                  const d = new Date(until);
+                  const hh = String(d.getHours()).padStart(2, '0');
+                  const mm = String(d.getMinutes()).padStart(2, '0');
+                  return t(`Paused until ${hh}:${mm}`, `Dijeda sampai ${hh}:${mm}`);
+                }
+                return t('Tap to resume', 'Ketuk untuk aktifkan');
+              })()}
+          </Text>
+        </View>
+        <Switch accessibilityLabel={t('Share My Location', 'Bagikan Lokasiku')} value={Boolean(props.sharing)} disabled={props.busy} onValueChange={v => { if (v) localStorage.removeItem('soulmaps-pause-until:' + props.group.id); props.onSharingChange(v); }} trackColor={{ false: palette.lineStrong, true: palette.tealAccent }} thumbColor={palette.pureWhite} />
       </View>
-      <Switch accessibilityLabel={t('Share My Location', 'Bagikan Lokasiku')} value={Boolean(props.sharing)} disabled={props.busy} onValueChange={props.onSharingChange} trackColor={{ false: palette.lineStrong, true: palette.tealAccent }} thumbColor={palette.pureWhite} />
+      {props.sharing && (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {[1, 3].map(hours => (
+            <Pressable
+              key={hours}
+              accessibilityRole="button"
+              disabled={props.busy}
+              onPress={() => {
+                localStorage.setItem('soulmaps-pause-until:' + props.group.id, String(Date.now() + hours * 3600_000));
+                props.onSharingChange(false);
+              }}
+              style={({ pressed }) => [{
+                paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999,
+                backgroundColor: pressed ? palette.line : 'rgba(255,255,255,0.72)',
+              }]}
+            >
+              <Text style={{ color: palette.teal, fontSize: 11.5, fontWeight: '700' }}>{t(`Pause ${hours}h`, `Jeda ${hours} jam`)}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
     </View>
 
     <View style={{ backgroundColor: palette.white, borderRadius: 16, overflow: 'hidden' }}>
@@ -283,7 +319,7 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          onPress={() => Share.share({ message: `Gabung lingkaran "${props.group.name}" di SoulMaps pakai kode: ${props.group.invite_code}` }).catch(() => {})}
+          onPress={() => Share.share({ message: `Gabung lingkaran "${props.group.name}" di Soulmaps pakai kode: ${props.group.invite_code}` }).catch(() => {})}
           style={({ pressed }) => [{ minHeight: 46, borderRadius: 12, backgroundColor: pressed ? palette.mint : palette.white, borderWidth: 1.5, borderColor: palette.teal, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }]}
         >
           <AppIcon name="share-social-outline" size={18} color={palette.teal} />
