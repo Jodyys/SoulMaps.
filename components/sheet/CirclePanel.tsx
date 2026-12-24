@@ -5,7 +5,7 @@ import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, formatWhen, palette } from './ui';
 import { PetsSection } from './PetsSection';
 import { AvatarSparks, DoodleActionButton, DoodleIcon, type DoodleName } from './DoodleIcons';
-import { BatteryChargeIcon, FadeSlideIn } from '../MotionPrimitives';
+import { BatteryChargeIcon, BouncingDots, FadeSlideIn } from '../MotionPrimitives';
 import { AppIcon, type IconName } from '../AppIcon';
 import { stayLabel } from '../../lib/stayDuration';
 import { friendlyPingText } from '../../lib/activityText';
@@ -298,7 +298,7 @@ export function CirclePanel(props: SheetProps) {
       )}
 
       {partner && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 14, borderRadius: 18, backgroundColor: '#EEF8F5' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 14, borderRadius: 18, backgroundColor: palette.mint }}>
           <View style={{ position: 'relative' }}>
             <Avatar member={partner} uri={props.avatars[partner.user_id]} size={48} />
             <AvatarSparks />
@@ -395,7 +395,7 @@ export function CirclePanel(props: SheetProps) {
               const sender = props.members.find(m => m.user_id === ping.user_id);
               return (
                 <View key={ping.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: idx > 0 ? StyleSheet.hairlineWidth : 0, borderTopColor: palette.line }}>
-                  <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#E7F6F2', alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center' }}>
                     <DoodleIcon name="chat" size={20} />
                   </View>
                   <View style={{ flex: 1, minWidth: 0 }}>
@@ -466,13 +466,13 @@ export function CirclePanel(props: SheetProps) {
           onPress={() => setShareSheetOpen(true)}
           style={({ pressed }) => [{
             width: 42, height: 42, borderRadius: 21,
-            backgroundColor: pressed ? palette.line : '#F2F4F3',
+            backgroundColor: pressed ? palette.line : palette.soft,
             alignItems: 'center', justifyContent: 'center',
           }]}
         >
           <AppIcon name="add" size={22} color={palette.ink} />
         </Pressable>
-        <View style={{ flex: 1, backgroundColor: '#F3F5F4', borderRadius: 999, paddingHorizontal: 16, minHeight: 42, justifyContent: 'center' }}>
+        <View style={{ flex: 1, backgroundColor: palette.soft, borderRadius: 999, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' }}>
           <TextInput
             accessibilityLabel={t('Write a short message', 'Tulis kabar')}
             value={note}
@@ -676,7 +676,7 @@ export function CirclePanel(props: SheetProps) {
             )}
           </Pressable>
 
-          {partnerTripPlace && <View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 5 }}><Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>{partner.nickname} menuju {partnerTripPlace.name}</Text><Text style={{ color: palette.secondary, fontSize: 12 }}>{tripDistanceKm === null ? 'Menghitung jarak jalan…' : `${tripDistanceKm.toFixed(1)} km tersisa · sekitar ${tripEtaMinutes} menit`}</Text></View>}
+          {partnerTripPlace && <View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 5 }}><Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>{partner.nickname} menuju {partnerTripPlace.name}</Text>{tripDistanceKm === null ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color: palette.secondary, fontSize: 12 }}>Menghitung jarak jalan</Text><BouncingDots color={palette.teal} size={4} /></View> : <Text style={{ color: palette.secondary, fontSize: 12 }}>{`${tripDistanceKm.toFixed(1)} km tersisa · sekitar ${tripEtaMinutes} menit`}</Text>}</View>}
           {new Date(now).getHours() >= 21 && partnerMeta.fresh && !partnerMeta.together && (
             <Pressable
               accessibilityRole="button"

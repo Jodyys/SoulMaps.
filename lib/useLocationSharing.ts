@@ -41,12 +41,13 @@ export function useLocationSharing(
       const key = LOW_BAT_KEY_PREFIX + groupId;
       const lastSent = Number(localStorage.getItem(key) || '0');
       if (Date.now() - lastSent > 2 * 3600_000) {
-        localStorage.setItem(key, String(Date.now()));
         supabase.from('pings').insert({
           group_id: groupId,
           user_id: userId,
           message: `LOW_BATTERY: Baterai tersisa ${battery_pct}%`,
-        }).then(() => {});
+        }).then(({ error: pingErr }) => {
+          if (!pingErr) localStorage.setItem(key, String(Date.now()));
+        });
       }
     }
     refresh(groupId);

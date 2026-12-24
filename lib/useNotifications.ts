@@ -56,7 +56,15 @@ async function prepareChannel() {
   }
 }
 
+function isQuietHoursBlocked(body: string) {
+  if (/sos|darurat/i.test(body)) return false;
+  if (typeof localStorage === 'undefined' || localStorage.getItem('soulmaps:quiet-hours') !== '1') return false;
+  const h = new Date().getHours();
+  return h >= 23 || h < 6;
+}
+
 export async function displayLife360Notification(params: { senderName: string; body: string; avatarUrl?: string }) {
+  if (isQuietHoursBlocked(params.body)) return;
   await prepareChannel();
   if (Platform.OS !== 'android') {
     await Notifications.scheduleNotificationAsync({
