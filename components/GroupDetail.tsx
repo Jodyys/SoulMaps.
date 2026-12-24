@@ -8,7 +8,7 @@ import { GroupPicker } from './GroupPicker';
 import { GroupFormScreen } from './GroupFormScreen';
 import { colors, styles } from './styles';
 import { AppIcon, type IconName } from './AppIcon';
-import { DockTab } from './MotionPrimitives';
+import { DockTab, ToastPop } from './MotionPrimitives';
 import { stayLabel } from '../lib/stayDuration';
 import { friendlyPingText } from '../lib/activityText';
 import { groupRouteByDay } from '../lib/routeTimeline';
@@ -538,5 +538,6 @@ export function GroupDetail(props: Props) {
         </View>
       </View>
     </Modal>
+    <ToastPop message={inviteCopied ? t('Invite code copied!', 'Kode undangan disalin!') : null} />
   </View>;
 }

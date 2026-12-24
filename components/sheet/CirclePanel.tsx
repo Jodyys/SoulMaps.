@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Animated, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
@@ -64,6 +64,9 @@ export function CirclePanel(props: SheetProps) {
   const [activityOpen, setActivityOpen] = useState(false);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [showAllFeed, setShowAllFeed] = useState(false);
+  const [pinnedNote, setPinnedNote] = useState<string>(() => localStorage.getItem('soulmaps:pinned-note:' + props.group.id) || '');
+  const [editingPin, setEditingPin] = useState(false);
+  const [pinDraft, setPinDraft] = useState('');
   const [tabBarWidth, setTabBarWidth] = useState(0);
   const tabSlide = useRef(new Animated.Value(0)).current;
   const insets = useSafeAreaInsets();
@@ -182,7 +185,8 @@ export function CirclePanel(props: SheetProps) {
     const distanceLabel = shownDistance === null ? null : shownDistance < 1000 ? `${Math.round(shownDistance)} m` : `${(shownDistance / 1000).toFixed(1)} km`;
     const distanceSource = typeof roadDistance === 'number' ? t('by road', 'via jalan') : t('straight line', 'garis lurus');
     const lowBattery = fresh && typeof point?.battery_pct === 'number' && !point.battery_charging && point.battery_pct <= 20;
-    return { point, fresh, speed, status, distanceLabel, distanceSource, lowBattery };
+    const together = fresh && shownDistance !== null && shownDistance < 50;
+    return { point, fresh, speed, status, distanceLabel, distanceSource, lowBattery, together };
   }
 
   const partnerMeta = partner ? memberMeta(partner.user_id, false) : null;
@@ -326,6 +330,57 @@ export function CirclePanel(props: SheetProps) {
         </View>
       )}
 
+      {editingPin ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 14, backgroundColor: palette.soft }}>
+          <TextInput
+            value={pinDraft}
+            onChangeText={setPinDraft}
+            placeholder="Catatan tersemat (misal: Beli pasir Ciku)"
+            placeholderTextColor={palette.muted}
+            maxLength={80}
+            style={{ flex: 1, color: palette.ink, fontSize: 13.5, paddingVertical: 4 }}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              const cleaned = pinDraft.trim();
+              setPinnedNote(cleaned);
+              if (cleaned) localStorage.setItem('soulmaps:pinned-note:' + props.group.id, cleaned);
+              else localStorage.removeItem('soulmaps:pinned-note:' + props.group.id);
+              setEditingPin(false);
+            }}
+            style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: palette.teal }}
+          >
+            <Text style={{ color: palette.pureWhite, fontSize: 12, fontWeight: '700' }}>Simpan</Text>
+          </Pressable>
+        </View>
+      ) : pinnedNote ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => { setPinDraft(pinnedNote); setEditingPin(true); }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, backgroundColor: '#FEF6E6' }}
+        >
+          <AppIcon name="bookmark-outline" size={15} color="#B47B14" />
+          <Text numberOfLines={1} style={{ flex: 1, color: palette.ink, fontSize: 13, fontWeight: '600' }}>{pinnedNote}</Text>
+          <Pressable
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() => { setPinnedNote(''); localStorage.removeItem('soulmaps:pinned-note:' + props.group.id); }}
+          >
+            <AppIcon name="close" size={15} color={palette.muted} />
+          </Pressable>
+        </Pressable>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => { setPinDraft(''); setEditingPin(true); }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 2 }}
+        >
+          <AppIcon name="bookmark-outline" size={14} color={palette.muted} />
+          <Text style={{ color: palette.muted, fontSize: 12.5, fontWeight: '600' }}>Sematkan catatan harian</Text>
+        </Pressable>
+      )}
+
       <View style={{ gap: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 }}>
           <Text style={{ color: palette.ink, fontSize: 16, fontWeight: '800', letterSpacing: -0.3 }}>Kabar hari ini</Text>
@@ -393,7 +448,10 @@ export function CirclePanel(props: SheetProps) {
             label={item.label}
             disabled={pingLocked}
             idle={item.idle}
-            onPress={() => sendPingLimited(item.message)}
+            onPress={() => {
+              if (item.icon === 'love') Vibration.vibrate([0, 70, 90, 110]);
+              sendPingLimited(item.message);
+            }}
           />
         ))}
       </View>
@@ -612,18 +670,38 @@ export function CirclePanel(props: SheetProps) {
             {typeof partnerMeta.point?.battery_pct === 'number' && (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: partnerMeta.lowBattery ? palette.coralSoft : palette.mint }}>
                 <AppIcon name={partnerMeta.point.battery_charging ? 'battery-charging' : partnerMeta.lowBattery ? 'battery-dead' : partnerMeta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={13} color={partnerMeta.lowBattery ? palette.coral : palette.teal} />
-                <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.teal, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.point.battery_pct}%</Text>
+                <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.teal, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+                  {partnerMeta.point.battery_charging ? `Dicas · ${partnerMeta.point.battery_pct}%` : `${partnerMeta.point.battery_pct}%`}
+                </Text>
               </View>
             )}
           </Pressable>
 
           {partnerTripPlace && <View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 5 }}><Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>{partner.nickname} menuju {partnerTripPlace.name}</Text><Text style={{ color: palette.secondary, fontSize: 12 }}>{tripDistanceKm === null ? 'Menghitung jarak jalan…' : `${tripDistanceKm.toFixed(1)} km tersisa · sekitar ${tripEtaMinutes} menit`}</Text></View>}
+          {new Date(now).getHours() >= 21 && partnerMeta.fresh && !partnerMeta.together && (
+            <Pressable
+              accessibilityRole="button"
+              disabled={pingLocked}
+              onPress={() => sendPingLimited('CHECKIN_REQUEST: Udah mau pulang belum bub?')}
+              style={({ pressed }) => [{ marginHorizontal: 16, marginBottom: 10, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: pressed ? palette.line : palette.mint, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', opacity: pingLocked ? 0.45 : 1 }]}
+            >
+              <Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>Sudah malam · Tanya udah mau pulang?</Text>
+              <AppIcon name="send-outline" size={14} color={palette.teal} />
+            </Pressable>
+          )}
           {(partnerMeta.distanceLabel || partnerWeather) && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 14 }}>
             {partnerMeta.distanceLabel && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                <AppIcon name="location-outline" size={16} color={palette.ink} />
-                <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text>
-              </View>
+              partnerMeta.together ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: '#FDEEEB' }}>
+                  <AppIcon name="heart" size={14} color="#EE6B58" />
+                  <Text style={{ color: '#D9534F', fontSize: 13, fontWeight: '700' }}>Lagi bareng</Text>
+                </View>
+              ) : (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                  <AppIcon name="location-outline" size={16} color={palette.ink} />
+                  <Text style={{ color: palette.ink, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{partnerMeta.distanceLabel}</Text>
+                </View>
+              )
             )}
             {partnerMeta.distanceLabel && partnerWeather && <View style={{ width: 1, height: 16, backgroundColor: palette.line }} />}
             {partnerWeather && (

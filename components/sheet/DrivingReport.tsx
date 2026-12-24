@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { getWeeklyPhoneDrivingCount, summarizeDriving, weekBounds, type DrivingPoint } from '../../lib/drivingReport';
 import { useLanguage } from '../../lib/i18n';
 import { AppIcon } from '../AppIcon';
+import { AnimatedNumber } from '../MotionPrimitives';
 import { roadDistanceKm } from '../../lib/roadMatch';
 import type { SheetProps } from './types';
 import { Avatar, Card, SectionTitle, palette } from './ui';
@@ -127,7 +128,7 @@ export function DrivingReport(props: SheetProps) {
                     <Text style={{ color: palette.muted, fontSize: 12, marginTop: 1 }}>Skor keselamatan & kebiasaan berkendara</Text>
                   </View>
                   <View style={{ paddingHorizontal: 11, paddingVertical: 5, borderRadius: 999, backgroundColor: avgScore >= 80 ? palette.mint : palette.coralSoft }}>
-                    <Text style={{ color: avgScore >= 80 ? palette.teal : palette.coral, fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{avgScore}/100</Text>
+                    <AnimatedNumber value={avgScore} suffix="/100" style={{ color: avgScore >= 80 ? palette.teal : palette.coral, fontSize: 14, fontWeight: '800', fontVariant: ['tabular-nums'] }} />
                   </View>
                 </View>
                 <View style={s.summaryDetails}>

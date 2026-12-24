@@ -67,6 +67,16 @@ const HTML = `<!DOCTYPE html>
     html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #F6F3EE; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .leaflet-control-attribution { font-size: 9px !important; opacity: 0.55; }
     .pin-wrap { position: relative; width: 60px; height: 68px; }
+    .pin-wrap:not(.inactive)::before {
+      content: ''; position: absolute; left: 4px; top: 4px; width: 52px; height: 52px;
+      border-radius: 50%; border: 2.5px solid rgba(14, 124, 107, 0.55);
+      animation: pinRadar 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; pointer-events: none;
+    }
+    @keyframes pinRadar {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      75% { transform: scale(1.75); opacity: 0; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
     .pin-circle {
       width: 50px; height: 50px; border-radius: 25px; border: 3px solid #FFFFFF;
       overflow: hidden; display: flex; align-items: center; justify-content: center;

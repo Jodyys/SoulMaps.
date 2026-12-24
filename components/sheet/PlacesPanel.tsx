@@ -160,6 +160,15 @@ export function PlacesPanel(props: SheetProps) {
           >
             <AppIcon name={/rumah|home/i.test(place.name) ? 'home' : /kampus|school|sekolah/i.test(place.name) ? 'school' : 'location-outline'} size={20} color={/rumah|home/i.test(place.name) ? palette.teal : palette.secondary} />
             <Text numberOfLines={1} style={[u.rowTitle, { flex: 1, fontSize: 15 }]}>{place.name}</Text>
+            {(() => {
+              const weekAgo = Date.now() - 7 * 86400_000;
+              const visits = props.events.filter(e => e.place_id === place.id && e.kind === 'arrived' && Date.parse(e.occurred_at) >= weekAgo).length;
+              return visits > 0 ? (
+                <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: palette.mint }}>
+                  <Text style={{ color: palette.teal, fontSize: 11.5, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{visits}×/mgg</Text>
+                </View>
+              ) : null;
+            })()}
             <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: palette.soft }}>
               <Text style={{ color: palette.secondary, fontSize: 12, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{place.radius_m} m</Text>
             </View>

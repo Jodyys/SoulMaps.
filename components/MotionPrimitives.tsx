@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, Text, View, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Pressable, Text, View, type TextStyle, type ViewStyle } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { useReducedMotion } from '../lib/useReducedMotion';
 
@@ -272,4 +272,25 @@ export function FadeSlideIn({ delay = 0, distance = 10, children, style }: { del
       {children}
     </Animated.View>
   );
+}
+
+/** 8. Animated Number Roll-up */
+export function AnimatedNumber({ value, suffix = '', style }: { value: number; suffix?: string; style?: TextStyle }) {
+  const reduced = useReducedMotion();
+  const [shown, setShown] = useState(reduced ? value : 0);
+
+  useEffect(() => {
+    if (reduced) { setShown(value); return; }
+    let frame = 0;
+    const totalFrames = 22;
+    const id = setInterval(() => {
+      frame += 1;
+      const t = 1 - Math.pow(1 - frame / totalFrames, 3);
+      setShown(Math.round(value * t));
+      if (frame >= totalFrames) { setShown(value); clearInterval(id); }
+    }, 24);
+    return () => clearInterval(id);
+  }, [value, reduced]);
+
+  return <Text style={style}>{shown}{suffix}</Text>;
 }
