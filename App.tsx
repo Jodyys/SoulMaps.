@@ -15,6 +15,7 @@ import { stationarySince } from './lib/stayDuration';
 import { detectJourneys } from './lib/autoJourney';
 import { normalizeContactPhone } from './lib/contactPhone';
 import { AuthScreen } from './components/AuthScreen';
+import { PulseRingsLoader } from './components/MotionPrimitives';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { useAppDialog } from './components/AppDialog';
 import { GroupControls } from './components/GroupControls';
@@ -550,12 +551,14 @@ export default function App() {
   }
 
   if (loading) return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#0B4B4C', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#03544E', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <StatusBar barStyle="light-content" />
       <Image source={require('./assets/soulmaps-splash.png')} fadeDuration={0} resizeMode="contain" style={{ width: 188, height: 150 }} />
-      <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', letterSpacing: -0.8, marginTop: 18 }}>SoulMaps</Text>
+      <Text style={{ color: '#FFFFFF', fontSize: 28, fontWeight: '900', letterSpacing: -0.8, marginTop: 18 }}>Soulmaps</Text>
       <Text style={{ color: '#B7DFD9', fontSize: 13, fontWeight: '600', marginTop: 4 }}>Stay close, anywhere.</Text>
-      <ActivityIndicator color="#B7DFD9" size="small" style={{ marginTop: 28 }} />
+      <View style={{ marginTop: 28 }}>
+        <PulseRingsLoader color="#B7DFD9" size={44} />
+      </View>
     </SafeAreaView>
   );
   if (!session && showOnboarding) return <OnboardingScreen onDone={() => { localStorage.setItem('soulmaps:onboarding:v2', 'seen'); setShowOnboarding(false); }} />;
@@ -567,7 +570,7 @@ export default function App() {
   const uiBusy = busy || pushBusy || trackingBusy;
   return <SafeAreaView style={styles.page} edges={selected ? ['top', 'left', 'right'] : undefined}>
     <StatusBar barStyle="dark-content" />
-    {!selected && <><View style={styles.header}><View style={styles.brandRow}><Image source={require('./assets/soulmaps-mark.png')} fadeDuration={0} style={{ width: 36, height: 36, borderRadius: 11 }} /><Text style={styles.brandText}>SoulMaps</Text></View><UiButton label="Sign out" secondary compact disabled={uiBusy} onPress={signOut} /></View><GroupControls
+    {!selected && <><View style={styles.header}><View style={styles.brandRow}><Image source={require('./assets/soulmaps-mark.png')} fadeDuration={0} style={{ width: 36, height: 36, borderRadius: 11 }} /><Text style={styles.brandText}>Soulmaps</Text></View><UiButton label="Sign out" secondary compact disabled={uiBusy} onPress={signOut} /></View><GroupControls
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}
       groups={groups} busy={uiBusy}
       onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}

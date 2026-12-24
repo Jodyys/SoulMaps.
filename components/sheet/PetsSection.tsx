@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
 import { AppIcon, type IconName } from '../AppIcon';
+import { ConfettiBurst, ProgressRing } from '../MotionPrimitives';
 import { supabase } from '../../lib/supabase';
 import { palette } from './ui';
 import { PetModel3D } from './PetModel3D';
@@ -161,6 +162,8 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
     setEditing(false);
     await supabase.from('pets').delete().eq('id', id);
   }
+
+  const [confettiCount, setConfettiCount] = useState(0);
 
   async function toggleRoutine(pet: Pet, routineId: string) {
     const today = todayKey();
@@ -415,14 +418,28 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
                   </>
                 ) : (
                   <>
-                    <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '800', letterSpacing: -0.3 }}>Rutinitas hari ini</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <Text style={{ color: palette.ink, fontSize: 17, fontWeight: '800', letterSpacing: -0.3 }}>Rutinitas hari ini</Text>
+                      <View style={{ position: 'relative' }}>
+                        <ProgressRing
+                          progress={activePet.routines.length ? activePet.routines.filter(r => r.doneDate === today).length / activePet.routines.length : 0}
+                          size={36}
+                          strokeWidth={3.5}
+                          color={palette.teal}
+                          trackColor={palette.mint}
+                          label={`${activePet.routines.filter(r => r.doneDate === today).length}/${activePet.routines.length}`}
+                        />
+                        <ConfettiBurst trigger={confettiCount} />
+                      </View>
+                    </View>
                     <View style={{ gap: 8 }}>
                       {activePet.routines.map(r => {
                         const done = r.doneDate === today;
                         return <Pressable
                           key={r.id}
                           accessibilityRole="button"
-                          onPress={() => toggleRoutine(activePet, r.id)}
+                          android_ripple={{ color: 'rgba(14, 124, 107, 0.12)' }}
+                          onPress={() => { if (!done) setConfettiCount(c => c + 1); toggleRoutine(activePet, r.id); }}
                           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, backgroundColor: done ? palette.mint : palette.soft }}
                         >
                           <AppIcon name={done ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={done ? palette.teal : palette.muted} />

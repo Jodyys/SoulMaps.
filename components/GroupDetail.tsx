@@ -8,6 +8,7 @@ import { GroupPicker } from './GroupPicker';
 import { GroupFormScreen } from './GroupFormScreen';
 import { colors, styles } from './styles';
 import { AppIcon, type IconName } from './AppIcon';
+import { DockTab } from './MotionPrimitives';
 import { stayLabel } from '../lib/stayDuration';
 import { friendlyPingText } from '../lib/activityText';
 import { groupRouteByDay } from '../lib/routeTimeline';
@@ -445,21 +446,13 @@ export function GroupDetail(props: Props) {
     <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: tabBarHeight, backgroundColor: theme.white, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: theme.line, paddingBottom: insets.bottom, flexDirection: 'row', paddingHorizontal: 12 }}>
         {tabs.map(item => {
           const active = tab === item.key;
-          return <Pressable
-            key={item.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            onPress={() => openTab(item.key)}
-            style={({ pressed }) => [{
-              flex: 1, height: TAB_BAR_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 3,
-              opacity: pressed ? 0.55 : 1,
-            }]}
-          >
+          const label = item.key === 'people' ? t('Map', 'Peta') : item.key === 'routes' ? t('History', 'Riwayat') : item.key === 'places' ? t('Places', 'Tempat') : t('Profile', 'Profil');
+          return <DockTab key={item.key} active={active} onPress={() => openTab(item.key)} accessibilityLabel={label}>
             <AppIcon name={active ? item.activeIcon : item.icon} color={active ? theme.teal : theme.muted} size={22} />
             <Text style={{ color: active ? theme.teal : theme.muted, fontSize: 11.5, fontWeight: active ? '700' : '500' }}>
-              {item.key === 'people' ? t('Map', 'Peta') : item.key === 'routes' ? t('History', 'Riwayat') : item.key === 'places' ? t('Places', 'Tempat') : t('Profile', 'Profil')}
+              {label}
             </Text>
-          </Pressable>;
+          </DockTab>;
         })}
     </View>
 
