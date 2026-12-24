@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Image, Linking, StatusBar, Text, View } from 'react-native';
+import { AppState, Image, Linking, StatusBar, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { LeafletMapRef } from './components/LeafletMap';
 import * as Battery from 'expo-battery';
@@ -570,7 +570,7 @@ export default function App() {
   const uiBusy = busy || pushBusy || trackingBusy;
   return <SafeAreaView style={styles.page} edges={selected ? ['top', 'left', 'right'] : undefined}>
     <StatusBar barStyle="dark-content" />
-    {!selected && <><View style={styles.header}><View style={styles.brandRow}><Image source={require('./assets/soulmaps-mark.png')} fadeDuration={0} style={{ width: 36, height: 36, borderRadius: 11 }} /><Text style={styles.brandText}>Soulmaps</Text></View><UiButton label="Sign out" secondary compact disabled={uiBusy} onPress={signOut} /></View><GroupControls
+    {!selected && <><View style={styles.header}><View style={styles.brandRow}><Image source={require('./assets/soulmaps-splash.png')} fadeDuration={0} style={{ width: 36, height: 36, borderRadius: 11 }} /><Text style={styles.brandText}>Soulmaps</Text></View><UiButton label="Sign out" secondary compact disabled={uiBusy} onPress={signOut} /></View><GroupControls
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}
       groups={groups} busy={uiBusy}
       onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}

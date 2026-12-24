@@ -3,7 +3,7 @@ import { Linking, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } 
 import * as Clipboard from 'expo-clipboard';
 import * as Updates from 'expo-updates';
 import type { SheetProps } from './types';
-import { Action, Avatar, Card, SectionTitle, palette, u } from './ui';
+import { Action, Avatar, Card, palette, u } from './ui';
 import { AppIcon, type IconName } from '../AppIcon';
 import { FadeSlideIn } from '../MotionPrimitives';
 import { useAppDialog } from '../AppDialog';
@@ -47,13 +47,6 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
   const [updateNote, setUpdateNote] = useState<string | null>(null);
   const [quietHours, setQuietHours] = useState<boolean>(() => localStorage.getItem('soulmaps:quiet-hours') === '1');
   const toggleQuietHours = (v: boolean) => { setQuietHours(v); localStorage.setItem('soulmaps:quiet-hours', v ? '1' : '0'); };
-  const greeting = (() => {
-    const h = new Date().getHours();
-    if (h < 11) return t('Good morning', 'Selamat pagi');
-    if (h < 15) return t('Good afternoon', 'Selamat siang');
-    if (h < 18) return t('Good afternoon', 'Selamat sore');
-    return t('Good evening', 'Selamat malam');
-  })();
   const [updating, setUpdating] = useState(false);
   const [view, setView] = useState<'settings' | 'profile' | 'group' | 'invite' | 'notifications' | 'appearance'>(props.tab === 'account' ? 'profile' : 'settings');
   useEffect(() => setName(me?.nickname || ''), [me?.nickname, props.group.id]);

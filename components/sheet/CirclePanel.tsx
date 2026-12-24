@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, Vibration, View } from 'react-native';
+import { Animated, Linking, Modal, Pressable, Share, StyleSheet, Text, TextInput, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SheetProps } from './types';
-import { Avatar, Card, EmptyState, SectionTitle, formatWhen, palette } from './ui';
+import { Avatar, Card, EmptyState, formatWhen, palette } from './ui';
 import { PetsSection } from './PetsSection';
 import { AvatarSparks, DoodleActionButton, DoodleIcon, type DoodleName } from './DoodleIcons';
 import { FadeSlideIn } from '../MotionPrimitives';
@@ -127,9 +127,6 @@ export function CirclePanel(props: SheetProps) {
     .sort((a, b) => Number(a.user_id === props.userId) - Number(b.user_id === props.userId));
   const recentPing = props.pings[0];
   const recentEvent = props.events[0];
-  const pingMember = props.members.find(member => member.user_id === recentPing?.user_id);
-  const eventMember = props.members.find(member => member.user_id === recentEvent?.user_id);
-  const eventPlace = props.places.find(place => place.id === recentEvent?.place_id);
 
   function alert(title: string, message: string) {
     showDialog({ title, message, tone: 'info' });

@@ -83,10 +83,9 @@ export function GroupDetail(props: Props) {
     const saved = localStorage.getItem('soulmaps:map-style');
     return saved === 'liberty' || saved === 'bright' || saved === 'dark' ? saved : 'positron';
   });
-  const [autoDarkMap, setAutoDarkMap] = useState<boolean>(() => localStorage.getItem('soulmaps:auto-dark-map') !== '0');
+  const autoDarkMap = localStorage.getItem('soulmaps:auto-dark-map') !== '0';
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
   useEffect(() => { localStorage.setItem('soulmaps:map-style', mapStyle); }, [mapStyle]);
-  useEffect(() => { localStorage.setItem('soulmaps:auto-dark-map', autoDarkMap ? '1' : '0'); }, [autoDarkMap]);
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
   const [sosOpen, setSosOpen] = useState(false);
@@ -98,7 +97,7 @@ export function GroupDetail(props: Props) {
   useEffect(() => { const timer = setInterval(() => setClock(Date.now()), 60_000); return () => clearInterval(timer); }, []);
   const hourNow = new Date(clock).getHours();
   const effectiveMapStyle: MapStyle = autoDarkMap && (hourNow >= 18 || hourNow < 6) ? 'dark' : mapStyle;
-  const drawerWidth = Math.min(width * 0.74, 360);
+  const drawerWidth = width;
   const drawerX = useRef(new Animated.Value(-drawerWidth)).current;
   const openSettings = () => {
     drawerX.stopAnimation();
