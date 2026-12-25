@@ -7,6 +7,7 @@ import { PetsSection } from './PetsSection';
 import { AvatarSparks, DoodleActionButton, DoodleIcon, type DoodleName } from './DoodleIcons';
 import { BatteryChargeIcon, BouncingDots, FadeSlideIn } from '../MotionPrimitives';
 import { AppIcon, type IconName } from '../AppIcon';
+import { SoulMascotBanner } from '../SoulMascot';
 import { stayLabel } from '../../lib/stayDuration';
 import { isPositionFresh } from '../../lib/tracking';
 import { friendlyPingText } from '../../lib/activityText';
@@ -678,6 +679,25 @@ export function CirclePanel(props: SheetProps) {
           </Pressable>
 
           {partnerTripPlace && <View style={{ paddingHorizontal: 16, paddingBottom: 10, gap: 5 }}><Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>{partner.nickname} menuju {partnerTripPlace.name}</Text>{tripDistanceKm === null ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Text style={{ color: palette.secondary, fontSize: 12 }}>Menghitung jarak jalan</Text><BouncingDots color={palette.teal} size={4} /></View> : <Text style={{ color: palette.secondary, fontSize: 12 }}>{`${tripDistanceKm.toFixed(1)} km tersisa · sekitar ${tripEtaMinutes} menit`}</Text>}</View>}
+          {partnerMeta.together && (
+            <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+              <SoulMascotBanner
+                title={t(`You & ${partner.nickname} are together!`, `Kamu & ${partner.nickname} lagi bareng!`)}
+                subtitle={t('Enjoy your time together', 'Selamat menikmati waktu bareng')}
+                tone="mint"
+              />
+            </View>
+          )}
+          {!partnerMeta.fresh && (
+            <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+              <SoulMascotBanner
+                title={partnerMeta.point ? t('Waiting for a fresh signal', 'Menunggu sinyal terbaru') : t('Location is paused', 'Lokasi sedang dijeda')}
+                subtitle={t('Ask them to open Soulmaps or set battery to Unrestricted', 'Minta buka Soulmaps sebentar atau atur baterai ke Tidak dibatasi')}
+                dimmed
+                tone="soft"
+              />
+            </View>
+          )}
           {new Date(now).getHours() >= 21 && partnerMeta.fresh && !partnerMeta.together && (
             <Pressable
               accessibilityRole="button"

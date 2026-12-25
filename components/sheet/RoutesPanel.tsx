@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, IconTile, formatWhen, palette } from './ui';
 import { AppIcon } from '../AppIcon';
+import { SoulMascotAvatar } from '../SoulMascot';
 import { LeafletMap } from '../LeafletMap';
 import { useLanguage } from '../../lib/i18n';
 import { formatClock, groupRouteByDay, regionForPoints } from '../../lib/routeTimeline';
@@ -205,9 +206,7 @@ export function RoutesPanel(props: SheetProps) {
             <Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>Laporan Berkendara Hari Ini</Text>
             <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '600', marginTop: 2 }}>{activeDay?.label || activeCalendar.label}</Text>
           </View>
-          <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center' }}>
-            <AppIcon name="car" size={19} color={palette.teal} />
-          </View>
+          <SoulMascotAvatar size={44} />
         </View>
         {activeDay && movingTrips > 0 ? <View style={{ gap: 4 }}>
           <Text style={{ color: palette.ink, fontSize: 32, fontWeight: '800', fontVariant: ['tabular-nums'], letterSpacing: -1 }}>{displayedTotalKm.toFixed(1)} <Text style={{ fontSize: 16, fontWeight: '600' }}>km</Text></Text>

@@ -5,6 +5,7 @@ import * as Updates from 'expo-updates';
 import type { SheetProps } from './types';
 import { Action, Avatar, Card, palette, u } from './ui';
 import { AppIcon, type IconName } from '../AppIcon';
+import { SoulMascotAvatar } from '../SoulMascot';
 import { FadeSlideIn } from '../MotionPrimitives';
 import { useAppDialog } from '../AppDialog';
 import { useLanguage } from '../../lib/i18n';
@@ -110,7 +111,7 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
 
     <View style={{ borderRadius: 14, backgroundColor: props.sharing ? palette.mint : palette.soft, paddingVertical: 12, paddingHorizontal: 14, gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: props.sharing ? palette.tealAccent : palette.muted }} />
+        <SoulMascotAvatar size={40} dimmed={!props.sharing} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700' }}>{props.sharing ? t('Location sharing active', 'Berbagi lokasi aktif') : t('Location sharing paused', 'Berbagi lokasi dijeda')}</Text>
           <Text style={{ color: palette.secondary, fontSize: 12, marginTop: 1 }}>

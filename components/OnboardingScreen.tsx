@@ -26,6 +26,13 @@ const slides = [
     description: 'Tanpa publik, tanpa ribet. Cukup kode undangan rahasia, dan lokasi bisa dijeda kapan saja.',
     image: require('../assets/onboarding-circle.png'),
   },
+  {
+    id: 'mascot',
+    lead: 'Selalu aktif',
+    accent: 'tanpa putus.',
+    description: 'Aktifkan izin lokasi "Sepanjang waktu" dan baterai "Tidak dibatasi" supaya peta tetap lancar walau layar mati.',
+    image: require('../assets/soulmaps-mascot.jpg'),
+  },
 ] as const;
 
 type Props = { onDone: () => void };
