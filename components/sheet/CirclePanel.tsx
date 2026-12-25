@@ -685,6 +685,7 @@ export function CirclePanel(props: SheetProps) {
                 title={t(`You & ${partner.nickname} are together!`, `Kamu & ${partner.nickname} lagi bareng!`)}
                 subtitle={t('Enjoy your time together', 'Selamat menikmati waktu bareng')}
                 tone="mint"
+                mood="together"
               />
             </View>
           )}
@@ -695,6 +696,7 @@ export function CirclePanel(props: SheetProps) {
                 subtitle={t('Ask them to open Soulmaps or set battery to Unrestricted', 'Minta buka Soulmaps sebentar atau atur baterai ke Tidak dibatasi')}
                 dimmed
                 tone="soft"
+                mood="sleepy"
               />
             </View>
           )}
