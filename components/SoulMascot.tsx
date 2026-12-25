@@ -1,13 +1,15 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../lib/theme';
 
-export type MascotMood = 'happy' | 'sleepy' | 'together' | 'driving';
+export type MascotMood = 'happy' | 'sleepy' | 'together' | 'driving' | 'checkin' | 'places';
 
 const MASCOT_SOURCES: Record<MascotMood, ReturnType<typeof require>> = {
   happy: require('../assets/soulmaps-mascot.png'),
   sleepy: require('../assets/soulmaps-mascot-sleepy.png'),
   together: require('../assets/soulmaps-mascot-together.png'),
   driving: require('../assets/soulmaps-mascot-driving.png'),
+  checkin: require('../assets/soulmaps-mascot-checkin.png'),
+  places: require('../assets/soulmaps-mascot-places.png'),
 };
 
 type AvatarProps = {

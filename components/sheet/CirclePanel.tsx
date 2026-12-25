@@ -293,14 +293,14 @@ export function CirclePanel(props: SheetProps) {
         <SoulMascotBanner
           title={t('Your circle asked for a check-in', 'Pasangan minta kabar darimu')}
           subtitle={formatWhen(checkInRequest.created_at)}
-          mood="together"
+          mood="checkin"
           tone="mint"
         />
       ) : (
         <SoulMascotBanner
           title={t('Quick check-in', 'Kabar cepat buat pasangan')}
           subtitle={t('Tap a reaction below to let them know you are safe', 'Ketuk status di bawah biar pasangan tenang')}
-          mood={partnerMeta?.together ? 'together' : 'happy'}
+          mood="checkin"
           tone="mint"
         />
       )}

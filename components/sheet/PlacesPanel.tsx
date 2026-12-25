@@ -112,7 +112,7 @@ export function PlacesPanel(props: SheetProps) {
         <SoulMascotBanner
           title={t('Auto arrival alerts', 'Kabar tiba otomatis')}
           subtitle={t('Save home, campus, or work to get notified automatically', 'Simpan rumah, kampus, atau kantor biar dapat kabar otomatis saat tiba')}
-          mood="driving"
+          mood="places"
           tone="mint"
         />
       </View>
