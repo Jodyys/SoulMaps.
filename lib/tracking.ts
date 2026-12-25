@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 
 export const LOCATION_TASK = 'kabarin-location';
 export const TRACKING_GROUP_KEY = 'kabarin-tracking-group';
-export const POSITION_FRESH_MS = 10 * 60_000;
+export const POSITION_FRESH_MS = 2 * 60 * 60_000;
 
 export function isPositionFresh(updatedAt?: string | null, now = Date.now(), maxAgeMs = POSITION_FRESH_MS) {
   if (!updatedAt) return false;
