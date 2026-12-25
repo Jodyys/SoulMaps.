@@ -8,6 +8,7 @@ import { AvatarSparks, DoodleActionButton, DoodleIcon, type DoodleName } from '.
 import { BatteryChargeIcon, BouncingDots, FadeSlideIn } from '../MotionPrimitives';
 import { AppIcon, type IconName } from '../AppIcon';
 import { SoulMascotBanner } from '../SoulMascot';
+import { NewYearBanner } from '../NewYearBanner';
 import { stayLabel } from '../../lib/stayDuration';
 import { isPositionFresh } from '../../lib/tracking';
 import { friendlyPingText } from '../../lib/activityText';
@@ -630,6 +631,13 @@ export function CirclePanel(props: SheetProps) {
       </Modal>
     </FadeSlideIn>}
     {section === 'members' && <FadeSlideIn style={{ gap: 14 }}>
+      <NewYearBanner
+        partnerName={partner?.nickname}
+        onThrowFirework={() => {
+          sendPingLimited('CHECKIN: Mengirim kembang api 2027!');
+          if (partner) props.onMemberSelect(partner.user_id);
+        }}
+      />
 
       {partner && partnerMeta ? (
         <View style={{ borderWidth: 1, borderColor: palette.line, borderRadius: 18, overflow: 'hidden', backgroundColor: palette.white }}>
