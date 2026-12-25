@@ -95,7 +95,7 @@ export function useLocationSharing(
       setBackgroundSharing(false);
       return false;
     }
-    const TRACKING_CFG_KEY = 'soulmaps-tracking-cfg-v2';
+    const TRACKING_CFG_KEY = 'soulmaps-tracking-cfg-v3';
     const alreadyRunning = localStorage.getItem(TRACKING_GROUP_KEY) === groupId
       && localStorage.getItem(TRACKING_CFG_KEY) === '1'
       && await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK).catch(() => false);
@@ -107,7 +107,7 @@ export function useLocationSharing(
     localStorage.setItem(TRACKING_CFG_KEY, '1');
     try {
       await Location.startLocationUpdatesAsync(LOCATION_TASK, {
-        accuracy: Location.Accuracy.High,
+        accuracy: Location.Accuracy.Balanced,
         timeInterval: 15000,
         distanceInterval: 0,
         deferredUpdatesInterval: 0,
@@ -175,6 +175,7 @@ export function useLocationSharing(
       if (!alive) return;
       if (active) {
         setSharing(true); setBackgroundSharing(true);
+        await ensureBackgroundTracking(groupId, true);
         await startForegroundWatcher(groupId, userId, true);
         publishOnce(groupId, userId).catch(() => {});
         return;

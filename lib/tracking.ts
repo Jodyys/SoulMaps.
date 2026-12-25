@@ -69,7 +69,7 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, 
     user_id: userId,
     latitude: latest.coords.latitude,
     longitude: latest.coords.longitude,
-    updated_at: new Date(latest.timestamp || Date.now()).toISOString(),
+    updated_at: new Date().toISOString(),
   };
   const extra = { ...(battery_pct !== null ? { battery_pct, battery_charging } : {}), ...(speed_kmh !== null ? { speed_kmh } : {}) };
   let uploadError = await upsertLocation(payload, extra);
