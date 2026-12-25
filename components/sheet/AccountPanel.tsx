@@ -320,6 +320,9 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
     </>}
 
     {view === 'invite' && <Card>
+      <View style={{ alignItems: 'center', marginBottom: 8 }}>
+        <SoulMascotAvatar size={132} mood="invite" />
+      </View>
       <Text style={{ color: palette.secondary, fontSize: 14, textAlign: 'center', lineHeight: 20, marginBottom: 16 }}>
         {t('Share this code with people you trust.', 'Bagikan kode ini dengan orang yang kamu percaya.')}
       </Text>

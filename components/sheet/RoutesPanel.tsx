@@ -206,7 +206,7 @@ export function RoutesPanel(props: SheetProps) {
             <Text style={{ color: palette.teal, fontSize: 12.5, fontWeight: '700' }}>Laporan Berkendara Hari Ini</Text>
             <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '600', marginTop: 2 }}>{activeDay?.label || activeCalendar.label}</Text>
           </View>
-          <SoulMascotAvatar size={70} mood="driving" />
+          <SoulMascotAvatar size={84} mood="driving" />
         </View>
         {activeDay && movingTrips > 0 ? <View style={{ gap: 4 }}>
           <Text style={{ color: palette.ink, fontSize: 32, fontWeight: '800', fontVariant: ['tabular-nums'], letterSpacing: -1 }}>{displayedTotalKm.toFixed(1)} <Text style={{ fontSize: 16, fontWeight: '600' }}>km</Text></Text>

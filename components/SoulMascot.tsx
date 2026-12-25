@@ -1,7 +1,7 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../lib/theme';
 
-export type MascotMood = 'happy' | 'sleepy' | 'together' | 'driving' | 'checkin' | 'places';
+export type MascotMood = 'happy' | 'sleepy' | 'together' | 'driving' | 'checkin' | 'places' | 'invite' | 'pets';
 
 const MASCOT_SOURCES: Record<MascotMood, ReturnType<typeof require>> = {
   happy: require('../assets/soulmaps-mascot.png'),
@@ -10,6 +10,8 @@ const MASCOT_SOURCES: Record<MascotMood, ReturnType<typeof require>> = {
   driving: require('../assets/soulmaps-mascot-driving.png'),
   checkin: require('../assets/soulmaps-mascot-checkin.png'),
   places: require('../assets/soulmaps-mascot-places.png'),
+  invite: require('../assets/soulmaps-mascot-invite.png'),
+  pets: require('../assets/soulmaps-mascot-pets.png'),
 };
 
 type AvatarProps = {

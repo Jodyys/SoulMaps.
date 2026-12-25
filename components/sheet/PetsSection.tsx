@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
 import { AppIcon, type IconName } from '../AppIcon';
+import { SoulMascotBanner } from '../SoulMascot';
 import { ConfettiBurst, ProgressRing } from '../MotionPrimitives';
 import { supabase } from '../../lib/supabase';
 import { palette } from './ui';
@@ -205,6 +206,13 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
 
   return <View style={{ gap: 10 }}>
     <Text style={{ color: palette.ink, fontSize: 20, fontWeight: '800', letterSpacing: -0.4, paddingHorizontal: 2 }}>Pets</Text>
+
+    <SoulMascotBanner
+      title="Rawat bareng tiap hari"
+      subtitle="Catat jadwal makan & rutinitas biar nggak ada yang kelewat"
+      mood="pets"
+      tone="mint"
+    />
 
     <View style={{
       borderRadius: 18, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line,
