@@ -1,50 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-const BANNER_IMG = require('../assets/newyear-2027-banner.jpg');
+const BANNER_GIF = require('../assets/newyear-2027-loop.gif');
 const NEW_YEAR_MS = Date.parse('2027-01-01T00:00:00+07:00');
 const EXPIRE_MS = Date.parse('2027-01-04T00:00:00+07:00');
-
-const SPARKS = [
-  { x: 0.22, y: 0.20, dx: -26, dy: -22, color: '#FDE68A' },
-  { x: 0.22, y: 0.20, dx: 24, dy: -20, color: '#FFFFFF' },
-  { x: 0.22, y: 0.20, dx: -18, dy: 20, color: '#A7F3D0' },
-  { x: 0.22, y: 0.20, dx: 22, dy: 18, color: '#5EEAD4' },
-  { x: 0.45, y: 0.18, dx: -24, dy: -24, color: '#FFFFFF' },
-  { x: 0.45, y: 0.18, dx: 26, dy: -18, color: '#FDE68A' },
-  { x: 0.45, y: 0.18, dx: -20, dy: 22, color: '#5EEAD4' },
-  { x: 0.45, y: 0.18, dx: 20, dy: 24, color: '#A7F3D0' },
-  { x: 0.34, y: 0.28, dx: 0, dy: -28, color: '#FDE68A' },
-  { x: 0.34, y: 0.28, dx: 28, dy: 0, color: '#FFFFFF' },
-  { x: 0.34, y: 0.28, dx: -28, dy: 4, color: '#A7F3D0' },
-  { x: 0.34, y: 0.28, dx: 6, dy: 26, color: '#5EEAD4' },
-];
+const WISH_KEY = 'soulmaps-wish-2027';
 
 type Props = {
   partnerName?: string;
-  onThrowFirework?: () => void;
+  onThrowFirework?: (wish?: string) => void;
 };
 
 export function NewYearBanner({ partnerName, onThrowFirework }: Props) {
   const [now, setNow] = useState(Date.now());
+  const [wish, setWish] = useState(() => localStorage.getItem(WISH_KEY) || '');
+  const [saved, setSaved] = useState(false);
   const [sent, setSent] = useState(false);
-  const [size, setSize] = useState({ w: 340, h: 168 });
-  const anim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, []);
-
-  function triggerBurst() {
-    anim.setValue(0);
-    Animated.timing(anim, { toValue: 1, duration: 950, useNativeDriver: true }).start();
-  }
-
-  useEffect(() => {
-    triggerBurst();
-    const loop = setInterval(triggerBurst, 2600);
-    return () => clearInterval(loop);
   }, []);
 
   if (now > EXPIRE_MS) return null;
@@ -56,51 +31,25 @@ export function NewYearBanner({ partnerName, onThrowFirework }: Props) {
   const minutes = String(Math.floor((diff % 3_600_000) / 60_000)).padStart(2, '0');
   const seconds = String(Math.floor((diff % 60_000) / 1000)).padStart(2, '0');
 
-  const handleThrow = () => {
-    triggerBurst();
-    if (!sent) {
-      setSent(true);
-      onThrowFirework?.();
-      setTimeout(() => setSent(false), 2500);
-    }
-  };
+  function handleSave() {
+    localStorage.setItem(WISH_KEY, wish.trim());
+    setSaved(true);
+    setTimeout(() => setSaved(false), 1800);
+  }
+
+  function handleThrow() {
+    if (sent) return;
+    if (wish.trim()) localStorage.setItem(WISH_KEY, wish.trim());
+    setSent(true);
+    onThrowFirework?.(wish.trim() || undefined);
+    setTimeout(() => setSent(false), 2500);
+  }
 
   return (
-    <View style={s.wrap}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={triggerBurst}
-        onLayout={e => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-        style={s.card}
-      >
-        <Image source={BANNER_IMG} style={s.bg} resizeMode="cover" />
+    <View style={s.card}>
+      <View style={s.banner}>
+        <Image source={BANNER_GIF} style={s.bg} resizeMode="cover" />
 
-        {/* Animated firework sparks over the sky */}
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          {SPARKS.map((sp, i) => {
-            const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [0, sp.dx] });
-            const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [0, sp.dy] });
-            const opacity = anim.interpolate({ inputRange: [0, 0.2, 0.8, 1], outputRange: [0, 1, 0.85, 0] });
-            const scale = anim.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0.3, 1.15, 0.2] });
-            return (
-              <Animated.View
-                key={i}
-                style={[
-                  s.spark,
-                  {
-                    left: sp.x * size.w,
-                    top: sp.y * size.h,
-                    backgroundColor: sp.color,
-                    opacity,
-                    transform: [{ translateX }, { translateY }, { scale }],
-                  },
-                ]}
-              />
-            );
-          })}
-        </View>
-
-        {/* Live 4-box countdown overlay */}
         <View style={s.numLayer} pointerEvents="none">
           {[
             { v: days, l: 'Hari' },
@@ -115,43 +64,64 @@ export function NewYearBanner({ partnerName, onThrowFirework }: Props) {
           ))}
         </View>
 
-        {/* Clean 2027 date pill */}
         <View style={s.datePill} pointerEvents="none">
           <Text style={s.dateText}>{isNewYear ? 'Happy New Year 2027!' : '1 Januari 2027'}</Text>
         </View>
-      </Pressable>
+      </View>
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={handleThrow}
-        style={({ pressed }) => [s.throwBtn, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
-      >
-        <Text style={s.throwText}>
-          {sent
-            ? `Kembang api terkirim${partnerName ? ` ke ${partnerName}` : ''}!`
-            : `Lempar kembang api${partnerName ? ` ke ${partnerName}` : ''}`}
-        </Text>
-      </Pressable>
+      <View style={s.body}>
+        <View style={s.capsule}>
+          <Text style={s.capLbl}>KAPSUL HARAPAN 2027</Text>
+          <TextInput
+            value={wish}
+            onChangeText={setWish}
+            placeholder="Tulis harapan kita di 2027..."
+            placeholderTextColor="#7AA39B"
+            maxLength={120}
+            style={s.capInput}
+          />
+        </View>
+
+        <View style={s.actions}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={handleThrow}
+            style={({ pressed }) => [s.btnMain, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+          >
+            <Text style={s.btnMainText}>
+              {sent
+                ? `Terkirim${partnerName ? ` ke ${partnerName}` : ''}!`
+                : 'Kirim Ucapan & Kembang Api'}
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={handleSave}
+            style={({ pressed }) => [s.btnSec, pressed && { opacity: 0.75 }]}
+          >
+            <Text style={s.btnSecText}>{saved ? 'Tersimpan' : 'Simpan'}</Text>
+          </Pressable>
+        </View>
+      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { gap: 8 },
   card: {
+    borderRadius: 22,
+    overflow: 'hidden',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#BFEAE2',
+  },
+  banner: {
     width: '100%',
     aspectRatio: 1044 / 516,
-    borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: '#067A6E',
   },
   bg: { width: '100%', height: '100%' },
-  spark: {
-    position: 'absolute',
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
   numLayer: {
     position: 'absolute',
     left: '46.8%',
@@ -199,17 +169,64 @@ const s = StyleSheet.create({
     fontSize: 9.5,
     fontWeight: '800',
   },
-  throwBtn: {
+  body: {
+    padding: 12,
+    gap: 10,
+    backgroundColor: '#FFFFFF',
+  },
+  capsule: {
+    backgroundColor: '#F4FBF9',
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#A7DDD3',
+    borderRadius: 13,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    gap: 3,
+  },
+  capLbl: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#0B746A',
+    letterSpacing: 0.4,
+  },
+  capInput: {
+    color: '#111315',
+    fontSize: 13,
+    fontWeight: '600',
+    paddingVertical: 2,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  btnMain: {
+    flex: 1,
     minHeight: 42,
-    borderRadius: 14,
+    borderRadius: 12,
     backgroundColor: '#03544E',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
   },
-  throwText: {
+  btnMainText: {
     color: '#FFFDF7',
-    fontSize: 13,
+    fontSize: 12.5,
+    fontWeight: '800',
+  },
+  btnSec: {
+    minHeight: 42,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#D1EAE6',
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+  },
+  btnSecText: {
+    color: '#03544E',
+    fontSize: 12.5,
     fontWeight: '800',
   },
 });

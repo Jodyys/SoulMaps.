@@ -633,8 +633,8 @@ export function CirclePanel(props: SheetProps) {
     {section === 'members' && <FadeSlideIn style={{ gap: 14 }}>
       <NewYearBanner
         partnerName={partner?.nickname}
-        onThrowFirework={() => {
-          sendPingLimited('CHECKIN: Mengirim kembang api 2027!');
+        onThrowFirework={wish => {
+          sendPingLimited(wish ? `CHECKIN: Ucapan 2027 — ${wish}` : 'CHECKIN: Mengirim kembang api 2027!');
           if (partner) props.onMemberSelect(partner.user_id);
         }}
       />
