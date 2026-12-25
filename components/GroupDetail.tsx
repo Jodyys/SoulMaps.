@@ -326,9 +326,10 @@ export function GroupDetail(props: Props) {
 
     <View style={{
       position: 'absolute', top: 14, left: 16, right: 16, height: 52,
-      backgroundColor: '#03544E', borderRadius: 26, paddingHorizontal: 7,
+      backgroundColor: 'rgba(255,255,255,0.96)', borderRadius: 26, paddingHorizontal: 7,
+      borderWidth: 1, borderColor: colors.line,
       flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10,
-      elevation: 6, shadowColor: '#03544E', shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 6 },
+      elevation: 4, shadowColor: '#191816', shadowOpacity: 0.09, shadowRadius: 12, shadowOffset: { width: 0, height: 4 },
     }}>
       <Pressable
         accessibilityRole="button"
@@ -336,11 +337,11 @@ export function GroupDetail(props: Props) {
         onPress={openSettings}
         style={({ pressed }) => [{
           width: 38, height: 38, borderRadius: 19,
-          backgroundColor: pressed ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.13)',
+          backgroundColor: pressed ? colors.line : colors.soft,
           alignItems: 'center', justifyContent: 'center',
         }]}
       >
-        <AppIcon name="settings-outline" size={20} color="#FFFFFF" />
+        <AppIcon name="settings-outline" size={20} color={colors.ink} />
       </Pressable>
 
       <Pressable
@@ -349,7 +350,7 @@ export function GroupDetail(props: Props) {
         style={({ pressed }) => [{
           flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9,
           paddingVertical: 4, paddingHorizontal: 6, borderRadius: 18,
-          opacity: pressed ? 0.8 : 1,
+          opacity: pressed ? 0.72 : 1,
         }]}
       >
         {props.members.length > 0 && <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -358,17 +359,17 @@ export function GroupDetail(props: Props) {
             const point = props.positions.find(position => position.user_id === member.user_id);
             const isMe = member.user_id === props.userId;
             const inactive = isMe ? !props.sharing : !isPositionFresh(point?.updated_at, clock);
-            return <View key={member.user_id} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: index ? -8 : 0, borderWidth: 2, borderColor: '#03544E', backgroundColor: '#0D9488', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              {uri ? <Image source={{ uri }} fadeDuration={0} style={{ width: 28, height: 28, filter: inactive ? 'grayscale(1)' : undefined, opacity: inactive ? 0.72 : 1 }} /> : <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '700' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
+            return <View key={member.user_id} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: index ? -8 : 0, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              {uri ? <Image source={{ uri }} fadeDuration={0} style={{ width: 28, height: 28, filter: inactive ? 'grayscale(1)' : undefined, opacity: inactive ? 0.72 : 1 }} /> : <Text style={{ color: colors.secondary, fontSize: 10, fontWeight: '700' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
             </View>;
           })}
         </View>}
         <View style={{ flexShrink: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text numberOfLines={1} style={[styles.member, { flexShrink: 1, color: '#FFFFFF', fontSize: 14.5, fontWeight: '800', letterSpacing: -0.3 }]}>{props.group.name}</Text>
-            <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: props.sharing ? '#2DD4BF' : '#94A3B8' }} />
+            <Text numberOfLines={1} style={[styles.member, { flexShrink: 1, color: colors.ink, fontSize: 14.5, fontWeight: '800', letterSpacing: -0.3 }]}>{props.group.name}</Text>
+            <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: props.sharing ? '#14B8A6' : colors.muted }} />
           </View>
-          <Text numberOfLines={1} style={{ color: '#99F6E4', fontSize: 11, fontWeight: '600', marginTop: 1 }}>
+          <Text numberOfLines={1} style={{ color: colors.teal, fontSize: 11, fontWeight: '600', marginTop: 1 }}>
             {props.members.length} {t('members', 'anggota')} · {props.sharing ? t('Active', 'Aktif') : t('Paused', 'Dijeda')}
           </Text>
         </View>
@@ -380,11 +381,11 @@ export function GroupDetail(props: Props) {
         onPress={() => setNotificationsOpen(true)}
         style={({ pressed }) => [{
           width: 38, height: 38, borderRadius: 19,
-          backgroundColor: pressed ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.13)',
+          backgroundColor: pressed ? colors.line : colors.soft,
           alignItems: 'center', justifyContent: 'center',
         }]}
       >
-        <AppIcon name="notifications-outline" size={20} color="#FFFFFF" />
+        <AppIcon name="notifications-outline" size={20} color={colors.ink} />
       </Pressable>
     </View>
 
