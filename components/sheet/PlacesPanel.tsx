@@ -4,6 +4,7 @@ import type { Place } from '../types';
 import type { SheetProps } from './types';
 import { Action, Avatar, Card, EmptyState, IconTile, SectionTitle, formatWhen, palette, u } from './ui';
 import { AppIcon } from '../AppIcon';
+import { SoulMascotBanner } from '../SoulMascot';
 import { FadeSlideIn } from '../MotionPrimitives';
 import { useAppDialog } from '../AppDialog';
 import { useLanguage } from '../../lib/i18n';
@@ -105,6 +106,15 @@ export function PlacesPanel(props: SheetProps) {
           <AppIcon name="add" size={16} color={palette.white} />
           <Text style={{ color: palette.white, fontSize: 13.5, fontWeight: '700' }}>{t('Add', 'Tambah')}</Text>
         </Pressable>
+      </View>
+
+      <View style={{ marginBottom: 16 }}>
+        <SoulMascotBanner
+          title={t('Auto arrival alerts', 'Kabar tiba otomatis')}
+          subtitle={t('Save home, campus, or work to get notified automatically', 'Simpan rumah, kampus, atau kantor biar dapat kabar otomatis saat tiba')}
+          mood="driving"
+          tone="mint"
+        />
       </View>
 
       {props.draftPlace && <View style={{ gap: 12, marginBottom: 20, padding: 16, borderRadius: 18, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line }}>

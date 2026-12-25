@@ -5,7 +5,7 @@ import * as Updates from 'expo-updates';
 import type { SheetProps } from './types';
 import { Action, Avatar, Card, palette, u } from './ui';
 import { AppIcon, type IconName } from '../AppIcon';
-import { SoulMascotAvatar } from '../SoulMascot';
+import { SoulMascotAvatar, SoulMascotBanner } from '../SoulMascot';
 import { FadeSlideIn } from '../MotionPrimitives';
 import { useAppDialog } from '../AppDialog';
 import { useLanguage } from '../../lib/i18n';
@@ -245,6 +245,16 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
           <Text style={u.detail} numberOfLines={1}>{props.profileEmail}</Text>
         </View>
       </View>
+
+      <SoulMascotBanner
+        title={props.sharing ? t('Location sharing is on', 'Berbagi lokasi aktif') : t('Location sharing is paused', 'Berbagi lokasi dijeda')}
+        subtitle={props.sharing
+          ? (props.backgroundSharing ? t('Running smoothly in the background', 'Aktif lancar di latar belakang') : t('Set location to Always Allow in settings', 'Aktifkan izin Sepanjang waktu di pengaturan HP'))
+          : t('Turn on sharing in Settings when ready', 'Aktifkan kembali di Pengaturan kapan saja')}
+        mood={props.sharing ? 'happy' : 'sleepy'}
+        dimmed={!props.sharing}
+        tone={props.sharing ? 'mint' : 'soft'}
+      />
 
       <View>
         <SettingsSectionLabel title={t('Personal info', 'Informasi pribadi')} />

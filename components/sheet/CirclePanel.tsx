@@ -289,14 +289,20 @@ export function CirclePanel(props: SheetProps) {
     </View>
 
     {section === 'kabar' && <FadeSlideIn style={{ gap: 16 }}>
-      {checkInRequest && !checkInAnswered && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 14, backgroundColor: palette.mint }}>
-          <DoodleIcon name="reminder" size={22} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={{ color: palette.ink, fontSize: 13.5, fontWeight: '700' }}>{t('Your circle asked for a check-in', 'Pasangan minta kabar darimu')}</Text>
-            <Text style={{ color: palette.muted, fontSize: 12, marginTop: 1 }}>{formatWhen(checkInRequest.created_at)}</Text>
-          </View>
-        </View>
+      {checkInRequest && !checkInAnswered ? (
+        <SoulMascotBanner
+          title={t('Your circle asked for a check-in', 'Pasangan minta kabar darimu')}
+          subtitle={formatWhen(checkInRequest.created_at)}
+          mood="together"
+          tone="mint"
+        />
+      ) : (
+        <SoulMascotBanner
+          title={t('Quick check-in', 'Kabar cepat buat pasangan')}
+          subtitle={t('Tap a reaction below to let them know you are safe', 'Ketuk status di bawah biar pasangan tenang')}
+          mood={partnerMeta?.together ? 'together' : 'happy'}
+          tone="mint"
+        />
       )}
 
       {partner && (
