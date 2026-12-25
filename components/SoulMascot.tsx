@@ -9,9 +9,9 @@ type AvatarProps = {
 };
 
 export function SoulMascotAvatar({ size = 44, dimmed = false }: AvatarProps) {
-  const { palette } = useTheme();
+  const { theme } = useTheme();
   return (
-    <View style={[s.avatarWrap, { width: size, height: size, borderRadius: size / 2, borderColor: palette.line, opacity: dimmed ? 0.65 : 1 }]}>
+    <View style={[s.avatarWrap, { width: size, height: size, borderRadius: size / 2, borderColor: theme.line, opacity: dimmed ? 0.65 : 1 }]}>
       <Image source={MASCOT_SOURCE} style={{ width: size, height: size }} resizeMode="cover" />
     </View>
   );
@@ -25,13 +25,13 @@ type BannerProps = {
 };
 
 export function SoulMascotBanner({ title, subtitle, dimmed = false, tone = 'mint' }: BannerProps) {
-  const { palette } = useTheme();
+  const { theme } = useTheme();
   return (
-    <View style={[s.banner, { backgroundColor: tone === 'mint' ? palette.mint : palette.soft }]}>
+    <View style={[s.banner, { backgroundColor: tone === 'mint' ? theme.mint : theme.soft }]}>
       <SoulMascotAvatar size={46} dimmed={dimmed} />
       <View style={s.copy}>
-        <Text style={[s.title, { color: palette.ink }]}>{title}</Text>
-        {subtitle ? <Text style={[s.subtitle, { color: palette.secondary }]}>{subtitle}</Text> : null}
+        <Text style={[s.title, { color: theme.ink }]}>{title}</Text>
+        {subtitle ? <Text style={[s.subtitle, { color: theme.secondary }]}>{subtitle}</Text> : null}
       </View>
     </View>
   );
