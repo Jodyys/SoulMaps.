@@ -111,7 +111,7 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
 
     <View style={{ borderRadius: 14, backgroundColor: props.sharing ? palette.mint : palette.soft, paddingVertical: 12, paddingHorizontal: 14, gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <SoulMascotAvatar size={40} dimmed={!props.sharing} mood={props.sharing ? 'happy' : 'sleepy'} />
+        <SoulMascotAvatar size={54} dimmed={!props.sharing} mood={props.sharing ? 'happy' : 'sleepy'} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ color: palette.ink, fontSize: 14, fontWeight: '700' }}>{props.sharing ? t('Location sharing active', 'Berbagi lokasi aktif') : t('Location sharing paused', 'Berbagi lokasi dijeda')}</Text>
           <Text style={{ color: palette.secondary, fontSize: 12, marginTop: 1 }}>

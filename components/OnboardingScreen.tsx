@@ -31,7 +31,7 @@ const slides = [
     lead: 'Selalu aktif',
     accent: 'tanpa putus.',
     description: 'Aktifkan izin lokasi "Sepanjang waktu" dan baterai "Tidak dibatasi" supaya peta tetap lancar walau layar mati.',
-    image: require('../assets/soulmaps-mascot.jpg'),
+    image: require('../assets/soulmaps-mascot.png'),
   },
 ] as const;
 

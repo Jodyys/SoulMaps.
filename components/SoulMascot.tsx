@@ -4,10 +4,10 @@ import { useTheme } from '../lib/theme';
 export type MascotMood = 'happy' | 'sleepy' | 'together' | 'driving';
 
 const MASCOT_SOURCES: Record<MascotMood, ReturnType<typeof require>> = {
-  happy: require('../assets/soulmaps-mascot.jpg'),
-  sleepy: require('../assets/soulmaps-mascot-sleepy.jpg'),
-  together: require('../assets/soulmaps-mascot-together.jpg'),
-  driving: require('../assets/soulmaps-mascot-driving.jpg'),
+  happy: require('../assets/soulmaps-mascot.png'),
+  sleepy: require('../assets/soulmaps-mascot-sleepy.png'),
+  together: require('../assets/soulmaps-mascot-together.png'),
+  driving: require('../assets/soulmaps-mascot-driving.png'),
 };
 
 type AvatarProps = {
@@ -16,12 +16,13 @@ type AvatarProps = {
   mood?: MascotMood;
 };
 
-export function SoulMascotAvatar({ size = 44, dimmed = false, mood = 'happy' }: AvatarProps) {
-  const { theme } = useTheme();
+export function SoulMascotAvatar({ size = 56, dimmed = false, mood = 'happy' }: AvatarProps) {
   return (
-    <View style={[s.avatarWrap, { width: size, height: size, borderRadius: size / 2, borderColor: theme.line, opacity: dimmed ? 0.8 : 1 }]}>
-      <Image source={MASCOT_SOURCES[mood]} style={{ width: size, height: size }} resizeMode="cover" />
-    </View>
+    <Image
+      source={MASCOT_SOURCES[mood]}
+      style={{ width: size, height: size, opacity: dimmed ? 0.78 : 1 }}
+      resizeMode="contain"
+    />
   );
 }
 
@@ -37,7 +38,7 @@ export function SoulMascotBanner({ title, subtitle, dimmed = false, tone = 'mint
   const { theme } = useTheme();
   return (
     <View style={[s.banner, { backgroundColor: tone === 'mint' ? theme.mint : theme.soft }]}>
-      <SoulMascotAvatar size={46} dimmed={dimmed} mood={mood} />
+      <SoulMascotAvatar size={60} dimmed={dimmed} mood={mood} />
       <View style={s.copy}>
         <Text style={[s.title, { color: theme.ink }]}>{title}</Text>
         {subtitle ? <Text style={[s.subtitle, { color: theme.secondary }]}>{subtitle}</Text> : null}
@@ -47,11 +48,6 @@ export function SoulMascotBanner({ title, subtitle, dimmed = false, tone = 'mint
 }
 
 const s = StyleSheet.create({
-  avatarWrap: {
-    overflow: 'hidden',
-    borderWidth: 1.5,
-    backgroundColor: '#FFFDF7',
-  },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
