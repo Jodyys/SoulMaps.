@@ -324,40 +324,59 @@ export function GroupDetail(props: Props) {
       <Text style={{ flex: 1, color: colors.ink, fontSize: 12.5, fontWeight: '600' }}>{t('Connection lost · showing last known data', 'Koneksi terputus · menampilkan data terakhir')}</Text>
     </View>}
 
-    <><View style={{ position: 'absolute', top: 14, left: 16 }}>
-      <FloatingButton icon="settings-outline" label={t('Settings', 'Setelan')} onPress={openSettings} />
+    <View style={{ position: 'absolute', top: 14, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }} pointerEvents="box-none">
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setGroupMenu(true)}
+        style={({ pressed }) => [{
+          maxWidth: width - 134, height: 44,
+          backgroundColor: 'rgba(255,255,255,0.95)', borderRadius: 22,
+          borderWidth: 1, borderColor: colors.line,
+          paddingLeft: 7, paddingRight: 13,
+          flexDirection: 'row', alignItems: 'center', gap: 8,
+          elevation: 3, shadowColor: '#191816', shadowOpacity: 0.09, shadowRadius: 10, shadowOffset: { width: 0, height: 3 },
+        }, pressed && { backgroundColor: colors.soft }]}
+      >
+        {props.members.length > 0 && <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {props.members.slice(0, 3).map((member, index) => {
+            const uri = props.avatars[member.user_id];
+            const point = props.positions.find(position => position.user_id === member.user_id);
+            const isMe = member.user_id === props.userId;
+            const inactive = isMe ? !props.sharing : !isPositionFresh(point?.updated_at, clock);
+            return <View key={member.user_id} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: index ? -8 : 0, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              {uri ? <Image source={{ uri }} fadeDuration={0} style={{ width: 28, height: 28, filter: inactive ? 'grayscale(1)' : undefined, opacity: inactive ? 0.72 : 1 }} /> : <Text style={{ color: colors.secondary, fontSize: 10, fontWeight: '700' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
+            </View>;
+          })}
+        </View>}
+        <Text numberOfLines={1} style={[styles.member, { flexShrink: 1, color: colors.ink, fontSize: 15, fontWeight: '800', letterSpacing: -0.3 }]}>{props.group.name}</Text>
+        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: props.sharing ? '#14B8A6' : colors.muted }} />
+      </Pressable>
+
+      <View style={{
+        height: 44, borderRadius: 22, paddingHorizontal: 4,
+        backgroundColor: 'rgba(255,255,255,0.95)', borderWidth: 1, borderColor: colors.line,
+        flexDirection: 'row', alignItems: 'center',
+        elevation: 3, shadowColor: '#191816', shadowOpacity: 0.09, shadowRadius: 10, shadowOffset: { width: 0, height: 3 },
+      }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Kabar terbaru"
+          onPress={() => setNotificationsOpen(true)}
+          style={({ pressed }) => [{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? colors.soft : 'transparent' }]}
+        >
+          <AppIcon name="notifications-outline" size={20} color={colors.ink} />
+        </Pressable>
+        <View style={{ width: 1, height: 18, backgroundColor: colors.line }} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('Settings', 'Setelan')}
+          onPress={openSettings}
+          style={({ pressed }) => [{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? colors.soft : 'transparent' }]}
+        >
+          <AppIcon name="settings-outline" size={20} color={colors.ink} />
+        </Pressable>
+      </View>
     </View>
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => setGroupMenu(true)}
-      style={({ pressed }) => [{
-        position: 'absolute', top: 14, left: 72, right: 116, height: 44,
-        backgroundColor: colors.white, borderRadius: 22,
-        borderWidth: 1, borderColor: colors.line,
-        paddingLeft: 8, paddingRight: 14,
-        flexDirection: 'row', alignItems: 'center', gap: 9,
-        elevation: 3, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
-      }, pressed && { backgroundColor: colors.soft }]}
-    >
-      {props.members.length > 0 && <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {props.members.slice(0, 3).map((member, index) => {
-          const uri = props.avatars[member.user_id];
-          const point = props.positions.find(position => position.user_id === member.user_id);
-          const isMe = member.user_id === props.userId;
-          const inactive = isMe ? !props.sharing : !point;
-          return <View key={member.user_id} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: index ? -8 : 0, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.soft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-            {uri ? <Image source={{ uri }} fadeDuration={0} style={{ width: 28, height: 28, filter: inactive ? 'grayscale(1)' : undefined, opacity: inactive ? 0.72 : 1 }} /> : <Text style={{ color: colors.secondary, fontSize: 10, fontWeight: '700' }}>{member.nickname.slice(0, 1).toUpperCase()}</Text>}
-          </View>;
-        })}
-      </View>}
-      <Text numberOfLines={1} style={[styles.member, { flex: 1, color: colors.ink, fontSize: 15, fontWeight: '700', letterSpacing: -0.3 }]}>{props.group.name}</Text>
-      <AppIcon name="chevron-down" size={16} color={colors.muted} />
-    </Pressable>
-    <View style={{ position: 'absolute', top: 14, right: 64 }}>
-      <FloatingButton icon="person-add-outline" label={t('Invite member', 'Undang anggota')} onPress={() => { setInviteCopied(false); setInviteOpen(true); }} />
-    </View><View style={{ position: 'absolute', top: 14, right: 16 }}>
-      <FloatingButton icon="notifications-outline" label="Kabar terbaru" onPress={() => setNotificationsOpen(true)} />
-    </View></>
 
     {!expanded && <Animated.View style={{ position: 'absolute', left: 16, bottom: expandedHeight + 14, transform: [{ translateY }] }}>
       <Pressable accessibilityRole="button" accessibilityLabel={t('SOS Emergency Alert', 'Peringatan Darurat SOS')} onPress={() => setSosOpen(true)} style={({ pressed }) => [{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: '#F0C7C1', elevation: 3, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, opacity: pressed ? 0.82 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
