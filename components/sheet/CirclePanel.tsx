@@ -700,7 +700,6 @@ export function CirclePanel(props: SheetProps) {
               <SoulMascotBanner
                 title={partnerMeta.point ? t('Waiting for a fresh signal', 'Menunggu sinyal terbaru') : t('Location is paused', 'Lokasi sedang dijeda')}
                 subtitle={t('Ask them to open Soulmaps or set battery to Unrestricted', 'Minta buka Soulmaps sebentar atau atur baterai ke Tidak dibatasi')}
-                dimmed
                 tone="soft"
                 mood="sleepy"
               />

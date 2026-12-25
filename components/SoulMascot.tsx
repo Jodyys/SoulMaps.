@@ -18,7 +18,7 @@ type AvatarProps = {
   mood?: MascotMood;
 };
 
-export function SoulMascotAvatar({ size = 56, dimmed = false, mood = 'happy' }: AvatarProps) {
+export function SoulMascotAvatar({ size = 68, dimmed = false, mood = 'happy' }: AvatarProps) {
   return (
     <Image
       source={MASCOT_SOURCES[mood]}
@@ -40,7 +40,7 @@ export function SoulMascotBanner({ title, subtitle, dimmed = false, tone = 'mint
   const { theme } = useTheme();
   return (
     <View style={[s.banner, { backgroundColor: tone === 'mint' ? theme.mint : theme.soft }]}>
-      <SoulMascotAvatar size={60} dimmed={dimmed} mood={mood} />
+      <SoulMascotAvatar size={72} dimmed={dimmed} mood={mood} />
       <View style={s.copy}>
         <Text style={[s.title, { color: theme.ink }]}>{title}</Text>
         {subtitle ? <Text style={[s.subtitle, { color: theme.secondary }]}>{subtitle}</Text> : null}
