@@ -1,14 +1,14 @@
 -- Jalankan di SQL Editor setelah setup.sql. Aman dijalankan ulang.
 -- Memasang edit/hapus grup dan format kode undangan SM-XXXXXX.
 alter table public.groups
-  alter column invite_code set default 'SM-' || lpad(floor(random() * 1000000)::int::text, 6, '0');
+  alter column invite_code set default 'SM-' || upper(encode(extensions.gen_random_bytes(4), 'hex'));
 
 create or replace function public.rotate_invite_code(gid uuid) returns text
 language plpgsql security definer set search_path = '' as $$
 declare new_code text;
 begin
   update public.groups
-  set invite_code = 'SM-' || lpad(floor(random() * 1000000)::int::text, 6, '0')
+  set invite_code = 'SM-' || upper(encode(extensions.gen_random_bytes(4), 'hex'))
   where id = gid and created_by = (select auth.uid())
   returning invite_code into new_code;
   if new_code is null then raise exception 'Hanya pemilik grup yang dapat mengganti kode'; end if;

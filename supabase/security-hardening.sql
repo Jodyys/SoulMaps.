@@ -59,3 +59,21 @@ begin
       check (pg_column_size(routines) <= 32768) not valid;
   end if;
 end $$;
+
+-- 3. Use CSPRNG (pgcrypto) for invite codes
+alter table public.groups
+  alter column invite_code set default 'SM-' || upper(encode(extensions.gen_random_bytes(4), 'hex'));
+
+create or replace function public.rotate_invite_code(gid uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare new_code text;
+begin
+  update public.groups
+  set invite_code = 'SM-' || upper(encode(extensions.gen_random_bytes(4), 'hex'))
+  where id = gid and created_by = (select auth.uid())
+  returning invite_code into new_code;
+  if new_code is null then raise exception 'Hanya pemilik grup yang dapat mengganti kode'; end if;
+  return new_code;
+end; $$;
+revoke all on function public.rotate_invite_code(uuid) from public;
+grant execute on function public.rotate_invite_code(uuid) to authenticated;
