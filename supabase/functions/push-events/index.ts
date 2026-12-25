@@ -8,10 +8,24 @@ const webhookSecret = Deno.env.get('WEBHOOK_SECRET');
 const expoAccessToken = Deno.env.get('EXPO_ACCESS_TOKEN');
 const firebaseServiceAccount = Deno.env.get('FIREBASE_SERVICE_ACCOUNT');
 
+async function timingSafeSecretEqual(provided: string | null, expected: string): Promise<boolean> {
+  if (!provided) return false;
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(provided)),
+    crypto.subtle.digest('SHA-256', enc.encode(expected)),
+  ]);
+  const ua = new Uint8Array(a);
+  const ub = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < ua.length; i++) diff |= ua[i] ^ ub[i];
+  return diff === 0;
+}
+
 Deno.serve(async request => {
   console.info('Push webhook invoked', { method: request.method });
   if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
-  if (!webhookSecret || request.headers.get('x-webhook-secret') !== webhookSecret) {
+  if (!webhookSecret || !(await timingSafeSecretEqual(request.headers.get('x-webhook-secret'), webhookSecret))) {
     console.warn('Push webhook rejected: secret missing or mismatched');
     return new Response('Unauthorized', { status: 401 });
   }

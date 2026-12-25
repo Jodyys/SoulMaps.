@@ -3,8 +3,8 @@ create table if not exists public.pets (
   group_id uuid not null references public.groups(id) on delete cascade,
   name text not null check (length(trim(name)) between 1 and 40),
   kind text not null default 'Kucing' check (kind in ('Kucing', 'Anjing', 'Lainnya')),
-  photo_url text,
-  routines jsonb not null default '[]'::jsonb,
+  photo_url text check (photo_url is null or (length(photo_url) <= 500 and photo_url ~ '^https://')),
+  routines jsonb not null default '[]'::jsonb check (pg_column_size(routines) <= 32768),
   created_by uuid not null default auth.uid(),
   updated_at timestamptz not null default now()
 );
