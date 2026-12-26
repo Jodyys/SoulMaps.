@@ -99,7 +99,18 @@ export async function currentBatteryInfo(): Promise<{ battery_pct: number | null
 async function resolveUserId(): Promise<string | null> {
   try {
     const { data: { session } } = await supabase.auth.getSession();
-    if (session?.user?.id) return session.user.id;
+    if (session?.user?.id) {
+      const expiresAtMs = (session.expires_at ?? 0) * 1000;
+      if (expiresAtMs > 0 && expiresAtMs < Date.now() + 60_000) {
+        const { data: refreshed } = await supabase.auth.refreshSession().catch(() => ({ data: { session: null } }));
+        if (refreshed?.session?.user?.id) return refreshed.session.user.id;
+      }
+      return session.user.id;
+    }
+  } catch {}
+  try {
+    const { data: refreshed } = await supabase.auth.refreshSession();
+    if (refreshed?.session?.user?.id) return refreshed.session.user.id;
   } catch {}
   try {
     const { data: { user } } = await supabase.auth.getUser();
@@ -122,16 +133,22 @@ async function upsertLocation(payload: Record<string, unknown>, extra: Record<st
 
 TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, async ({ data, error }) => {
   if (error || !data?.locations?.length) {
-    if (error) console.error('Location task:', error.message);
+    if (error) {
+      localStorage.setItem('soulmaps-bg-err', `task:${error.message}`);
+      console.error('Location task:', error.message);
+    }
     return;
   }
   const groupId = localStorage.getItem(TRACKING_GROUP_KEY);
   if (!groupId) return;
   const userId = await resolveUserId();
-  if (!userId) return;
+  if (!userId) {
+    localStorage.setItem('soulmaps-bg-err', 'auth:no-user');
+    return;
+  }
   const precise = data.locations.filter(loc => typeof loc.coords.accuracy !== 'number' || loc.coords.accuracy <= 350);
   const acceptable = precise.length ? precise : data.locations.filter(loc => typeof loc.coords.accuracy !== 'number' || loc.coords.accuracy <= 1000);
-  const latest = acceptable[acceptable.length - 1];
+  const latest = acceptable[acceptable.length - 1] ?? data.locations[data.locations.length - 1];
   if (!latest) return;
   const { battery_pct, battery_charging } = await currentBatteryInfo();
   const speed_kmh = latest.coords.speed !== null && latest.coords.speed >= 0 ? Math.round(latest.coords.speed * 3.6) : null;
@@ -145,9 +162,16 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, 
   const extra = { ...(battery_pct !== null ? { battery_pct, battery_charging } : {}), ...(speed_kmh !== null ? { speed_kmh } : {}) };
   let uploadError = await upsertLocation(payload, extra);
   if (uploadError) {
+    await supabase.auth.refreshSession().catch(() => {});
     await new Promise(resolve => setTimeout(resolve, 1500));
     uploadError = await upsertLocation(payload, extra);
   }
-  if (uploadError) console.error('Location upload:', uploadError.message);
-  else await reportBatteryTransition(groupId, userId, battery_pct, battery_charging).catch(() => {});
+  if (uploadError) {
+    localStorage.setItem('soulmaps-bg-err', `upload:${uploadError.message}`);
+    console.error('Location upload:', uploadError.message);
+  } else {
+    localStorage.setItem('soulmaps-bg-last-ok', String(Date.now()));
+    localStorage.removeItem('soulmaps-bg-err');
+    await reportBatteryTransition(groupId, userId, battery_pct, battery_charging).catch(() => {});
+  }
 });
