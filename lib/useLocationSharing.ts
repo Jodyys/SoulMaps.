@@ -82,25 +82,32 @@ export function useLocationSharing(
       setBackgroundSharing(false);
       return false;
     }
-    const TRACKING_CFG_KEY = 'soulmaps-tracking-cfg-v5';
+    const TRACKING_CFG_KEY = 'soulmaps-tracking-cfg-v6';
+    const isRunning = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK).catch(() => false);
     const alreadyRunning = localStorage.getItem(TRACKING_GROUP_KEY) === groupId
       && localStorage.getItem(TRACKING_CFG_KEY) === '1'
-      && await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK).catch(() => false);
+      && isRunning;
     if (alreadyRunning) {
       setBackgroundSharing(true);
       return true;
     }
+    if (isRunning) {
+      await Location.stopLocationUpdatesAsync(LOCATION_TASK).catch(() => {});
+    }
     localStorage.setItem(TRACKING_GROUP_KEY, groupId);
     localStorage.setItem(TRACKING_CFG_KEY, '1');
+    const baseOptions: Location.LocationTaskOptions = {
+      accuracy: Location.Accuracy.High,
+      timeInterval: 10000,
+      distanceInterval: 0,
+      deferredUpdatesInterval: 0,
+      deferredUpdatesDistance: 0,
+      pausesUpdatesAutomatically: false,
+      showsBackgroundLocationIndicator: true,
+    };
     try {
       await Location.startLocationUpdatesAsync(LOCATION_TASK, {
-        accuracy: Location.Accuracy.High,
-        timeInterval: 10000,
-        distanceInterval: 0,
-        deferredUpdatesInterval: 0,
-        deferredUpdatesDistance: 0,
-        pausesUpdatesAutomatically: false,
-        showsBackgroundLocationIndicator: true,
+        ...baseOptions,
         foregroundService: {
           notificationTitle: 'Soulmaps',
           notificationBody: 'Berbagi lokasi aktif',
@@ -108,12 +115,21 @@ export function useLocationSharing(
           killServiceOnDestroy: false,
         },
       });
+      localStorage.removeItem('soulmaps-bg-err');
       setBackgroundSharing(true);
       return true;
-    } catch {
-      localStorage.removeItem(TRACKING_GROUP_KEY);
-      setBackgroundSharing(false);
-      return false;
+    } catch (firstErr) {
+      try {
+        await Location.startLocationUpdatesAsync(LOCATION_TASK, baseOptions);
+        localStorage.removeItem('soulmaps-bg-err');
+        setBackgroundSharing(true);
+        return true;
+      } catch (secondErr) {
+        localStorage.setItem('soulmaps-bg-err', String(secondErr || firstErr));
+        localStorage.removeItem(TRACKING_GROUP_KEY);
+        setBackgroundSharing(false);
+        return false;
+      }
     }
   }
 
