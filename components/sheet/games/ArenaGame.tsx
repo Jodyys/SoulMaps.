@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { CoupleGamesState, SuitChoice } from '../../../lib/useCoupleGames';
 import { ConfettiBurst } from '../../MotionPrimitives';
@@ -68,6 +68,8 @@ export function ArenaGame({
   onSendPing: (message: string) => void;
   onBack: () => void;
 }) {
+  const { width } = useWindowDimensions();
+  const cellSize = Math.floor((Math.min(width, 420) - 44 - 24 - 20) / 3);
   const [mode, setMode] = useState<'ttt' | 'suit'>('ttt');
   const [confetti, setConfetti] = useState(0);
 
@@ -180,8 +182,8 @@ export function ArenaGame({
             )}
           </View>
 
-          {/* Guaranteed 3x3 Row-Based Grid (never wraps or breaks on any screen width) */}
-          <View style={{ position: 'relative', padding: 12, borderRadius: 24, backgroundColor: TRAY, borderWidth: 1, borderColor: HAIRLINE, gap: 10 }}>
+          {/* Explicit pixel-sized 3x3 grid (never collapses or misaligns on Android) */}
+          <View style={{ position: 'relative', alignSelf: 'center', padding: 12, borderRadius: 24, backgroundColor: TRAY, borderWidth: 1, borderColor: HAIRLINE, gap: 10 }}>
             {[0, 1, 2].map(row => (
               <View key={row} style={{ flexDirection: 'row', gap: 10 }}>
                 {[0, 1, 2].map(col => {
@@ -192,7 +194,7 @@ export function ArenaGame({
                       key={idx}
                       disabled={!isMyTurn || Boolean(cell) || Boolean(winner)}
                       onPress={() => tapCell(idx)}
-                      style={{ flex: 1, aspectRatio: 1, borderRadius: 16, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', opacity: !isMyTurn && !cell && !winner ? 0.72 : 1, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}
+                      style={{ width: cellSize, height: cellSize, borderRadius: 16, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', opacity: !isMyTurn && !cell && !winner ? 0.72 : 1, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}
                     >
                       {cell ? <MarkSvg mark={cell} /> : null}
                     </Pressable>

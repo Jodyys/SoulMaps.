@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, Pressable, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import type { BingoTile, CoupleGamesState, GuessChallenge } from '../../../lib/useCoupleGames';
 import { AppIcon } from '../../AppIcon';
@@ -244,6 +244,8 @@ export function BingoGame({
   onChange: (next: BingoTile[]) => void;
   onBack: () => void;
 }) {
+  const { width } = useWindowDimensions();
+  const tileSize = Math.floor((Math.min(width, 420) - 44 - 20) / 3);
   const [editingIdx, setEditingIdx] = useState<number | null>(null);
   const [draft, setDraft] = useState('');
   const [confetti, setConfetti] = useState(0);
@@ -289,7 +291,7 @@ export function BingoGame({
         Ketuk untuk centang · Tekan lama kotak untuk edit atau hapus
       </Text>
 
-      <View style={{ position: 'relative', gap: 10 }}>
+      <View style={{ position: 'relative', alignSelf: 'center', gap: 10 }}>
         {[0, 1, 2].map(row => (
           <View key={row} style={{ flexDirection: 'row', gap: 10 }}>
             {[0, 1, 2].map(col => {
@@ -302,8 +304,8 @@ export function BingoGame({
                   onPress={() => toggle(tile.id)}
                   onLongPress={() => openEditor(idx)}
                   style={{
-                    flex: 1,
-                    aspectRatio: 1,
+                    width: tileSize,
+                    height: tileSize,
                     borderRadius: 16,
                     padding: 8,
                     borderWidth: 1.5,

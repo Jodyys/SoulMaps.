@@ -377,30 +377,75 @@ export function BingoTileIcon({ label, size = 34 }: { label: string; size?: numb
   );
 }
 
-/** Luxury flat-vector hand gesture icons for Suit (Batu / Gunting / Kertas) */
-export function SuitHandIcon({ choice, active = false, size = 34 }: { choice: 'Batu' | 'Gunting' | 'Kertas'; active?: boolean; size?: number }) {
-  const stroke = active ? '#FFFFFF' : EMERALD;
-  const fill = active ? 'rgba(255,255,255,0.18)' : '#EBF3F0';
+/** Crisp, unmistakable hand-gesture silhouettes for Suit (Batu / Gunting / Kertas) */
+export function SuitHandIcon({ choice, active = false, size = 38 }: { choice: 'Batu' | 'Gunting' | 'Kertas'; active?: boolean; size?: number }) {
+  const stroke = active ? '#FFFFFF' : '#183C36';
+  const fill = active ? 'rgba(255,255,255,0.22)' : '#D6EFE7';
   if (choice === 'Batu') {
+    // Closed fist with 4 curled fingers + tucked thumb
     return (
-      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
-        <Rect x={8} y={11} width={20} height={17} rx={7} fill={fill} stroke={stroke} strokeWidth={2} />
-        <Path d="M13 11V17M18 11V17M23 11V17" stroke={stroke} strokeWidth={1.8} strokeLinecap="round" />
+      <Svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+        <Path
+          d="M11 22C11 18.5 13 16 16 16H33C36 16 38 18.5 38 22V29C38 35 33.5 39 27.5 39H20.5C14.5 39 11 35 11 29V22Z"
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={2.2}
+          strokeLinejoin="round"
+        />
+        <Path d="M16 16V23M22 16V24M28 16V24M33 16V23" stroke={stroke} strokeWidth={2} strokeLinecap="round" />
+        <Path
+          d="M11 26C11 23.5 13.2 22 16 22H23C25 22 26.5 23.5 26.5 25.5C26.5 27.5 25 29 23 29H15"
+          fill={active ? EMERALD : '#FAF9F6'}
+          stroke={stroke}
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </Svg>
     );
   }
   if (choice === 'Gunting') {
+    // Classic V peace/scissors hand with 2 extended fingers + curled ring/pinky + thumb
     return (
-      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
-        <Path d="M14 19L10 8M22 19L26 8" stroke={stroke} strokeWidth={2.2} strokeLinecap="round" />
-        <Rect x={10} y={18} width={16} height={11} rx={5.5} fill={fill} stroke={stroke} strokeWidth={2} />
+      <Svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+        <Path
+          d="M18 25L13 10.5C12.4 8.8 13.3 7 15 6.5C16.7 6 18.5 6.9 19 8.6L23 21"
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <Path
+          d="M25 21L29 8.6C29.5 6.9 31.3 6 33 6.5C34.7 7 35.6 8.8 35 10.5L30 25"
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <Path
+          d="M14 24C14 21.5 16 20 18.5 20H30.5C33.5 20 36 22.5 36 25.5V30.5C36 36 31.5 40 26 40H22C16.5 40 14 36 14 30.5V24Z"
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={2.2}
+          strokeLinejoin="round"
+        />
+        <Path d="M14 28H24.5C26.2 28 27.5 29.3 27.5 31C27.5 32.7 26.2 34 24.5 34H17" stroke={stroke} strokeWidth={2} strokeLinecap="round" />
       </Svg>
     );
   }
+  // Open palm (5 spread fingers)
   return (
-    <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
-      <Path d="M11 17V9M15.5 16V7M20.5 16V7.5M25 17V10" stroke={stroke} strokeWidth={2} strokeLinecap="round" />
-      <Path d="M10 17H26V23C26 26.9 22.9 30 19 30H17C13.1 30 10 26.9 10 23V17Z" fill={fill} stroke={stroke} strokeWidth={2} strokeLinejoin="round" />
+    <Svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+      <Path
+        d="M13 25V13.5C13 12.1 14.1 11 15.5 11C16.9 11 18 12.1 18 13.5V21V9.5C18 8.1 19.1 7 20.5 7C21.9 7 23 8.1 23 9.5V21V8.5C23 7.1 24.1 6 25.5 6C26.9 6 28 7.1 28 8.5V21V11.5C28 10.1 29.1 9 30.5 9C31.9 9 33 10.1 33 11.5V24L35.5 21.2C36.6 20 38.4 20 39.4 21.1C40.3 22.1 40.3 23.7 39.3 24.8L33.5 33C31.6 36.8 28.2 40 23.5 40H21C16 40 13 36.2 13 31V25Z"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth={2.1}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Svg>
   );
 }
