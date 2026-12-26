@@ -75,36 +75,23 @@ export function NewYearBanner({ partnerName, onThrowFirework }: Props) {
       </View>
 
       <View style={s.body}>
-        <View style={s.capsule}>
-          <Text style={s.capLbl}>KAPSUL HARAPAN 2027</Text>
+        <View style={s.wishRow}>
           <TextInput
             value={wish}
             onChangeText={setWish}
-            placeholder="Tulis harapan kita di 2027..."
+            placeholder="Harapan kita di 2027..."
             placeholderTextColor="#7AA39B"
             maxLength={120}
             style={s.capInput}
           />
-        </View>
-
-        <View style={s.actions}>
           <Pressable
             accessibilityRole="button"
             onPress={handleThrow}
-            style={({ pressed }) => [s.btnMain, pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }]}
+            style={({ pressed }) => [s.btnMain, pressed && { opacity: 0.85, transform: [{ scale: 0.97 }] }]}
           >
             <Text style={s.btnMainText}>
-              {sent
-                ? `Terkirim${partnerName ? ` ke ${partnerName}` : ''}!`
-                : 'Kirim Ucapan & Kembang Api'}
+              {sent ? 'Terkirim!' : 'Kirim'}
             </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            onPress={handleSave}
-            style={({ pressed }) => [s.btnSec, pressed && { opacity: 0.75 }]}
-          >
-            <Text style={s.btnSecText}>{saved ? 'Tersimpan' : 'Simpan'}</Text>
           </Pressable>
         </View>
       </View>
@@ -117,8 +104,8 @@ const s = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#C5EAE3',
+    borderWidth: 1,
+    borderColor: '#D5ECE8',
   },
   banner: {
     width: '100%',
@@ -129,27 +116,26 @@ const s = StyleSheet.create({
   bg: { width: '100%', height: '100%' },
   rightOv: {
     position: 'absolute',
-    right: '3%',
+    right: '3.5%',
     top: '8%',
     bottom: '8%',
-    width: '54%',
+    width: '53%',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 7,
+    gap: 6,
   },
   titleSm: {
     fontSize: 9.5,
-    fontWeight: '800',
-    color: '#CCFBF1',
-    letterSpacing: 1.6,
+    fontWeight: '700',
+    color: '#D5F7F0',
+    letterSpacing: 1.2,
   },
   titleLg: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '800',
-    fontFamily: 'serif',
     color: '#FFFFFF',
-    letterSpacing: -0.2,
-    lineHeight: 23,
+    letterSpacing: -0.5,
+    lineHeight: 21,
   },
   numLayer: {
     width: '100%',
@@ -158,33 +144,29 @@ const s = StyleSheet.create({
   },
   box: {
     flex: 1,
-    backgroundColor: 'rgba(3, 68, 63, 0.82)',
+    backgroundColor: 'rgba(255, 255, 255, 0.93)',
     borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(153, 246, 228, 0.42)',
-    paddingVertical: 7,
+    paddingVertical: 6,
     paddingHorizontal: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   num: {
-    fontSize: 16.5,
+    fontSize: 16,
     fontWeight: '800',
-    fontFamily: 'monospace',
-    color: '#FFFFFF',
-    letterSpacing: 0.5,
-    lineHeight: 19,
+    color: '#03544E',
+    fontVariant: ['tabular-nums'],
+    letterSpacing: -0.3,
+    lineHeight: 18,
   },
   lbl: {
-    fontSize: 7.5,
+    fontSize: 8,
     fontWeight: '700',
-    color: '#99F6E4',
-    marginTop: 2,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    color: '#0B746A',
+    marginTop: 1,
   },
   datePill: {
-    backgroundColor: 'rgba(255, 253, 247, 0.94)',
+    backgroundColor: 'rgba(3, 84, 78, 0.88)',
     borderRadius: 999,
     paddingHorizontal: 11,
     paddingVertical: 3.5,
@@ -192,70 +174,44 @@ const s = StyleSheet.create({
     justifyContent: 'center',
   },
   dateText: {
-    color: '#03544E',
+    color: '#FFFDF7',
     fontSize: 9.5,
-    fontWeight: '800',
-    letterSpacing: 0.3,
+    fontWeight: '700',
   },
   body: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    gap: 8,
+    padding: 9,
     backgroundColor: '#FFFFFF',
   },
-  capsule: {
+  wishRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
     backgroundColor: '#F4FBF9',
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: '#A7DDD3',
+    borderWidth: 1,
+    borderColor: '#D5ECE8',
     borderRadius: 12,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    gap: 2,
-  },
-  capLbl: {
-    fontSize: 9.5,
-    fontWeight: '800',
-    color: '#0B746A',
-    letterSpacing: 0.4,
+    paddingLeft: 12,
+    paddingRight: 4,
+    paddingVertical: 4,
   },
   capInput: {
+    flex: 1,
     color: '#111315',
     fontSize: 12.5,
     fontWeight: '600',
-    paddingVertical: 1,
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: 8,
+    paddingVertical: 4,
   },
   btnMain: {
-    flex: 1,
-    minHeight: 38,
-    borderRadius: 11,
+    minHeight: 34,
+    borderRadius: 9,
     backgroundColor: '#03544E',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
   },
   btnMainText: {
     color: '#FFFDF7',
     fontSize: 12,
-    fontWeight: '800',
-  },
-  btnSec: {
-    minHeight: 38,
-    borderRadius: 11,
-    borderWidth: 1.5,
-    borderColor: '#D1EAE6',
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 13,
-  },
-  btnSecText: {
-    color: '#03544E',
-    fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '700',
   },
 });
