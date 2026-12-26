@@ -267,14 +267,41 @@ const HTML = `<!DOCTYPE html>
         }).addTo(layerGroup);
       }
 
+      function animateMarkerTo(entry, toLat, toLng, duration) {
+        if (entry.animFrame) { cancelAnimationFrame(entry.animFrame); entry.animFrame = null; }
+        var cur = entry.marker.getLatLng();
+        var fromLat = cur.lat, fromLng = cur.lng;
+        var dLat = toLat - fromLat, dLng = toLng - fromLng;
+        var dist = Math.abs(dLat) + Math.abs(dLng);
+        if (dist < 0.000002 || dist > 0.05) {
+          entry.marker.setLatLng([toLat, toLng]);
+          entry.halo.setLatLng([toLat, toLng]);
+          return;
+        }
+        var start = performance.now();
+        function step(now) {
+          var t = Math.min(1, (now - start) / duration);
+          var ease = 1 - Math.pow(1 - t, 3);
+          var lat = fromLat + dLat * ease;
+          var lng = fromLng + dLng * ease;
+          entry.marker.setLatLng([lat, lng]);
+          entry.halo.setLatLng([lat, lng]);
+          if (t < 1) {
+            entry.animFrame = requestAnimationFrame(step);
+          } else {
+            entry.animFrame = null;
+          }
+        }
+        entry.animFrame = requestAnimationFrame(step);
+      }
+
       var seen = {};
       (payload.markers || []).forEach(function(m) {
         seen[m.id] = true;
         var sig = [m.nickname || '', m.photo || '', m.label || '', m.batteryPct ?? '', m.batteryCharging || false, m.accent || '', m.inactive || false].join('|');
         var existing = markersById[m.id];
         if (existing) {
-          existing.marker.setLatLng([m.latitude, m.longitude]);
-          existing.halo.setLatLng([m.latitude, m.longitude]);
+          animateMarkerTo(existing, m.latitude, m.longitude, 1200);
           existing.halo.setStyle({ color: m.inactive ? '#A8B0B5' : '#0D9488', fillColor: m.inactive ? '#A8B0B5' : '#0D9488' });
           if (existing.sig !== sig) {
             existing.sig = sig;
@@ -283,12 +310,13 @@ const HTML = `<!DOCTYPE html>
         } else {
           var halo = L.circle([m.latitude, m.longitude], { radius: 55, color: m.inactive ? '#A8B0B5' : '#0D9488', weight: 1, opacity: 0.28, fillColor: m.inactive ? '#A8B0B5' : '#0D9488', fillOpacity: 0.10, interactive: false }).addTo(markerGroup);
           var mk = L.marker([m.latitude, m.longitude], { icon: buildPinIcon(m) }).addTo(markerGroup);
-          mk.on('click', function() { map.flyTo([m.latitude, m.longitude], 16, { duration: 0.5 }); });
-          markersById[m.id] = { marker: mk, halo: halo, sig: sig };
+          mk.on('click', function() { map.flyTo(mk.getLatLng(), 16, { duration: 0.5 }); });
+          markersById[m.id] = { marker: mk, halo: halo, sig: sig, animFrame: null };
         }
       });
       Object.keys(markersById).forEach(function(id) {
         if (!seen[id]) {
+          if (markersById[id].animFrame) cancelAnimationFrame(markersById[id].animFrame);
           markerGroup.removeLayer(markersById[id].marker);
           markerGroup.removeLayer(markersById[id].halo);
           delete markersById[id];
