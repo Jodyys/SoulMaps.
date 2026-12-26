@@ -178,7 +178,7 @@ export function CirclePanel(props: SheetProps) {
       : !fresh ? `${t('Last updated', 'Terakhir diperbarui')} ${formatWhen(point.updated_at)}`
       : fresh && speed >= 15 ? `${t('Driving', 'Berkendara')} · ${speed} km/h`
       : fresh && speed >= 3 ? `${t('Moving', 'Bergerak')} · ${speed} km/h`
-      : place ? `${place.name}${stay ? ' · ' + stay : ''}`
+      : place ? `${place.name}${stay ? '\n' + stay : ''}`
       : stay || formatWhen(point.updated_at);
     const distance = !isMe && own && point ? distanceMeters(own, point) : null;
     const roadDistance = memberRoadDistances[memberId];
