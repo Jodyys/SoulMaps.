@@ -4,7 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import type { BingoTile, CoupleGamesState, GuessChallenge } from '../../../lib/useCoupleGames';
 import { AppIcon } from '../../AppIcon';
 import { ConfettiBurst, ProgressRing } from '../../MotionPrimitives';
-import { BINGO_LINES, EMERALD, GameScreenModal, HAIRLINE, INK, MUTED, SERIF, TarotOrnamentFrame, TERRACOTTA, TOD_PROMPTS, TRAY, type TodMode } from './data';
+import { BINGO_LINES, BingoTileIcon, EMERALD, GameScreenModal, HAIRLINE, HUB_MINT, HUB_TEAL, INK, MUTED, SERIF, TarotOrnamentFrame, TERRACOTTA, TOD_PROMPTS, TRAY, type TodMode } from './data';
 
 export function TruthOrDareGame({
   myName,
@@ -244,7 +244,7 @@ export function BingoGame({
   onChange: (next: BingoTile[]) => void;
   onBack: () => void;
 }) {
-  const [adding, setAdding] = useState(false);
+  const [editingIdx, setEditingIdx] = useState<number | null>(null);
   const [draft, setDraft] = useState('');
   const [confetti, setConfetti] = useState(0);
   const doneCount = bingo.filter(b => b.done).length;
@@ -257,43 +257,106 @@ export function BingoGame({
     onChange(next);
   };
 
+  const openEditor = (idx: number) => {
+    setEditingIdx(idx);
+    setDraft(bingo[idx]?.label || '');
+  };
+
+  const saveEdit = () => {
+    if (editingIdx === null) return;
+    const v = draft.trim();
+    if (v) {
+      onChange(bingo.map((b, i) => (i === editingIdx ? { ...b, label: v } : b)));
+    }
+    setEditingIdx(null);
+    setDraft('');
+  };
+
+  const clearTile = () => {
+    if (editingIdx === null) return;
+    onChange(bingo.map((b, i) => (i === editingIdx ? { ...b, label: 'Target baru', done: false, doneBy: undefined } : b)));
+    setEditingIdx(null);
+    setDraft('');
+  };
+
   return (
     <GameScreenModal
       title="Couple Bingo"
       onBack={onBack}
       right={<ProgressRing progress={doneCount / 9} size={50} strokeWidth={3.5} color={EMERALD} trackColor="#E3E1DB" label={`${doneCount}/9`} />}
     >
-      <View style={{ position: 'relative', marginTop: 6 }}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {bingo.map(tile => (
-            <Pressable
-              key={tile.id}
-              onPress={() => toggle(tile.id)}
-              style={{
-                width: '31%',
-                aspectRatio: 1,
-                borderRadius: 16,
-                padding: 10,
-                borderWidth: 1,
-                borderColor: tile.done ? EMERALD : HAIRLINE,
-                backgroundColor: tile.done ? EMERALD : '#FFFFFF',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {tile.done && (
-                <View style={{ position: 'absolute', top: 8, right: 9 }}>
-                  <AppIcon name="checkmark" size={13} color="#FFFFFF" />
-                </View>
-              )}
-              <Text numberOfLines={2} style={{ color: tile.done ? '#FFFFFF' : INK, fontSize: 13, fontWeight: '600', textAlign: 'center', lineHeight: 17 }}>
-                {tile.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
+      <Text style={{ color: MUTED, fontSize: 12, textAlign: 'center', marginTop: -8 }}>
+        Ketuk untuk centang · Tekan lama kotak untuk edit atau hapus
+      </Text>
+
+      <View style={{ position: 'relative', gap: 10 }}>
+        {[0, 1, 2].map(row => (
+          <View key={row} style={{ flexDirection: 'row', gap: 10 }}>
+            {[0, 1, 2].map(col => {
+              const idx = row * 3 + col;
+              const tile = bingo[idx];
+              if (!tile) return null;
+              return (
+                <Pressable
+                  key={tile.id}
+                  onPress={() => toggle(tile.id)}
+                  onLongPress={() => openEditor(idx)}
+                  style={{
+                    flex: 1,
+                    aspectRatio: 1,
+                    borderRadius: 16,
+                    padding: 8,
+                    borderWidth: 1.5,
+                    borderColor: tile.done ? HUB_TEAL : HAIRLINE,
+                    backgroundColor: tile.done ? HUB_MINT : '#FFFFFF',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 5,
+                  }}
+                >
+                  {tile.done && (
+                    <View style={{ position: 'absolute', top: 6, right: 6, width: 18, height: 18, borderRadius: 9, backgroundColor: HUB_TEAL, alignItems: 'center', justifyContent: 'center' }}>
+                      <AppIcon name="checkmark" size={11} color="#FFFFFF" />
+                    </View>
+                  )}
+                  <BingoTileIcon label={tile.label} size={34} />
+                  <Text numberOfLines={2} style={{ color: INK, fontSize: 11.5, fontWeight: '700', textAlign: 'center', lineHeight: 14 }}>
+                    {tile.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
         <ConfettiBurst trigger={confetti} />
       </View>
+
+      {editingIdx !== null && (
+        <View style={{ padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: HAIRLINE, gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Text style={{ color: INK, fontSize: 13.5, fontWeight: '800' }}>Edit Kotak #{editingIdx + 1}</Text>
+            <Pressable onPress={() => setEditingIdx(null)} hitSlop={8}>
+              <AppIcon name="close" size={16} color={MUTED} />
+            </Pressable>
+          </View>
+          <TextInput
+            value={draft}
+            onChangeText={setDraft}
+            onSubmitEditing={saveEdit}
+            placeholder="Contoh: Ngopi sore, Sunset, Masak..."
+            placeholderTextColor={MUTED}
+            style={{ minHeight: 44, borderRadius: 12, backgroundColor: '#FAF9F6', borderWidth: 1, borderColor: HAIRLINE, paddingHorizontal: 14, color: INK, fontSize: 13.5 }}
+          />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Pressable onPress={clearTile} style={{ flex: 1, minHeight: 42, borderRadius: 999, backgroundColor: '#FDEEEB', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: TERRACOTTA, fontSize: 13, fontWeight: '700' }}>Reset / Hapus</Text>
+            </Pressable>
+            <Pressable onPress={saveEdit} style={{ flex: 1, minHeight: 42, borderRadius: 999, backgroundColor: EMERALD, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>Simpan</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
 
       <View style={{ paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, backgroundColor: TRAY, alignItems: 'center' }}>
         <Text style={{ color: INK, fontSize: 13, fontWeight: '600' }}>
@@ -301,29 +364,9 @@ export function BingoGame({
         </Text>
       </View>
 
-      {adding ? (
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TextInput value={draft} onChangeText={setDraft} placeholder="Tulis target baru..." placeholderTextColor={MUTED} style={{ flex: 1, minHeight: 46, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: HAIRLINE, paddingHorizontal: 16, color: INK, fontSize: 13.5 }} />
-          <Pressable
-            onPress={() => {
-              const v = draft.trim();
-              if (v) {
-                const idx = bingo.findIndex(b => !b.done);
-                const targetIdx = idx >= 0 ? idx : 0;
-                onChange(bingo.map((b, i) => (i === targetIdx ? { ...b, label: v, done: false, doneBy: undefined } : b)));
-              }
-              setDraft(''); setAdding(false);
-            }}
-            style={{ minHeight: 46, paddingHorizontal: 18, borderRadius: 999, backgroundColor: EMERALD, alignItems: 'center', justifyContent: 'center' }}
-          >
-            <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>Simpan</Text>
-          </Pressable>
-        </View>
-      ) : (
-        <Pressable onPress={() => setAdding(true)} style={{ minHeight: 48, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DCDAD3', alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: INK, fontSize: 14, fontWeight: '700' }}>+  Tambah Target</Text>
-        </Pressable>
-      )}
+      <Pressable onPress={() => { const idx = bingo.findIndex(b => !b.done); openEditor(idx >= 0 ? idx : 0); }} style={{ minHeight: 48, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DCDAD3', alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ color: INK, fontSize: 14, fontWeight: '700' }}>+  Ubah / Tambah Target</Text>
+      </Pressable>
     </GameScreenModal>
   );
 }

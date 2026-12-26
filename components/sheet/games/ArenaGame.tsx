@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { CoupleGamesState, SuitChoice } from '../../../lib/useCoupleGames';
 import { ConfettiBurst } from '../../MotionPrimitives';
-import { BINGO_LINES, DARES, EMERALD, GameScreenModal, HAIRLINE, INK, MUTED, SAND, TERRACOTTA, TRAY } from './data';
+import { BINGO_LINES, EMERALD, GameScreenModal, HAIRLINE, INK, MUTED, SuitHandIcon, TERRACOTTA, TRAY } from './data';
 
 function checkWinner(next: (null | 'O' | 'X')[]) {
   for (const [a, b, c] of BINGO_LINES) {
@@ -19,23 +19,37 @@ function beats(a: SuitChoice, b: SuitChoice) {
 function MarkSvg({ mark }: { mark: 'O' | 'X' }) {
   if (mark === 'O') {
     return (
-      <Svg width={42} height={42} viewBox="0 0 44 44" fill="none">
+      <Svg width={40} height={40} viewBox="0 0 44 44" fill="none">
         <Circle cx={22} cy={22} r={14} stroke={EMERALD} strokeWidth={4.5} />
       </Svg>
     );
   }
   return (
-    <Svg width={42} height={42} viewBox="0 0 44 44" fill="none">
+    <Svg width={40} height={40} viewBox="0 0 44 44" fill="none">
       <Path d="M11 11L33 33M33 11L11 33" stroke={TERRACOTTA} strokeWidth={4.5} strokeLinecap="round" />
     </Svg>
+  );
+}
+
+function ScoreAvatar({ uri, name, ring }: { uri?: string; name: string; ring: string }) {
+  return (
+    <View style={{ width: 32, height: 32, borderRadius: 16, borderWidth: 2, borderColor: ring, backgroundColor: '#EBF3F0', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      {uri ? (
+        <Image source={{ uri }} style={{ width: 32, height: 32 }} />
+      ) : (
+        <Text style={{ color: ring, fontSize: 13, fontWeight: '800' }}>{name.slice(0, 1).toUpperCase()}</Text>
+      )}
+    </View>
   );
 }
 
 export function ArenaGame({
   userId,
   myName,
+  myAvatar,
   partnerId,
   partnerName,
+  partnerAvatar,
   ttt,
   suit,
   onUpdate,
@@ -44,8 +58,10 @@ export function ArenaGame({
 }: {
   userId: string;
   myName: string;
+  myAvatar?: string;
   partnerId?: string;
   partnerName: string;
+  partnerAvatar?: string;
   ttt: CoupleGamesState['ttt'];
   suit: CoupleGamesState['suit'];
   onUpdate: (updater: (prev: CoupleGamesState) => CoupleGamesState) => void;
@@ -55,10 +71,11 @@ export function ArenaGame({
   const [mode, setMode] = useState<'ttt' | 'suit'>('ttt');
   const [confetti, setConfetti] = useState(0);
 
-  // Deterministic marks so player 1 is always O and player 2 is always X across both phones
   const myMark: 'O' | 'X' = !partnerId || userId < partnerId ? 'O' : 'X';
   const oName = myMark === 'O' ? myName : partnerName;
   const xName = myMark === 'X' ? myName : partnerName;
+  const oAvatar = myMark === 'O' ? myAvatar : partnerAvatar;
+  const xAvatar = myMark === 'X' ? myAvatar : partnerAvatar;
 
   const winner = checkWinner(ttt.board);
   const full = ttt.board.every(Boolean);
@@ -82,14 +99,12 @@ export function ArenaGame({
   };
 
   const resetTtt = () => {
-    const nextDare = DARES[Math.floor(Math.random() * DARES.length)];
     onUpdate(prev => ({
       ...prev,
-      ttt: { ...prev.ttt, board: Array(9).fill(null), turn: winner === 'O' ? 'X' : 'O', dare: nextDare },
+      ttt: { ...prev.ttt, board: Array(9).fill(null), turn: winner === 'O' ? 'X' : 'O' },
     }));
   };
 
-  // Suit 2-Phone Secret Simultaneous Picks
   const myPick = suit.picks[userId];
   const partnerPick = partnerId ? suit.picks[partnerId] : undefined;
   const bothPicked = Boolean(myPick && partnerPick);
@@ -104,14 +119,14 @@ export function ArenaGame({
       let summary = prev.suit.lastSummary ?? null;
       if (pPick && partnerId) {
         if (choice === pPick) {
-          summary = `Seri! Sama-sama pilih ${choice}`;
+          summary = `Seri · Sama-sama ${choice}`;
         } else if (beats(choice, pPick)) {
           nextScore[userId] = (nextScore[userId] || 0) + 1;
-          summary = `${myName} menang! (${choice} vs ${pPick})`;
+          summary = `${myName} Menang!`;
           setConfetti(c => c + 1);
         } else {
           nextScore[partnerId] = (nextScore[partnerId] || 0) + 1;
-          summary = `${partnerName} menang! (${pPick} vs ${choice})`;
+          summary = `${partnerName} Menang!`;
         }
       }
       return { ...prev, suit: { picks: nextPicks, score: nextScore, lastSummary: summary } };
@@ -126,21 +141,23 @@ export function ArenaGame({
   const scoreRight = mode === 'ttt' ? ttt.score.x : (suit.score[myMark === 'X' ? userId : (partnerId || '')] || 0);
 
   return (
-    <GameScreenModal title={mode === 'ttt' ? 'Tic-Tac-Toe' : 'Suit Berdua'} onBack={onBack}>
-      {/* Scoreboard Pill */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: HAIRLINE, shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: EMERALD, alignItems: 'center', justifyContent: 'center' }}>
-            <View style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: '#FFFFFF' }} />
+    <GameScreenModal title={mode === 'ttt' ? 'Tic-Tac-Toe' : 'Suit'} onBack={onBack}>
+      {/* Scoreboard with Real Profile Avatars */}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: HAIRLINE, shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
+          <ScoreAvatar uri={oAvatar} name={oName} ring={EMERALD} />
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={1} style={{ color: INK, fontSize: 13, fontWeight: '800' }}>{oName}</Text>
+            <Text style={{ color: EMERALD, fontSize: 11, fontWeight: '700' }}>O</Text>
           </View>
-          <Text numberOfLines={1} style={{ color: INK, fontSize: 13.5, fontWeight: '700', maxWidth: 84 }}>{oName}</Text>
         </View>
-        <Text style={{ color: INK, fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'], letterSpacing: 1 }}>{scoreLeft} : {scoreRight}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Text numberOfLines={1} style={{ color: INK, fontSize: 13.5, fontWeight: '700', maxWidth: 84 }}>{xName}</Text>
-          <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: TERRACOTTA, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '900' }}>✕</Text>
+        <Text style={{ color: INK, fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'], letterSpacing: 1, paddingHorizontal: 8 }}>{scoreLeft} : {scoreRight}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, flex: 1 }}>
+          <View style={{ flex: 1, alignItems: 'flex-end' }}>
+            <Text numberOfLines={1} style={{ color: INK, fontSize: 13, fontWeight: '800' }}>{xName}</Text>
+            <Text style={{ color: TERRACOTTA, fontSize: 11, fontWeight: '700' }}>X</Text>
           </View>
+          <ScoreAvatar uri={xAvatar} name={xName} ring={TERRACOTTA} />
         </View>
       </View>
 
@@ -163,48 +180,100 @@ export function ArenaGame({
             )}
           </View>
 
-          <View style={{ position: 'relative', padding: 12, borderRadius: 24, backgroundColor: TRAY, borderWidth: 1, borderColor: HAIRLINE }}>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-              {ttt.board.map((cell, idx) => (
-                <Pressable
-                  key={idx}
-                  disabled={!isMyTurn || Boolean(cell) || Boolean(winner)}
-                  onPress={() => tapCell(idx)}
-                  style={{ width: '31%', aspectRatio: 1, borderRadius: 16, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', opacity: !isMyTurn && !cell && !winner ? 0.72 : 1, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}
-                >
-                  {cell ? <MarkSvg mark={cell} /> : null}
-                </Pressable>
-              ))}
-            </View>
+          {/* Guaranteed 3x3 Row-Based Grid (never wraps or breaks on any screen width) */}
+          <View style={{ position: 'relative', padding: 12, borderRadius: 24, backgroundColor: TRAY, borderWidth: 1, borderColor: HAIRLINE, gap: 10 }}>
+            {[0, 1, 2].map(row => (
+              <View key={row} style={{ flexDirection: 'row', gap: 10 }}>
+                {[0, 1, 2].map(col => {
+                  const idx = row * 3 + col;
+                  const cell = ttt.board[idx];
+                  return (
+                    <Pressable
+                      key={idx}
+                      disabled={!isMyTurn || Boolean(cell) || Boolean(winner)}
+                      onPress={() => tapCell(idx)}
+                      style={{ flex: 1, aspectRatio: 1, borderRadius: 16, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', opacity: !isMyTurn && !cell && !winner ? 0.72 : 1, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}
+                    >
+                      {cell ? <MarkSvg mark={cell} /> : null}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            ))}
             <ConfettiBurst trigger={confetti} />
           </View>
 
           {(winner || full) && (
-            <Pressable onPress={resetTtt} style={{ minHeight: 46, borderRadius: 999, backgroundColor: EMERALD, alignItems: 'center', justifyContent: 'center' }}>
+            <Pressable onPress={resetTtt} style={{ minHeight: 48, borderRadius: 999, backgroundColor: EMERALD, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ color: '#FFFFFF', fontSize: 14.5, fontWeight: '700' }}>Main Ronde Baru</Text>
             </Pressable>
           )}
         </View>
       ) : (
-        <View style={{ gap: 14, alignItems: 'center', paddingVertical: 14 }}>
-          <View style={{ padding: 14, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: HAIRLINE, width: '100%', alignItems: 'center', gap: 6 }}>
-            <Text style={{ color: INK, fontSize: 14, fontWeight: '700', textAlign: 'center' }}>
-              {bothPicked
-                ? (suit.lastSummary || 'Ronde selesai!')
-                : myPick
-                  ? `Kamu pilih ${myPick} · Menunggu ${partnerName} memilih...`
-                  : partnerPick
-                    ? `${partnerName} sudah memilih (rahasia)! Giliranmu:`
-                    : `Pilih rahasia dari HP masing-masing:`}
-            </Text>
-            {myPick && !bothPicked && (
-              <Pressable onPress={() => onSendPing(`Aku udah pasang Suit nih, ayo lawan!`)} style={{ marginTop: 4, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: '#EBF3F0' }}>
-                <Text style={{ color: EMERALD, fontSize: 12, fontWeight: '700' }}>Ajak {partnerName} Suit</Text>
-              </Pressable>
-            )}
+        /* Luxury Premium Suit VS Arena */
+        <View style={{ gap: 16 }}>
+          <View style={{ position: 'relative', padding: 18, borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: HAIRLINE, gap: 16, shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 10, elevation: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' }}>
+              {/* My Card */}
+              <View style={{ alignItems: 'center', gap: 8 }}>
+                <View style={{ width: 88, height: 96, borderRadius: 20, backgroundColor: myPick ? EMERALD : TRAY, borderWidth: 1.5, borderColor: myPick ? EMERALD : HAIRLINE, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                  {myPick ? (
+                    <>
+                      <SuitHandIcon choice={myPick} active size={36} />
+                      <Text style={{ color: '#FFFFFF', fontSize: 11.5, fontWeight: '800' }}>{myPick}</Text>
+                    </>
+                  ) : (
+                    <Text style={{ color: MUTED, fontSize: 22, fontWeight: '800' }}>?</Text>
+                  )}
+                </View>
+                <Text style={{ color: INK, fontSize: 12.5, fontWeight: '700' }}>{myName}</Text>
+              </View>
+
+              <View style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: TRAY }}>
+                <Text style={{ color: MUTED, fontSize: 11.5, fontWeight: '900' }}>VS</Text>
+              </View>
+
+              {/* Partner Card (Secret until both picked!) */}
+              <View style={{ alignItems: 'center', gap: 8 }}>
+                <View style={{ width: 88, height: 96, borderRadius: 20, backgroundColor: bothPicked ? TERRACOTTA : partnerPick ? '#EBF3F0' : TRAY, borderWidth: 1.5, borderColor: bothPicked ? TERRACOTTA : partnerPick ? EMERALD : HAIRLINE, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                  {bothPicked && partnerPick ? (
+                    <>
+                      <SuitHandIcon choice={partnerPick} active size={36} />
+                      <Text style={{ color: '#FFFFFF', fontSize: 11.5, fontWeight: '800' }}>{partnerPick}</Text>
+                    </>
+                  ) : partnerPick ? (
+                    <>
+                      <Text style={{ color: EMERALD, fontSize: 22, fontWeight: '900' }}>✓</Text>
+                      <Text style={{ color: EMERALD, fontSize: 10.5, fontWeight: '800' }}>SIAP</Text>
+                    </>
+                  ) : (
+                    <Text style={{ color: MUTED, fontSize: 22, fontWeight: '800' }}>?</Text>
+                  )}
+                </View>
+                <Text style={{ color: INK, fontSize: 12.5, fontWeight: '700' }}>{partnerName}</Text>
+              </View>
+            </View>
+
+            <View style={{ alignItems: 'center', gap: 8 }}>
+              <Text style={{ color: bothPicked ? EMERALD : MUTED, fontSize: 13.5, fontWeight: '700', textAlign: 'center' }}>
+                {bothPicked
+                  ? (suit.lastSummary || 'Ronde selesai!')
+                  : myPick
+                    ? `Menunggu pilihan ${partnerName}...`
+                    : partnerPick
+                      ? `${partnerName} sudah memilih! Giliranmu:`
+                      : 'Pilih gerakan rahasiamu di bawah'}
+              </Text>
+              {myPick && !bothPicked && (
+                <Pressable onPress={() => onSendPing(`Aku udah pasang Suit nih, ayo lawan!`)} style={{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: '#EBF3F0' }}>
+                  <Text style={{ color: EMERALD, fontSize: 12, fontWeight: '700' }}>Ajak {partnerName} Suit</Text>
+                </Pressable>
+              )}
+            </View>
+            <ConfettiBurst trigger={confetti} />
           </View>
 
-          <View style={{ flexDirection: 'row', gap: 10, width: '100%' }}>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
             {(['Batu', 'Gunting', 'Kertas'] as const).map(opt => {
               const selected = myPick === opt;
               return (
@@ -213,33 +282,29 @@ export function ArenaGame({
                   disabled={Boolean(myPick && !bothPicked)}
                   onPress={() => pickSuit(opt)}
                   style={({ pressed }) => [{
-                    flex: 1, minHeight: 68, borderRadius: 18,
+                    flex: 1, paddingVertical: 14, borderRadius: 18,
                     backgroundColor: selected ? EMERALD : pressed ? TRAY : '#FFFFFF',
-                    borderWidth: 1, borderColor: selected ? EMERALD : HAIRLINE,
-                    alignItems: 'center', justifyContent: 'center',
-                    opacity: myPick && !bothPicked && !selected ? 0.5 : 1,
+                    borderWidth: 1.5, borderColor: selected ? EMERALD : HAIRLINE,
+                    alignItems: 'center', justifyContent: 'center', gap: 6,
+                    opacity: myPick && !bothPicked && !selected ? 0.45 : 1,
                   }]}
                 >
-                  <Text style={{ color: selected ? '#FFFFFF' : EMERALD, fontSize: 15, fontWeight: '800' }}>{opt}</Text>
+                  <SuitHandIcon choice={opt} active={selected} size={32} />
+                  <Text style={{ color: selected ? '#FFFFFF' : INK, fontSize: 13, fontWeight: '800' }}>{opt}</Text>
                 </Pressable>
               );
             })}
           </View>
 
           {bothPicked && (
-            <Pressable onPress={resetSuitRound} style={{ minHeight: 46, paddingHorizontal: 24, borderRadius: 999, backgroundColor: EMERALD, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '700' }}>Suit Lagi</Text>
+            <Pressable onPress={resetSuitRound} style={{ minHeight: 48, borderRadius: 999, backgroundColor: EMERALD, alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 14.5, fontWeight: '700' }}>Main Ronde Baru</Text>
             </Pressable>
           )}
         </View>
       )}
 
-      <View style={{ paddingHorizontal: 16, paddingVertical: 12, borderRadius: 12, backgroundColor: SAND, alignItems: 'center' }}>
-        <Text style={{ color: '#3E3629', fontSize: 12.5, fontWeight: '600' }}>
-          <Text style={{ fontWeight: '800' }}>Taruhan:</Text> {ttt.dare}
-        </Text>
-      </View>
-
+      {/* Bottom Segmented Toggle */}
       <View style={{ flexDirection: 'row', backgroundColor: '#EAE8E2', borderRadius: 999, padding: 4 }}>
         {(['ttt', 'suit'] as const).map(m => (
           <Pressable key={m} onPress={() => setMode(m)} style={{ flex: 1, paddingVertical: 10, borderRadius: 999, backgroundColor: mode === m ? EMERALD : 'transparent', alignItems: 'center' }}>

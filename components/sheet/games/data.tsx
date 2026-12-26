@@ -286,3 +286,121 @@ export function TarotOrnamentFrame() {
     </Svg>
   );
 }
+
+/** Auto-matched flat-vector illustration for Couple Bingo tiles */
+export function BingoTileIcon({ label, size = 34 }: { label: string; size?: number }) {
+  const s = label.toLowerCase();
+  if (/masak|makan|ramen|sushi|sate|bakso|dinner|kuliner/.test(s)) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+        <Path d="M13 11C13 9 14 9 14 7M18 11C18 9 19 9 19 7M23 11C23 9 24 9 24 7" stroke="#183C36" strokeWidth={1.4} strokeLinecap="round" />
+        <Path d="M8 16H28V22C28 25.3 25.3 28 22 28H14C10.7 28 8 25.3 8 22V16Z" fill="#7CC4B5" stroke="#183C36" strokeWidth={1.6} strokeLinejoin="round" />
+        <Path d="M6 16H30" stroke="#183C36" strokeWidth={1.8} strokeLinecap="round" />
+      </Svg>
+    );
+  }
+  if (/nonton|film|bioskop|movie|netflix/.test(s)) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+        <Rect x={5} y={8} width={26} height={17} rx={3.5} fill="#7CC4B5" stroke="#183C36" strokeWidth={1.6} />
+        <Polygon points="16,13 23,16.5 16,20" fill="#FFFFFF" stroke="#183C36" strokeWidth={1.2} strokeLinejoin="round" />
+        <Path d="M13 29H23" stroke="#183C36" strokeWidth={1.8} strokeLinecap="round" />
+      </Svg>
+    );
+  }
+  if (/foto|photo|kamera|camera/.test(s)) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+        <Path d="M12 11L14 8H22L24 11H29C30.1 11 31 11.9 31 13V26C31 27.1 30.1 28 29 28H7C5.9 28 5 27.1 5 26V13C5 11.9 5.9 11 7 11H12Z" fill="#7CC4B5" stroke="#183C36" strokeWidth={1.6} strokeLinejoin="round" />
+        <Circle cx={18} cy={19.5} r={4.8} fill="#FFFFFF" stroke="#183C36" strokeWidth={1.5} />
+      </Svg>
+    );
+  }
+  if (/kopi|ngopi|cafe|kafe|teh|matcha/.test(s)) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+        <Path d="M14 10C14 8.5 15 8.5 15 7M19 10C19 8.5 20 8.5 20 7" stroke="#183C36" strokeWidth={1.4} strokeLinecap="round" />
+        <Path d="M9 14H24V21C24 24.3 21.3 27 18 27H15C11.7 27 9 24.3 9 21V14Z" fill="#F6E9D7" stroke="#183C36" strokeWidth={1.6} />
+        <Path d="M24 16H26.5C27.9 16 29 17.1 29 18.5C29 19.9 27.9 21 26.5 21H24" stroke="#183C36" strokeWidth={1.6} />
+        <Path d="M8 29H25" stroke="#183C36" strokeWidth={1.6} strokeLinecap="round" />
+      </Svg>
+    );
+  }
+  if (/karaoke|nyanyi|musik|konser|lagu/.test(s)) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+        <G transform="rotate(-35 18 18)">
+          <Rect x={14} y={6} width={8} height={13} rx={4} fill="#7CC4B5" stroke="#183C36" strokeWidth={1.6} />
+          <Path d="M18 19V29M14 29H22" stroke="#183C36" strokeWidth={1.8} strokeLinecap="round" />
+        </G>
+      </Svg>
+    );
+  }
+  if (/piknik|taman|alam|gunung|camping/.test(s)) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+        <Circle cx={24} cy={13} r={5.5} fill="#7CC4B5" stroke="#183C36" strokeWidth={1.5} />
+        <Path d="M24 18.5V27" stroke="#183C36" strokeWidth={1.6} strokeLinecap="round" />
+        <Polygon points="6,27 16,21 26,27 16,31" fill="#F6E9D7" stroke="#183C36" strokeWidth={1.4} strokeLinejoin="round" />
+      </Svg>
+    );
+  }
+  if (/sunset|pantai|liburan|pantai|laut/.test(s)) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+        <Path d="M11 22A7 7 0 0 1 25 22" fill="#F2B880" stroke="#183C36" strokeWidth={1.6} />
+        <Path d="M6 23H30M9 27H27" stroke="#183C36" strokeWidth={1.6} strokeLinecap="round" />
+        <Path d="M18 8V11M10 12L12 14M26 12L24 14" stroke="#183C36" strokeWidth={1.5} strokeLinecap="round" />
+      </Svg>
+    );
+  }
+  if (/buku|museum|baca|belajar/.test(s)) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+        <Polygon points="18,8 6,15 30,15" fill="#D8EFE8" stroke="#183C36" strokeWidth={1.5} strokeLinejoin="round" />
+        <Path d="M10 15V26M15.3 15V26M20.7 15V26M26 15V26M7 27H29" stroke="#183C36" strokeWidth={1.6} strokeLinecap="round" />
+      </Svg>
+    );
+  }
+  if (/jalan|olahraga|lari|gym|sepeda|jogging/.test(s)) {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+        <Circle cx={18} cy={9.5} r={3} fill="#F6E9D7" stroke="#183C36" strokeWidth={1.5} />
+        <Path d="M18 13L15 21L11 28M18 13L21 21L25 28M13 17H23" stroke="#157263" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      </Svg>
+    );
+  }
+  return (
+    <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+      <Path d="M18 28C18 28 8 21.8 8 14.8C8 11.4 10.6 9 13.7 9C15.7 9 17.3 10.1 18 11.6C18.7 10.1 20.3 9 22.3 9C25.4 9 28 11.4 28 14.8C28 21.8 18 28 18 28Z" fill="#7CC4B5" stroke="#183C36" strokeWidth={1.6} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+/** Luxury flat-vector hand gesture icons for Suit (Batu / Gunting / Kertas) */
+export function SuitHandIcon({ choice, active = false, size = 34 }: { choice: 'Batu' | 'Gunting' | 'Kertas'; active?: boolean; size?: number }) {
+  const stroke = active ? '#FFFFFF' : EMERALD;
+  const fill = active ? 'rgba(255,255,255,0.18)' : '#EBF3F0';
+  if (choice === 'Batu') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+        <Rect x={8} y={11} width={20} height={17} rx={7} fill={fill} stroke={stroke} strokeWidth={2} />
+        <Path d="M13 11V17M18 11V17M23 11V17" stroke={stroke} strokeWidth={1.8} strokeLinecap="round" />
+      </Svg>
+    );
+  }
+  if (choice === 'Gunting') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+        <Path d="M14 19L10 8M22 19L26 8" stroke={stroke} strokeWidth={2.2} strokeLinecap="round" />
+        <Rect x={10} y={18} width={16} height={11} rx={5.5} fill={fill} stroke={stroke} strokeWidth={2} />
+      </Svg>
+    );
+  }
+  return (
+    <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
+      <Path d="M11 17V9M15.5 16V7M20.5 16V7.5M25 17V10" stroke={stroke} strokeWidth={2} strokeLinecap="round" />
+      <Path d="M10 17H26V23C26 26.9 22.9 30 19 30H17C13.1 30 10 26.9 10 23V17Z" fill={fill} stroke={stroke} strokeWidth={2} strokeLinejoin="round" />
+    </Svg>
+  );
+}

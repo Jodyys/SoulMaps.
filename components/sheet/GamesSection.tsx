@@ -24,7 +24,9 @@ export function GamesSection({
   groupId,
   userId,
   myName,
+  myAvatar,
   partnerId,
+  partnerAvatar,
   profileEmail,
   partnerName,
   onSendPing,
@@ -32,7 +34,9 @@ export function GamesSection({
   groupId: string;
   userId: string;
   myName: string;
+  myAvatar?: string;
   partnerId?: string;
+  partnerAvatar?: string;
   profileEmail?: string;
   partnerName: string;
   onSendPing: (message: string) => void;
@@ -157,8 +161,10 @@ export function GamesSection({
         <ArenaGame
           userId={userId}
           myName={myName}
+          myAvatar={myAvatar}
           partnerId={partnerId}
           partnerName={partnerName}
+          partnerAvatar={partnerAvatar}
           ttt={state.ttt}
           suit={state.suit}
           onUpdate={updateGames}

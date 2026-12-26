@@ -853,7 +853,9 @@ export function CirclePanel(props: SheetProps) {
         groupId={props.group.id}
         userId={props.userId}
         myName={meMember?.nickname || 'Kamu'}
+        myAvatar={props.avatars[props.userId]}
         partnerId={partner?.user_id}
+        partnerAvatar={partner ? props.avatars[partner.user_id] : undefined}
         profileEmail={props.profileEmail}
         partnerName={partner?.nickname || 'Pasangan'}
         onSendPing={props.onSendPing}
