@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, formatWhen, palette } from './ui';
 import { PetsSection } from './PetsSection';
+import { isRamadhanTabVisible, RamadhanSection } from './RamadhanSection';
 import { AvatarSparks, DoodleActionButton, DoodleIcon, type DoodleName } from './DoodleIcons';
 import { BatteryChargeIcon, BouncingDots, FadeSlideIn } from '../MotionPrimitives';
 import { AppIcon, type IconName } from '../AppIcon';
@@ -63,7 +64,7 @@ export function CirclePanel(props: SheetProps) {
   const [pendingReminder, setPendingReminder] = useState<{ id: string; place_id: string; due_at: string } | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(() => Number(localStorage.getItem(PING_COOLDOWN_KEY) || 0));
-  const [section, setSection] = useState<'members' | 'kabar' | 'pets'>('members');
+  const [section, setSection] = useState<'members' | 'kabar' | 'pets' | 'ramadhan'>('members');
   const [activityOpen, setActivityOpen] = useState(false);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [showAllFeed, setShowAllFeed] = useState(false);
@@ -248,44 +249,56 @@ export function CirclePanel(props: SheetProps) {
         onLayout={e => setTabBarWidth(e.nativeEvent.layout.width)}
         style={{ flexDirection: 'row', borderBottomWidth: 1, borderColor: palette.line, position: 'relative' }}
       >
-        {([
-          { key: 'members', icon: 'people-outline' as IconName, label: 'Members' },
-          { key: 'kabar', icon: 'location-outline' as IconName, label: 'Check-in' },
-          { key: 'pets', icon: 'paw-outline' as IconName, label: 'Pets' },
-        ] as const).map((item, index) => {
-          const active = section === item.key;
-          return <Pressable
-            key={item.key}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            onPress={() => {
-              setSection(item.key);
-              Animated.spring(tabSlide, { toValue: index, useNativeDriver: true, speed: 22, bounciness: 6 }).start();
-            }}
-            style={({ pressed }) => [{
-              flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-              opacity: pressed ? 0.7 : 1,
-            }]}
-          >
-            <AppIcon name={item.icon} size={17} color={active ? palette.teal : palette.secondary} />
-            <Text style={{ color: active ? palette.teal : palette.secondary, fontSize: 13.5, fontWeight: active ? '700' : '600' }}>{item.label}</Text>
-          </Pressable>;
-        })}
-        {tabBarWidth > 0 && (
-          <Animated.View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              bottom: -1,
-              left: 0,
-              width: tabBarWidth / 3,
-              height: 2.5,
-              borderRadius: 2,
-              backgroundColor: palette.teal,
-              transform: [{ translateX: tabSlide.interpolate({ inputRange: [0, 1, 2], outputRange: [0, tabBarWidth / 3, (tabBarWidth / 3) * 2] }) }],
-            }}
-          />
-        )}
+        {(() => {
+          const tabItems = [
+            { key: 'members' as const, icon: 'people-outline' as IconName, label: 'Members' },
+            { key: 'kabar' as const, icon: 'location-outline' as IconName, label: 'Check-in' },
+            { key: 'pets' as const, icon: 'paw-outline' as IconName, label: 'Pets' },
+            ...(isRamadhanTabVisible(now) ? [{ key: 'ramadhan' as const, icon: 'moon-outline' as IconName, label: 'Ramadhan' }] : []),
+          ];
+          const count = tabItems.length;
+          return <>
+            {tabItems.map((item, index) => {
+              const active = section === item.key;
+              return <Pressable
+                key={item.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                onPress={() => {
+                  setSection(item.key);
+                  Animated.spring(tabSlide, { toValue: index, useNativeDriver: true, speed: 22, bounciness: 6 }).start();
+                }}
+                style={({ pressed }) => [{
+                  flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4,
+                  opacity: pressed ? 0.7 : 1,
+                }]}
+              >
+                <AppIcon name={item.icon} size={15} color={active ? palette.teal : palette.secondary} />
+                <Text numberOfLines={1} style={{ color: active ? palette.teal : palette.secondary, fontSize: 12, fontWeight: active ? '700' : '600' }}>{item.label}</Text>
+              </Pressable>;
+            })}
+            {tabBarWidth > 0 && (
+              <Animated.View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  bottom: -1,
+                  left: 0,
+                  width: tabBarWidth / count,
+                  height: 2.5,
+                  borderRadius: 2,
+                  backgroundColor: palette.teal,
+                  transform: [{
+                    translateX: tabSlide.interpolate({
+                      inputRange: tabItems.map((_, i) => i),
+                      outputRange: tabItems.map((_, i) => (tabBarWidth / count) * i),
+                    }),
+                  }],
+                }}
+              />
+            )}
+          </>;
+        })()}
       </View>
     </View>
 
@@ -825,6 +838,17 @@ export function CirclePanel(props: SheetProps) {
     </FadeSlideIn>}
 
     {section === 'pets' && <FadeSlideIn><PetsSection groupId={props.group.id} memberName={meMember?.nickname || 'Anggota'} onSendPing={props.onSendPing} /></FadeSlideIn>}
+    {section === 'ramadhan' && isRamadhanTabVisible(now) && (
+      <FadeSlideIn>
+        <RamadhanSection
+          profileEmail={props.profileEmail}
+          latitude={own?.latitude}
+          longitude={own?.longitude}
+          partnerName={partner?.nickname}
+          onSendPing={sendPingLimited}
+        />
+      </FadeSlideIn>
+    )}
     {section === 'members' && <Card flush>
       <Pressable
         accessibilityRole="button"

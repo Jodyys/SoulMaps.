@@ -63,6 +63,31 @@ export default function App() {
   );
   const map = useRef<LeafletMapRef | null>(null);
   const activeGroup = useRef<string | null>(null);
+  const lastOtaCheck = useRef(0);
+
+  useEffect(() => {
+    if (__DEV__ || !Updates.isEnabled) return;
+    let checking = false;
+    async function checkAndApplyOta() {
+      if (checking || Date.now() - lastOtaCheck.current < 5 * 60_000) return;
+      checking = true;
+      lastOtaCheck.current = Date.now();
+      try {
+        const result = await Updates.checkForUpdateAsync();
+        if (result.isAvailable) {
+          await Updates.fetchUpdateAsync();
+          await Updates.reloadAsync();
+        }
+      } catch {} finally {
+        checking = false;
+      }
+    }
+    checkAndApplyOta();
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') checkAndApplyOta();
+    });
+    return () => sub.remove();
+  }, []);
   const lastEventId = useRef<number | null>(null);
   const lastPingId = useRef<number | null>(null);
   const lowBatteryAlerted = useRef<Record<string, boolean>>({});

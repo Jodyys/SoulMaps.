@@ -50,22 +50,27 @@ export function NewYearBanner({ partnerName, onThrowFirework }: Props) {
       <View style={s.banner}>
         <Image source={BANNER_GIF} style={s.bg} resizeMode="cover" />
 
-        <View style={s.numLayer} pointerEvents="none">
-          {[
-            { v: days, l: 'Hari' },
-            { v: hours, l: 'Jam' },
-            { v: minutes, l: 'Menit' },
-            { v: seconds, l: 'Detik' },
-          ].map(item => (
-            <View key={item.l} style={s.box}>
-              <Text style={s.num}>{item.v}</Text>
-              <Text style={s.lbl}>{item.l}</Text>
-            </View>
-          ))}
-        </View>
-
-        <View style={s.datePill} pointerEvents="none">
-          <Text style={s.dateText}>{isNewYear ? 'Happy New Year 2027!' : '1 Januari 2027'}</Text>
+        <View style={s.rightOv} pointerEvents="none">
+          <View style={{ alignItems: 'center' }}>
+            <Text style={s.titleSm}>COUNTDOWN</Text>
+            <Text style={s.titleLg}>Tahun Baru</Text>
+          </View>
+          <View style={s.numLayer}>
+            {[
+              { v: days, l: 'Hari' },
+              { v: hours, l: 'Jam' },
+              { v: minutes, l: 'Menit' },
+              { v: seconds, l: 'Detik' },
+            ].map(item => (
+              <View key={item.l} style={s.box}>
+                <Text style={s.num}>{item.v}</Text>
+                <Text style={s.lbl}>{item.l}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={s.datePill}>
+            <Text style={s.dateText}>{isNewYear ? 'Happy New Year 2027!' : '1 Januari 2027'}</Text>
+          </View>
         </View>
       </View>
 
@@ -117,35 +122,56 @@ const s = StyleSheet.create({
   },
   banner: {
     width: '100%',
-    aspectRatio: 1044 / 516,
+    aspectRatio: 16 / 9,
     overflow: 'hidden',
     backgroundColor: '#067A6E',
   },
   bg: { width: '100%', height: '100%' },
-  numLayer: {
+  rightOv: {
     position: 'absolute',
-    left: '46.8%',
-    top: '50.8%',
-    width: '51.4%',
-    height: '24.6%',
+    right: '3.5%',
+    top: '8%',
+    bottom: '8%',
+    width: '53%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+  },
+  titleSm: {
+    fontSize: 10.5,
+    fontWeight: '800',
+    color: '#CCFBF1',
+    letterSpacing: 0.6,
+  },
+  titleLg: {
+    fontSize: 19,
+    fontWeight: '900',
+    color: '#FFFFFF',
+    letterSpacing: -0.4,
+    lineHeight: 21,
+  },
+  numLayer: {
+    width: '100%',
     flexDirection: 'row',
     gap: 5,
   },
   box: {
     flex: 1,
-    backgroundColor: '#E9FCF8',
+    backgroundColor: 'rgba(235, 253, 249, 0.96)',
     borderRadius: 11,
     borderWidth: 1.5,
     borderColor: '#9AE6D8',
+    paddingVertical: 6,
+    paddingHorizontal: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   num: {
-    fontSize: 16,
+    fontSize: 15.5,
     fontWeight: '900',
     color: '#054F47',
     fontVariant: ['tabular-nums'],
-    lineHeight: 18,
+    lineHeight: 17,
   },
   lbl: {
     fontSize: 8.5,
@@ -154,13 +180,10 @@ const s = StyleSheet.create({
     marginTop: 1,
   },
   datePill: {
-    position: 'absolute',
-    left: '57.2%',
-    top: '79.2%',
-    width: '31.4%',
-    height: '10.8%',
-    backgroundColor: '#066359',
+    backgroundColor: '#045B52',
     borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
