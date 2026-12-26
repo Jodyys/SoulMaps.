@@ -15,6 +15,9 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
 
@@ -49,8 +52,17 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease
 
+      - name: Clean old APK artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for id in $(gh api --paginate "repos/${{ github.repository }}/actions/artifacts?name=SoulMaps-APK&per_page=100" --jq '.artifacts[] | select(.expired == false) | .id'); do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id" || true
+          done
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SoulMaps-APK
           path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 7
