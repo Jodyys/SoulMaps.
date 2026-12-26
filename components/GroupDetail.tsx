@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Animated, Image, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, Linking, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Group, Journey, Member, Ping, Place, PlaceAlertPreference, PlaceEvent, Position, RoutePoint } from './types';
 import { PremiumSheet, type SheetTab } from './sheet/PremiumSheet';
@@ -319,10 +319,32 @@ export function GroupDetail(props: Props) {
       matchRoads={tab === 'routes'}
     />
 
-    {props.connectionIssue && <View pointerEvents="none" style={{ position: 'absolute', top: 70, left: 16, right: 16, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, borderRadius: 10, backgroundColor: '#FFF8EB', borderWidth: 1, borderColor: '#E8D8B8' }}>
+    {props.connectionIssue && <View pointerEvents="none" style={{ position: 'absolute', top: 74, left: 16, right: 16, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, borderRadius: 12, backgroundColor: '#FFF8EB', borderWidth: 1, borderColor: '#E8D8B8' }}>
       <AppIcon name="cloud-offline-outline" size={17} color={colors.secondary} />
       <Text style={{ flex: 1, color: colors.ink, fontSize: 12.5, fontWeight: '600' }}>{t('Connection lost · showing last known data', 'Koneksi terputus · menampilkan data terakhir')}</Text>
     </View>}
+
+    {!props.connectionIssue && props.sharing && !props.backgroundSharing && (
+      <Pressable
+        onPress={() => Linking.openSettings().catch(() => {})}
+        style={({ pressed }) => [{
+          position: 'absolute', top: 74, left: 16, right: 16,
+          flexDirection: 'row', alignItems: 'center', gap: 9,
+          paddingHorizontal: 13, paddingVertical: 9, borderRadius: 14,
+          backgroundColor: pressed ? '#FBEFD9' : '#FFF8EB',
+          borderWidth: 1, borderColor: '#E6CFA0',
+          elevation: 3, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
+        }]}
+      >
+        <AppIcon name="warning" size={16} color="#B45309" />
+        <Text style={{ flex: 1, color: '#78350F', fontSize: 12, fontWeight: '700' }}>
+          {t('Background location off · allow "All the time"', 'Lokasi latar belakang mati · aktifkan "Sepanjang waktu"')}
+        </Text>
+        <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: '#0E5A4F' }}>
+          <Text style={{ color: '#FFFFFF', fontSize: 11, fontWeight: '800' }}>{t('Fix', 'Atur')}</Text>
+        </View>
+      </Pressable>
+    )}
 
     <View style={{
       position: 'absolute', top: 14, left: 16, right: 16, height: 52,
