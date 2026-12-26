@@ -48,11 +48,7 @@ grant execute on function public.join_group(text, text) to authenticated;
 
 do $$
 begin
-  if not exists (select 1 from pg_constraint where conname = 'pets_photo_url_https_check') then
-    alter table public.pets
-      add constraint pets_photo_url_https_check
-      check (photo_url is null or (length(photo_url) <= 500 and photo_url ~ '^https://')) not valid;
-  end if;
+  alter table public.pets drop constraint if exists pets_photo_url_https_check;
   if not exists (select 1 from pg_constraint where conname = 'pets_routines_size_check') then
     alter table public.pets
       add constraint pets_routines_size_check

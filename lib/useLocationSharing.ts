@@ -44,7 +44,7 @@ export function useLocationSharing(
         supabase.from('pings').insert({
           group_id: groupId,
           user_id: userId,
-          message: `LOW_BATTERY: Baterai tersisa ${battery_pct}%`,
+          message: `BATTERY_LOW:${battery_pct}`,
         }).then(({ error: pingErr }) => {
           if (!pingErr) localStorage.setItem(key, String(Date.now()));
         });
