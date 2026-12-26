@@ -42,7 +42,12 @@ export default function App() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [selected, setSelected] = useState<Group | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
-  const [avatars, setAvatars] = useState<Record<string, string>>({});
+  const [avatars, setAvatars] = useState<Record<string, string>>(() => {
+    try {
+      const raw = localStorage.getItem('soulmaps:avatars-cache:v1');
+      return raw ? JSON.parse(raw) : {};
+    } catch { return {}; }
+  });
   const [phones, setPhones] = useState<Record<string, string>>({});
   const [positions, setPositions] = useState<Position[]>([]);
   const [stays, setStays] = useState<Record<string, string>>({});
@@ -160,7 +165,7 @@ export default function App() {
     lastAvatarSync.current = 0;
     avatarSyncing.current = false;
     lastStaySync.current = 0;
-    setAvatars({});
+    // Keep cached avatars visible while refreshing in background
     setPlaceAlertPreferences([]);
     setPhones({});
     setJourneys({});
@@ -329,7 +334,11 @@ export default function App() {
             const { data } = await supabase.storage.from('avatars').createSignedUrl(profile.avatar_path!, 3600);
             return data?.signedUrl ? ([profile.user_id, data.signedUrl] as const) : null;
           }));
-          if (activeGroup.current === groupId) setAvatars(current => ({ ...current, ...Object.fromEntries(images.filter((entry): entry is readonly [string, string] => !!entry)) }));
+          if (activeGroup.current === groupId) setAvatars(current => {
+            const next = { ...current, ...Object.fromEntries(images.filter((entry): entry is readonly [string, string] => !!entry)) };
+            try { localStorage.setItem('soulmaps:avatars-cache:v1', JSON.stringify(next)); } catch {}
+            return next;
+          });
           if (activeGroup.current === groupId) lastAvatarSync.current = Date.now();
         }
       } finally { avatarSyncing.current = false; }
