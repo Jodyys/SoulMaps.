@@ -181,7 +181,7 @@ export default function App() {
     };
     const timer = setInterval(() => {
       if (AppState.currentState === 'active') refresh(selected.id);
-    }, 45000);
+    }, 12000);
     const appSub = AppState.addEventListener('change', state => {
       if (state === 'active') refresh(selected.id);
     });
