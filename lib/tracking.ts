@@ -129,8 +129,9 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, 
   if (!groupId) return;
   const userId = await resolveUserId();
   if (!userId) return;
-  const valid = data.locations.filter(loc => typeof loc.coords.accuracy !== 'number' || loc.coords.accuracy <= 350);
-  const latest = valid[valid.length - 1];
+  const precise = data.locations.filter(loc => typeof loc.coords.accuracy !== 'number' || loc.coords.accuracy <= 350);
+  const acceptable = precise.length ? precise : data.locations.filter(loc => typeof loc.coords.accuracy !== 'number' || loc.coords.accuracy <= 1000);
+  const latest = acceptable[acceptable.length - 1];
   if (!latest) return;
   const { battery_pct, battery_charging } = await currentBatteryInfo();
   const speed_kmh = latest.coords.speed !== null && latest.coords.speed >= 0 ? Math.round(latest.coords.speed * 3.6) : null;
