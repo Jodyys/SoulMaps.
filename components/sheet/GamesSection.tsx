@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { useCoupleGames } from '../../lib/useCoupleGames';
 import { FadeSlideIn } from '../MotionPrimitives';
 import { palette } from './ui';
 import {
-  DEFAULT_BINGO,
-  DEFAULT_WHEEL,
   EMERALD,
   HUB_MINT,
   HUB_TEAL,
@@ -23,56 +22,26 @@ type GameId = null | 'wheel' | 'ttt' | 'tod' | 'guess' | 'bingo';
 
 export function GamesSection({
   groupId,
+  userId,
+  myName,
+  partnerId,
   profileEmail,
   partnerName,
   onSendPing,
 }: {
   groupId: string;
+  userId: string;
+  myName: string;
+  partnerId?: string;
   profileEmail?: string;
   partnerName: string;
   onSendPing: (message: string) => void;
 }) {
   const isPreviewOwner = Boolean(profileEmail && PREVIEW_EMAILS.includes(profileEmail.trim().toLowerCase()));
   const [game, setGame] = useState<GameId>(null);
+  const { state, updateGames } = useCoupleGames(groupId, userId);
 
-  const wheelKey = `soulmaps:wheel:${groupId}`;
-  const [wheelItems, setWheelItems] = useState<string[]>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(wheelKey) || 'null');
-      if (Array.isArray(saved) && saved.length >= 2) return saved;
-    } catch {}
-    return DEFAULT_WHEEL;
-  });
-
-  const bingoKey = `soulmaps:bingo:${groupId}`;
-  const [bingo, setBingo] = useState<{ id: string; label: string; done: boolean }[]>(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(bingoKey) || 'null');
-      if (Array.isArray(saved) && saved.length === 9) return saved;
-    } catch {}
-    return DEFAULT_BINGO;
-  });
-
-  useEffect(() => {
-    setGame(null);
-    try {
-      const w = JSON.parse(localStorage.getItem(wheelKey) || 'null');
-      setWheelItems(Array.isArray(w) && w.length >= 2 ? w : DEFAULT_WHEEL);
-    } catch { setWheelItems(DEFAULT_WHEEL); }
-    try {
-      const b = JSON.parse(localStorage.getItem(bingoKey) || 'null');
-      setBingo(Array.isArray(b) && b.length === 9 ? b : DEFAULT_BINGO);
-    } catch { setBingo(DEFAULT_BINGO); }
-  }, [wheelKey, bingoKey]);
-
-  const saveWheel = (next: string[]) => {
-    setWheelItems(next);
-    try { localStorage.setItem(wheelKey, JSON.stringify(next)); } catch {}
-  };
-  const saveBingo = (next: { id: string; label: string; done: boolean }[]) => {
-    setBingo(next);
-    try { localStorage.setItem(bingoKey, JSON.stringify(next)); } catch {}
-  };
+  useEffect(() => { setGame(null); }, [groupId]);
 
   if (!isPreviewOwner) {
     return (
@@ -91,7 +60,7 @@ export function GamesSection({
     );
   }
 
-  const bingoDone = bingo.filter(b => b.done).length;
+  const bingoDone = state.bingo.filter(b => b.done).length;
 
   return (
     <FadeSlideIn style={{ gap: 14 }}>
@@ -99,7 +68,6 @@ export function GamesSection({
         Main bareng biar nggak bosan
       </Text>
 
-      {/* Featured Mint Card matching soulmaps_games_tab_ui_1798265952036.jpg 1:1 */}
       <Pressable
         accessibilityRole="button"
         onPress={() => setGame('wheel')}
@@ -118,7 +86,6 @@ export function GamesSection({
         </View>
       </Pressable>
 
-      {/* 2x2 Grid with Custom Flat-Vector Spot Illustrations matching mockup 1:1 */}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         <Pressable
           accessibilityRole="button"
@@ -174,11 +141,60 @@ export function GamesSection({
         </Pressable>
       </View>
 
-      {game === 'wheel' && <SpinWheelGame items={wheelItems} partnerName={partnerName} onSaveItems={saveWheel} onSendPing={onSendPing} onBack={() => setGame(null)} />}
-      {game === 'ttt' && <ArenaGame partnerName={partnerName} onBack={() => setGame(null)} />}
-      {game === 'tod' && <TruthOrDareGame partnerName={partnerName} onSendPing={onSendPing} onBack={() => setGame(null)} />}
-      {game === 'guess' && <GuessLocationGame partnerName={partnerName} onSendPing={onSendPing} onBack={() => setGame(null)} />}
-      {game === 'bingo' && <BingoGame bingo={bingo} onChange={saveBingo} onBack={() => setGame(null)} />}
+      {game === 'wheel' && (
+        <SpinWheelGame
+          items={state.wheelItems}
+          lastSpin={state.wheelLast}
+          myName={myName}
+          partnerName={partnerName}
+          onSaveItems={next => updateGames(prev => ({ ...prev, wheelItems: next }))}
+          onRecordSpin={picked => updateGames(prev => ({ ...prev, wheelLast: { item: picked, by: myName, at: new Date().toISOString() } }))}
+          onSendPing={onSendPing}
+          onBack={() => setGame(null)}
+        />
+      )}
+      {game === 'ttt' && (
+        <ArenaGame
+          userId={userId}
+          myName={myName}
+          partnerId={partnerId}
+          partnerName={partnerName}
+          ttt={state.ttt}
+          suit={state.suit}
+          onUpdate={updateGames}
+          onSendPing={onSendPing}
+          onBack={() => setGame(null)}
+        />
+      )}
+      {game === 'tod' && (
+        <TruthOrDareGame
+          myName={myName}
+          partnerName={partnerName}
+          tod={state.tod}
+          onUpdate={updateGames}
+          onSendPing={onSendPing}
+          onBack={() => setGame(null)}
+        />
+      )}
+      {game === 'guess' && (
+        <GuessLocationGame
+          userId={userId}
+          myName={myName}
+          partnerName={partnerName}
+          challenge={state.guess}
+          onUpdate={updateGames}
+          onSendPing={onSendPing}
+          onBack={() => setGame(null)}
+        />
+      )}
+      {game === 'bingo' && (
+        <BingoGame
+          myName={myName}
+          bingo={state.bingo}
+          onChange={next => updateGames(prev => ({ ...prev, bingo: next }))}
+          onBack={() => setGame(null)}
+        />
+      )}
     </FadeSlideIn>
   );
 }

@@ -6,19 +6,24 @@ import { ArchitecturalWheel, EMERALD, GameScreenModal, GOLD_LIGHT, HAIRLINE, INK
 
 export function SpinWheelGame({
   items,
+  lastSpin,
+  myName,
   partnerName,
   onSaveItems,
+  onRecordSpin,
   onSendPing,
   onBack,
 }: {
   items: string[];
+  lastSpin?: { item: string; by: string; at: string } | null;
+  myName: string;
   partnerName: string;
   onSaveItems: (next: string[]) => void;
+  onRecordSpin: (picked: string) => void;
   onSendPing: (message: string) => void;
   onBack: () => void;
 }) {
   const [input, setInput] = useState('');
-  const [result, setResult] = useState<string | null>(null);
   const [spinning, setSpinning] = useState(false);
   const spinAnim = useRef(new Animated.Value(0)).current;
   const spinDeg = useRef(0);
@@ -34,7 +39,6 @@ export function SpinWheelGame({
   const spin = () => {
     if (spinning || items.length < 2) return;
     setSpinning(true);
-    setResult(null);
     const count = items.length;
     const picked = Math.floor(Math.random() * count);
     const sliceDeg = 360 / count;
@@ -44,7 +48,7 @@ export function SpinWheelGame({
     const nextDeg = spinDeg.current + 1440 + delta;
     spinDeg.current = nextDeg;
     Animated.timing(spinAnim, { toValue: nextDeg, duration: 2600, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => {
-      setResult(items[picked]);
+      onRecordSpin(items[picked]);
       setSpinning(false);
     });
   };
@@ -52,7 +56,7 @@ export function SpinWheelGame({
   const rotate = spinAnim.interpolate({ inputRange: [0, 360], outputRange: ['0deg', '360deg'] });
 
   return (
-    <GameScreenModal title="Putar Roda" subtitle="Makan atau ngedate apa?" onBack={onBack}>
+    <GameScreenModal title="Putar Roda" subtitle="List & hasil putaran sinkron berdua" onBack={onBack}>
       <View style={{ alignItems: 'center', paddingVertical: 8 }}>
         <View style={{ marginBottom: -14, zIndex: 3 }}>
           <Svg width={28} height={26} viewBox="0 0 28 26">
@@ -66,12 +70,14 @@ export function SpinWheelGame({
         </View>
       </View>
 
-      {result && (
+      {lastSpin && !spinning && (
         <View style={{ padding: 16, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: HAIRLINE, alignItems: 'center', gap: 8 }}>
-          <Text style={{ color: MUTED, fontSize: 11, fontWeight: '700', letterSpacing: 1 }}>PILIHAN HARI INI</Text>
-          <Text style={{ color: INK, fontSize: 22, fontWeight: '700', fontFamily: SERIF }}>{result}</Text>
-          <Pressable onPress={() => onSendPing(`Putar Roda memilih: ${result}!`)} style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: EMERALD }}>
-            <Text style={{ color: '#FFFFFF', fontSize: 12.5, fontWeight: '700' }}>Kirim ke {partnerName}</Text>
+          <Text style={{ color: MUTED, fontSize: 11, fontWeight: '700', letterSpacing: 0.8 }}>
+            DIPUTAR OLEH {(lastSpin.by || myName).toUpperCase()}
+          </Text>
+          <Text style={{ color: INK, fontSize: 22, fontWeight: '700', fontFamily: SERIF }}>{lastSpin.item}</Text>
+          <Pressable onPress={() => onSendPing(`Putar Roda memilih: ${lastSpin.item}!`)} style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: EMERALD }}>
+            <Text style={{ color: '#FFFFFF', fontSize: 12.5, fontWeight: '700' }}>Kabari {partnerName}</Text>
           </Pressable>
         </View>
       )}
@@ -94,7 +100,7 @@ export function SpinWheelGame({
           value={input}
           onChangeText={setInput}
           onSubmitEditing={addItem}
-          placeholder="Tambah pilihan sendiri..."
+          placeholder="Tambah pilihan bareng..."
           placeholderTextColor={MUTED}
           style={{ flex: 1, minHeight: 46, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: HAIRLINE, paddingHorizontal: 16, color: INK, fontSize: 13.5 }}
         />

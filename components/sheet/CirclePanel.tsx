@@ -848,7 +848,17 @@ export function CirclePanel(props: SheetProps) {
     </FadeSlideIn>}
 
     {section === 'pets' && <FadeSlideIn><PetsSection groupId={props.group.id} memberName={meMember?.nickname || 'Anggota'} onSendPing={props.onSendPing} /></FadeSlideIn>}
-    {section === 'games' && <GamesSection groupId={props.group.id} profileEmail={props.profileEmail} partnerName={partner?.nickname || 'Pasangan'} onSendPing={props.onSendPing} />}
+    {section === 'games' && (
+      <GamesSection
+        groupId={props.group.id}
+        userId={props.userId}
+        myName={meMember?.nickname || 'Kamu'}
+        partnerId={partner?.user_id}
+        profileEmail={props.profileEmail}
+        partnerName={partner?.nickname || 'Pasangan'}
+        onSendPing={props.onSendPing}
+      />
+    )}
     {section === 'ramadhan' && isRamadhanTabVisible(now) && (
       <FadeSlideIn>
         <RamadhanSection
