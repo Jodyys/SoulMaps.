@@ -149,7 +149,7 @@ export function RoutesPanel(props: SheetProps) {
     </View>
 
     {mode === 'weekly' ? <DrivingReport {...props} /> : <>
-      {props.members.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
+      {props.members.length > 0 && <ScrollView horizontal pagingEnabled decelerationRate="fast" snapToAlignment="start" showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 8 }}>
         {props.members.map(member => {
           const active = member.user_id === activeMember?.user_id;
           const pos = props.positions.find(p => p.user_id === member.user_id);

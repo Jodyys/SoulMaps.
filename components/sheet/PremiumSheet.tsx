@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, ScrollView } from 'react-native';
+import { Animated, RefreshControl, ScrollView } from 'react-native';
 import type { SheetProps, SheetTab } from './types';
 import { CirclePanel } from './CirclePanel';
 import { RoutesPanel } from './RoutesPanel';
@@ -46,7 +46,7 @@ export function PremiumSheet(props: SheetProps & { bottomPadding?: number }) {
     offset.stopAnimation();
   }, [opacity, offset]);
 
-  return <ScrollView key={props.tab} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: props.bottomPadding ?? 28 }}>
+  return <ScrollView key={props.tab} style={{ flex: 1 }} refreshControl={<RefreshControl refreshing={props.refreshing} onRefresh={props.onRefresh} tintColor="#0E7C6B" colors={["#0E7C6B"]} />} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 6, paddingBottom: props.bottomPadding ?? 28 }}>
     <Animated.View style={{ opacity, transform: [{ translateY: offset }] }}>
       {props.tab === 'people' && <CirclePanel {...props} />}
       {props.tab === 'routes' && <RoutesPanel {...props} />}

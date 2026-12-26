@@ -30,7 +30,7 @@ type Props = {
   placeAlertPreferences: PlaceAlertPreference[];
   draftPlace: { latitude: number; longitude: number } | null; placeName: string; placeRadius: number; sharing: boolean;
   backgroundSharing: boolean; localAlerts: boolean; pushEnabled: boolean; pushAvailable: boolean; busy: boolean; connectionIssue: boolean; mapRef: RefObject<LeafletMapRef | null>;
-  onRotateCode: () => void; onLeaveGroup: () => void; onSharingChange: (value: boolean) => void;
+  onRotateCode: () => void; onLeaveGroup: () => void; onSharingChange: (value: boolean) => void; onRefresh: () => void; refreshing: boolean;
   onLocalAlertsChange: (value: boolean) => void; onPushChange: (value: boolean) => void;
   onDraftPlaceChange: (value: { latitude: number; longitude: number }) => void;
   onStartPlace: () => void;
@@ -222,7 +222,7 @@ export function GroupDetail(props: Props) {
   };
 
   const pan = useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
+    onStartShouldSetPanResponder: () => false,
     onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dy) > 4,
     onPanResponderGrant: () => { translateY.stopAnimation(); dragStart.current = currentTranslate.current; },
     onPanResponderMove: (_, gesture) => {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Modal, Pressable, Share, StyleSheet, Text, TextInput, Vibration, View } from 'react-native';
+import { Animated, Linking, Modal, PanResponder, Pressable, Share, StyleSheet, Text, TextInput, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, formatWhen, palette } from './ui';
@@ -7,7 +7,7 @@ import { PetsSection } from './PetsSection';
 import { GamesSection } from './GamesSection';
 import { isRamadhanTabVisible, RamadhanSection } from './RamadhanSection';
 import { AvatarSparks, DoodleActionButton, DoodleIcon, type DoodleName } from './DoodleIcons';
-import { BatteryChargeIcon, BouncingDots, FadeSlideIn } from '../MotionPrimitives';
+import { BatteryChargeIcon, BouncingDots, FadeSlideIn, SkeletonShimmer } from '../MotionPrimitives';
 import { AppIcon, type IconName } from '../AppIcon';
 import { SoulMascotBanner } from '../SoulMascot';
 import { NewYearBanner } from '../NewYearBanner';
@@ -77,6 +77,20 @@ export function CirclePanel(props: SheetProps) {
     setEditingPin(false);
   }, [props.group.id]);
   const [tabBarWidth, setTabBarWidth] = useState(0);
+  const [dismissedFeed, setDismissedFeed] = useState<string[]>([]);
+  const feedDismiss = useRef(new Map<string, Animated.Value>()).current;
+  const feedPan = (key: string) => PanResponder.create({
+    onStartShouldSetPanResponder: () => false,
+    onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 12 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.25,
+    onPanResponderMove: (_, gesture) => { feedDismiss.get(key)?.setValue(gesture.dx); },
+    onPanResponderRelease: (_, gesture) => {
+      const value = feedDismiss.get(key);
+      if (!value) return;
+      if (Math.abs(gesture.dx) > 84 || Math.abs(gesture.vx) > 0.8) {
+        Animated.timing(value, { toValue: gesture.dx < 0 ? -360 : 360, duration: 150, useNativeDriver: true }).start(() => setDismissedFeed(items => [...items, key]));
+      } else Animated.spring(value, { toValue: 0, useNativeDriver: true, speed: 22, bounciness: 5 }).start();
+    },
+  });
   const tabSlide = useRef(new Animated.Value(0)).current;
   const insets = useSafeAreaInsets();
   const [now, setNow] = useState(() => Date.now());
@@ -308,6 +322,7 @@ export function CirclePanel(props: SheetProps) {
       </View>
     </View>
 
+    {props.refreshing && props.members.length === 0 && <View style={{ gap: 12 }}><SkeletonShimmer height={34} radius={12} /><SkeletonShimmer height={72} radius={16} /><SkeletonShimmer height={72} radius={16} /></View>}
     {section === 'kabar' && <FadeSlideIn style={{ gap: 16 }}>
       {checkInRequest && !checkInAnswered ? (
         <SoulMascotBanner
@@ -421,8 +436,12 @@ export function CirclePanel(props: SheetProps) {
           <View>
             {(showAllFeed ? props.pings.slice(0, 6) : recentPing ? [recentPing] : []).map((ping, idx) => {
               const sender = props.members.find(m => m.user_id === ping.user_id);
+              const key = `ping:${ping.id}`;
+              if (dismissedFeed.includes(key)) return null;
+              if (!feedDismiss.has(key)) feedDismiss.set(key, new Animated.Value(0));
+              const panHandlers = feedPan(key).panHandlers;
               return (
-                <View key={ping.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: idx > 0 ? StyleSheet.hairlineWidth : 0, borderTopColor: palette.line }}>
+                <Animated.View key={ping.id} {...panHandlers} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: idx > 0 ? StyleSheet.hairlineWidth : 0, borderTopColor: palette.line, transform: [{ translateX: feedDismiss.get(key)! }] }}>
                   <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center' }}>
                     <DoodleIcon name="chat" size={20} />
                   </View>
@@ -436,14 +455,18 @@ export function CirclePanel(props: SheetProps) {
                     )}
                   </View>
                   <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>{formatClock24(ping.created_at)}</Text>
-                </View>
+                </Animated.View>
               );
             })}
             {(showAllFeed ? props.events.slice(0, 4) : recentEvent ? [recentEvent] : []).map((ev, idx) => {
               const evPlace = props.places.find(p => p.id === ev.place_id);
               const evMember = props.members.find(m => m.user_id === ev.user_id);
+              const key = `event:${ev.id}`;
+              if (dismissedFeed.includes(key)) return null;
+              if (!feedDismiss.has(key)) feedDismiss.set(key, new Animated.Value(0));
+              const panHandlers = feedPan(key).panHandlers;
               return (
-                <View key={ev.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: (recentPing || idx > 0) ? StyleSheet.hairlineWidth : 0, borderTopColor: palette.line }}>
+                <Animated.View key={ev.id} {...panHandlers} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, borderTopWidth: (recentPing || idx > 0) ? StyleSheet.hairlineWidth : 0, borderTopColor: palette.line, transform: [{ translateX: feedDismiss.get(key)! }] }}>
                   <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#FDEEEB', alignItems: 'center', justifyContent: 'center' }}>
                     <DoodleIcon name="pin" size={20} />
                   </View>
@@ -454,7 +477,7 @@ export function CirclePanel(props: SheetProps) {
                     {showAllFeed && evMember ? <Text numberOfLines={1} style={{ color: palette.secondary, fontSize: 12.5, marginTop: 1 }}>{evMember.nickname}</Text> : null}
                   </View>
                   <Text style={{ color: palette.muted, fontSize: 12.5, fontVariant: ['tabular-nums'] }}>{formatClock24(ev.occurred_at)}</Text>
-                </View>
+                </Animated.View>
               );
             })}
           </View>

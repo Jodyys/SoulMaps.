@@ -101,6 +101,7 @@ export default function App() {
   const avatarSyncing = useRef(false);
   const lastStaySync = useRef(0);
   const refreshing = useRef(false);
+  const [pullRefreshing, setPullRefreshing] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
@@ -343,7 +344,7 @@ export default function App() {
         }
       } finally { avatarSyncing.current = false; }
     }
-    } finally { refreshing.current = false; }
+    } finally { refreshing.current = false; setPullRefreshing(false); }
   }
 
   function showError(message: string) {
@@ -606,7 +607,7 @@ export default function App() {
   const uiBusy = busy || pushBusy || trackingBusy;
   return <SafeAreaView style={styles.page} edges={selected ? ['top', 'left', 'right'] : undefined}>
     <StatusBar barStyle="dark-content" />
-    {!selected && <><View style={styles.header}><View style={styles.brandRow}><Image source={require('./assets/soulmaps-splash.png')} fadeDuration={0} style={{ width: 36, height: 36, borderRadius: 11 }} /><Text style={styles.brandText}>Soulmaps</Text></View><UiButton label="Sign out" secondary compact disabled={uiBusy} onPress={signOut} /></View><GroupControls
+    {!selected && <><View style={[styles.header, { zIndex: 2, elevation: 2 }]}><View style={styles.brandRow}><Image source={require('./assets/soulmaps-splash.png')} fadeDuration={0} style={{ width: 36, height: 36, borderRadius: 11 }} /><Text style={styles.brandText}>Soulmaps</Text></View><UiButton label="Sign out" secondary compact disabled={uiBusy} onPress={signOut} /></View><GroupControls
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}
       groups={groups} busy={uiBusy}
       onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}
@@ -619,7 +620,7 @@ export default function App() {
       draftPlace={draftPlace} placeName={placeName} placeRadius={placeRadius} sharing={sharing}
       backgroundSharing={backgroundSharing} localAlerts={localAlerts} pushEnabled={pushEnabled} pushAvailable={pushAvailable}
       busy={uiBusy} connectionIssue={connectionIssue} mapRef={map}
-      onRotateCode={rotateCode} onLeaveGroup={leaveGroup} onRenameGroup={renameGroup} onDeleteGroup={deleteGroup}
+      onRotateCode={rotateCode} onLeaveGroup={leaveGroup} onRenameGroup={renameGroup} onDeleteGroup={deleteGroup} onRefresh={() => { if (!refreshing.current) { setPullRefreshing(true); void refresh(selected.id); } }} refreshing={pullRefreshing}
       onChangeAvatar={changeAvatar} onRenameMember={renameMember} onSaveContactPhone={saveContactPhone} profileEmail={session.user.email || ''} onTestLocalNotification={testLocalNotification} onSendPing={sendPing}
       onSharingChange={toggleSharing} onLocalAlertsChange={toggleLocalAlerts} onPushChange={togglePush}
       onDraftPlaceChange={setDraftPlace} onStartPlace={startPlace} onPlaceNameChange={setPlaceName} onPlaceRadiusChange={setPlaceRadius}
@@ -627,8 +628,7 @@ export default function App() {
       onRouteChange={userId => setRouteUser(current => current === userId ? null : userId)}
       nickname={nickname} groupName={groupName} inviteCode={inviteCode}
       onNicknameChange={setNickname} onGroupNameChange={setGroupName} onInviteCodeChange={setInviteCode}
-      onChangeGroup={changeGroup} onSelectGroup={async group => { if (sharing) await toggleSharing(false, { manual: false }); setSelected(group); }}
-      onSignOut={signOut}
+      onChangeGroup={changeGroup} onSelectGroup={async group => { if (sharing) await toggleSharing(false, { manual: false }); setSelected(group); }} onSignOut={signOut}
     /> : null}
   </SafeAreaView>;
 }

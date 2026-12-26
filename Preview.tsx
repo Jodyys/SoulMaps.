@@ -49,7 +49,7 @@ export default function Preview() {
       routeUser={routeUser} draftPlace={draftPlace} placeName={placeName} placeRadius={150} sharing={sharing} backgroundSharing={false}
       localAlerts={false} pushEnabled={false} pushAvailable={false} busy={false} connectionIssue={false} mapRef={map}
       onRotateCode={() => setGroup(current => ({ ...current, invite_code: 'BARU12345' }))}
-      onLeaveGroup={() => {}} onSharingChange={setSharing} onLocalAlertsChange={() => {}} onPushChange={() => {}}
+      onLeaveGroup={() => {}} onSharingChange={setSharing} onLocalAlertsChange={() => {}} onPushChange={() => {}} onRefresh={() => {}} refreshing={false}
       onDraftPlaceChange={setDraftPlace} onStartPlace={() => setDraftPlace({ latitude: positions[0].latitude, longitude: positions[0].longitude })} onPlaceNameChange={setPlaceName} onPlaceRadiusChange={() => {}}
       onSavePlace={() => { if (draftPlace && placeName.trim()) { setPlaces(current => [...current, { id: String(Date.now()), name: placeName.trim(), ...draftPlace, radius_m: 150, created_by: me }]); setDraftPlace(null); setPlaceName(''); } }}
       onUpdatePlace={async (place, name, radius) => { setPlaces(current => current.map(item => item.id === place.id ? { ...item, name: name.trim(), radius_m: radius } : item)); return true; }}
