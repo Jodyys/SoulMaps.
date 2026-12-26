@@ -94,7 +94,7 @@ export async function displayLife360Notification(params: { senderName: string; b
     }
   }
   const bodyText = friendlyPingText(params.body);
-  const notifId = `soulmaps-msg-${params.senderName}`;
+  const notifId = `soulmaps-msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   if (NativeModules.AvatarPadding?.displayConversationNotification) {
     try {
       await NativeModules.AvatarPadding.displayConversationNotification(notifId, CHANNEL_ID, params.senderName, bodyText, rawAvatarUri || null);

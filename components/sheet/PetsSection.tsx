@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { AppState, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
@@ -110,8 +110,22 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
       .channel(`pets-${groupId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'pets', filter: `group_id=eq.${groupId}` }, () => { refreshPets(); })
       .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    const appSub = AppState.addEventListener('change', state => {
+      if (state === 'active') refreshPets();
+    });
+    const poll = setInterval(() => {
+      if (AppState.currentState === 'active') refreshPets();
+    }, 10_000);
+    return () => {
+      supabase.removeChannel(channel);
+      appSub.remove();
+      clearInterval(poll);
+    };
   }, [groupId]);
+
+  useEffect(() => {
+    if (detailId) refreshPets();
+  }, [detailId]);
 
   function openWizard() {
     setNewKind('Kucing');
