@@ -383,13 +383,17 @@ export function RamadhanSection({ profileEmail, latitude, longitude, partnerName
             <Text style={s.dotsLbl}>Progres 30 Hari Ramadhan</Text>
             <Text style={[s.dotsLbl, { color: '#0B746A' }]}>Hari ke-{ramadhanDay} / 30</Text>
           </View>
-          <View style={s.dotsGrid}>
-            {Array.from({ length: 30 }).map((_, i) => {
-              const dayNum = i + 1;
-              const isPast = dayNum < ramadhanDay;
-              const isToday = dayNum === ramadhanDay;
-              return <View key={dayNum} style={[s.dot, isPast && s.dotOn, isToday && s.dotToday]} />;
-            })}
+          <View style={{ gap: 5 }}>
+            {[0, 15].map(start => (
+              <View key={start} style={s.dotsRow}>
+                {Array.from({ length: 15 }).map((_, i) => {
+                  const dayNum = start + i + 1;
+                  const isPast = dayNum < ramadhanDay;
+                  const isToday = dayNum === ramadhanDay;
+                  return <View key={dayNum} style={[s.dot, isPast && s.dotOn, isToday && s.dotToday]} />;
+                })}
+              </View>
+            ))}
           </View>
         </View>
       </View>
@@ -431,16 +435,7 @@ export function RamadhanSection({ profileEmail, latitude, longitude, partnerName
 
       {/* Doa Otomatis */}
       <View style={s.doaCard}>
-        <View style={s.cardHd}>
-          <Text style={s.doaTag}>{doa.tag}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setDoaOverride(showingNiat ? 'buka' : 'niat')}
-            style={s.pillBtn}
-          >
-            <Text style={s.pillBtnText}>{showingNiat ? 'Doa Buka' : 'Ganti Niat'}</Text>
-          </Pressable>
-        </View>
+        <Text style={s.doaTag}>{doa.tag}</Text>
         <Text style={s.doaAr}>{doa.ar}</Text>
         <Text style={s.doaLatin}>{doa.latin}</Text>
         <Text style={s.doaId}>{doa.id}</Text>
@@ -531,8 +526,8 @@ const s = StyleSheet.create({
 
   dotsBox: { backgroundColor: '#F6F7F8', borderRadius: 12, padding: 10, gap: 7 },
   dotsLbl: { fontSize: 10.5, fontWeight: '700', color: palette.muted },
-  dotsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  dot: { width: '5.8%', height: 7, borderRadius: 4, backgroundColor: '#E2E8F0' },
+  dotsRow: { flexDirection: 'row', gap: 4 },
+  dot: { flex: 1, height: 7, borderRadius: 4, backgroundColor: '#E2E8F0' },
   dotOn: { backgroundColor: '#0D9488' },
   dotToday: { backgroundColor: '#03544E' },
 

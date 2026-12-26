@@ -676,7 +676,7 @@ export function CirclePanel(props: SheetProps) {
                   </View>
                 ) : null}
               </View>
-              <Text numberOfLines={1} style={{ color: partnerMeta.fresh && partnerMeta.speed >= 3 ? palette.teal : palette.secondary, fontSize: 13.5, fontWeight: '500', marginTop: 2 }}>
+              <Text numberOfLines={2} style={{ color: partnerMeta.fresh && partnerMeta.speed >= 3 ? palette.teal : palette.secondary, fontSize: 13, lineHeight: 18, fontWeight: '500', marginTop: 2 }}>
                 {!partnerMeta.fresh && typeof partnerMeta.point?.battery_pct === 'number'
                   ? `${partnerMeta.status} · baterai terakhir ${partnerMeta.point.battery_pct}%`
                   : partnerMeta.status}
