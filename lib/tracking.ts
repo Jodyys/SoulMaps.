@@ -6,6 +6,76 @@ import { supabase } from './supabase';
 export const LOCATION_TASK = 'kabarin-location';
 export const TRACKING_GROUP_KEY = 'kabarin-tracking-group';
 export const POSITION_FRESH_MS = 2 * 60 * 60_000;
+const CHARGING_STATE_PREFIX = 'soulmaps:was-charging:';
+const CHARGING_PING_AT_PREFIX = 'soulmaps:charging-ping-at:';
+const LOW_BAT_KEY_PREFIX = 'soulmaps-low-bat:';
+
+export async function reportBatteryTransition(
+  groupId: string,
+  userId: string,
+  battery_pct: number | null,
+  battery_charging: boolean | null,
+) {
+  if (battery_pct === null || battery_charging === null) return;
+  const stateKey = CHARGING_STATE_PREFIX + groupId;
+  const prev = localStorage.getItem(stateKey);
+  localStorage.setItem(stateKey, battery_charging ? '1' : '0');
+
+  if (battery_charging) {
+    // Reset low-battery cooldown so if it drops <= 15% again later, it alerts again.
+    localStorage.removeItem(LOW_BAT_KEY_PREFIX + groupId);
+    if (prev === '0' && battery_pct < 95) {
+      const tsKey = CHARGING_PING_AT_PREFIX + groupId;
+      const lastAt = Number(localStorage.getItem(tsKey) || '0');
+      if (Date.now() - lastAt > 10 * 60_000) {
+        const { data: existing } = await supabase
+          .from('pings')
+          .select('id')
+          .eq('group_id', groupId)
+          .eq('user_id', userId)
+          .or('message.like.BATTERY_CHARGING:%,message.like.Mulai ngecas HP%')
+          .gte('created_at', new Date(Date.now() - 10 * 60_000).toISOString())
+          .limit(1);
+        if (existing && existing.length > 0) {
+          localStorage.setItem(tsKey, String(Date.now()));
+          return;
+        }
+        const { error } = await supabase.from('pings').insert({
+          group_id: groupId,
+          user_id: userId,
+          message: `Mulai ngecas HP (${battery_pct}%)`,
+        });
+        if (!error) localStorage.setItem(tsKey, String(Date.now()));
+      }
+    }
+    return;
+  }
+
+  if (battery_pct <= 15) {
+    const lowKey = LOW_BAT_KEY_PREFIX + groupId;
+    const lastSent = Number(localStorage.getItem(lowKey) || '0');
+    if (Date.now() - lastSent > 2 * 3600_000) {
+      const { data: existing } = await supabase
+        .from('pings')
+        .select('id')
+        .eq('group_id', groupId)
+        .eq('user_id', userId)
+        .like('message', 'BATTERY_LOW:%')
+        .gte('created_at', new Date(Date.now() - 30 * 60_000).toISOString())
+        .limit(1);
+      if (existing && existing.length > 0) {
+        localStorage.setItem(lowKey, String(Date.now()));
+        return;
+      }
+      const { error } = await supabase.from('pings').insert({
+        group_id: groupId,
+        user_id: userId,
+        message: `BATTERY_LOW:${battery_pct}`,
+      });
+      if (!error) localStorage.setItem(lowKey, String(Date.now()));
+    }
+  }
+}
 
 export function isPositionFresh(updatedAt?: string | null, now = Date.now(), maxAgeMs = POSITION_FRESH_MS) {
   if (!updatedAt) return false;
@@ -78,4 +148,5 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, 
     uploadError = await upsertLocation(payload, extra);
   }
   if (uploadError) console.error('Location upload:', uploadError.message);
+  else await reportBatteryTransition(groupId, userId, battery_pct, battery_charging).catch(() => {});
 });

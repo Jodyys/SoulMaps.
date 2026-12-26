@@ -41,11 +41,18 @@ create trigger finish_temporary_trip_on_location
 after insert or update of latitude, longitude on public.locations
 for each row execute function public.finish_temporary_trip();
 
--- A single low-battery event is sent when the level crosses 15%.
+-- Low-battery (<= 15%) and started-charging events when battery state changes.
 create or replace function public.notify_low_battery() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   if tg_op = 'UPDATE' then
+    if coalesce(old.battery_charging, false) = false
+       and coalesce(new.battery_charging, false) = true
+       and coalesce(new.battery_pct, 0) < 95 then
+      insert into public.pings(group_id, user_id, message)
+      values(new.group_id, new.user_id, 'BATTERY_CHARGING:' || coalesce(new.battery_pct::text, ''));
+      return new;
+    end if;
     if old.battery_pct is not null and old.battery_pct <= 15
        and coalesce(old.battery_charging, false) = false then
       return new;

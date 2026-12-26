@@ -7,7 +7,8 @@ import * as Location from 'expo-location';
 import * as Updates from 'expo-updates';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
-import { currentBatteryInfo, LOCATION_TASK, TRACKING_GROUP_KEY } from './lib/tracking';
+import { currentBatteryInfo, LOCATION_TASK, reportBatteryTransition, TRACKING_GROUP_KEY } from './lib/tracking';
+import { friendlyPingText } from './lib/activityText';
 import { notifyAboutLowBattery, notifyAboutNewActivity, notifyAboutNewPing, useNotifications } from './lib/useNotifications';
 import { useLocationSharing } from './lib/useLocationSharing';
 import { chooseAndUploadAvatar } from './lib/profile';
@@ -199,8 +200,14 @@ export default function App() {
     const syncBattery = async () => {
       const { battery_pct, battery_charging } = await currentBatteryInfo();
       if (battery_pct === null) return;
-      await supabase.from('locations').update({ battery_pct, battery_charging } as Record<string, unknown>)
+      await supabase.from('locations').update({
+        battery_pct,
+        battery_charging,
+        updated_at: new Date().toISOString(),
+      } as Record<string, unknown>)
         .eq('group_id', selected.id).eq('user_id', session.user.id);
+      await reportBatteryTransition(selected.id, session.user.id, battery_pct, battery_charging).catch(() => {});
+      refresh(selected.id);
     };
     syncBattery();
     const levelSub = Battery.addBatteryLevelListener(() => { syncBattery(); });
@@ -265,12 +272,7 @@ export default function App() {
       const newPing = lastPingId.current !== null ? (recentPings.data || []).find(p => p.id > lastPingId.current! && p.user_id !== session?.user.id) : null;
       if (newPing) notifyAboutNewPing({
         memberName: (people.data || []).find(member => member.user_id === newPing.user_id)?.nickname || 'Member',
-        message: newPing.message.startsWith('CHECKIN_REQUEST:') ? 'Minta kabar: tolong konfirmasi kalau aman'
-          : newPing.message.startsWith('CHECKIN:') ? newPing.message.slice('CHECKIN:'.length).trim()
-          : newPing.message.startsWith('BATTERY_LOW:') ? `Baterai tinggal ${newPing.message.slice('BATTERY_LOW:'.length)}%`
-          : newPing.message.startsWith('TRIP_START:') ? 'Sedang menuju tempat tujuan'
-          : newPing.message.startsWith('TRIP_ARRIVED:') ? 'Sudah tiba di tempat tujuan'
-          : newPing.message.startsWith('TRIP_CANCEL:') ? 'Perjalanan selesai' : newPing.message,
+        message: friendlyPingText(newPing.message),
       }).catch(() => {});
       lastPingId.current = Math.max(lastPingId.current || 0, newestPingId);
       setPings(recentPings.data || []);
@@ -535,7 +537,7 @@ export default function App() {
   async function updatePlace(place: Place, name: string, radius: number): Promise<boolean> {
     if (!selected || !session) return false;
     const cleanName = name.trim();
-    if (!cleanName || cleanName.length > 60 || ![100, 150, 300, 500].includes(radius)) return false;
+    if (!cleanName || cleanName.length > 60 || ![100, 150, 300, 500, 750, 1000].includes(radius)) return false;
     setBusy(true);
     const { data, error } = await supabase.from('places').update({ name: cleanName, radius_m: radius })
       .eq('id', place.id).eq('group_id', selected.id).select('id').single();

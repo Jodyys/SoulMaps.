@@ -141,25 +141,27 @@ Notifications.setNotificationHandler({
 });
 
 export async function notifyAboutNewActivity(activity: { memberName: string; placeName: string; kind: 'arrived' | 'left' }) {
-  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1' || localStorage.getItem(PUSH_TOKEN_KEY)) return;
+  const body = activity.kind === 'left' ? `Pergi dari ${activity.placeName}` : `Tiba di ${activity.placeName}`;
+  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1' || localStorage.getItem(PUSH_TOKEN_KEY) || isQuietHoursBlocked(body)) return;
   await prepareChannel();
   await Notifications.scheduleNotificationAsync({
     content: {
       title: activity.memberName,
-      body: activity.kind === 'left' ? `Pergi dari ${activity.placeName}` : `Tiba di ${activity.placeName}`,
+      body,
       sound: 'default', priority: Notifications.AndroidNotificationPriority.HIGH,
     }, trigger: { channelId: CHANNEL_ID },
   });
 }
 
 export async function notifyAboutNewPing(ping: { memberName: string; message: string }) {
-  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1' || localStorage.getItem(PUSH_TOKEN_KEY)) return;
+  const body = friendlyPingText(ping.message);
+  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1' || localStorage.getItem(PUSH_TOKEN_KEY) || isQuietHoursBlocked(body)) return;
   await prepareChannel();
   const isSos = ping.message.startsWith('SOS:');
   await Notifications.scheduleNotificationAsync({
     content: {
       title: isSos ? `SOS · ${ping.memberName}` : ping.memberName,
-      body: friendlyPingText(ping.message),
+      body,
       sound: 'default',
       priority: isSos ? Notifications.AndroidNotificationPriority.MAX : Notifications.AndroidNotificationPriority.HIGH,
     }, trigger: { channelId: CHANNEL_ID },
@@ -167,12 +169,13 @@ export async function notifyAboutNewPing(ping: { memberName: string; message: st
 }
 
 export async function notifyAboutLowBattery(memberName: string, batteryPct: number) {
-  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1' || localStorage.getItem(PUSH_TOKEN_KEY)) return;
+  const body = `Baterai tinggal ${batteryPct}%, yuk segera dicas!`;
+  if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1' || localStorage.getItem(PUSH_TOKEN_KEY) || isQuietHoursBlocked(body)) return;
   await prepareChannel();
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: `${memberName} · SoulMaps`,
-      body: `Battery is low (${batteryPct}%)`,
+      title: `${memberName} · Soulmaps`,
+      body,
       sound: 'default', priority: Notifications.AndroidNotificationPriority.HIGH,
     }, trigger: { channelId: CHANNEL_ID },
   });

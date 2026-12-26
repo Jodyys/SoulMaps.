@@ -70,6 +70,9 @@ Deno.serve(async request => {
       pingText = pingText.startsWith('TRIP_START:') ? `Sedang menuju ${destination}`
         : pingText.startsWith('TRIP_ARRIVED:') ? `Sudah tiba di ${destination}`
         : `Perjalanan ke ${destination} selesai`;
+    } else if (pingText.startsWith('BATTERY_CHARGING:')) {
+      const pct = pingText.slice('BATTERY_CHARGING:'.length).trim();
+      pingText = pct ? `Mulai ngecas HP (${pct}%)` : 'Mulai ngecas HP';
     } else if (pingText.startsWith('BATTERY_LOW:')) {
       pingText = `Baterai tinggal ${pingText.slice('BATTERY_LOW:'.length).trim()}%, yuk segera dicas!`;
     } else if (pingText.startsWith('LOW_BATTERY:')) {

@@ -6,11 +6,10 @@ import type { LocationSubscription } from 'expo-location';
 import type { Session } from '@supabase/supabase-js';
 import type { Group } from '../components/types';
 import { supabase } from './supabase';
-import { currentBatteryInfo, LOCATION_TASK, TRACKING_GROUP_KEY } from './tracking';
+import { currentBatteryInfo, LOCATION_TASK, reportBatteryTransition, TRACKING_GROUP_KEY } from './tracking';
 
 const PAUSED_KEY_PREFIX = 'soulmaps-sharing-paused:';
 const PAUSE_UNTIL_PREFIX = 'soulmaps-pause-until:';
-const LOW_BAT_KEY_PREFIX = 'soulmaps-low-bat:';
 
 export function useLocationSharing(
   selected: Group | null,
@@ -37,19 +36,7 @@ export function useLocationSharing(
     let { error } = await supabase.from('locations').upsert((Object.keys(extra).length ? { ...payload, ...extra } : payload) as Record<string, unknown>);
     if (error && Object.keys(extra).length) ({ error } = await supabase.from('locations').upsert(payload));
     if (error) throw error;
-    if (battery_pct !== null && !battery_charging && battery_pct <= 15) {
-      const key = LOW_BAT_KEY_PREFIX + groupId;
-      const lastSent = Number(localStorage.getItem(key) || '0');
-      if (Date.now() - lastSent > 2 * 3600_000) {
-        supabase.from('pings').insert({
-          group_id: groupId,
-          user_id: userId,
-          message: `BATTERY_LOW:${battery_pct}`,
-        }).then(({ error: pingErr }) => {
-          if (!pingErr) localStorage.setItem(key, String(Date.now()));
-        });
-      }
-    }
+    reportBatteryTransition(groupId, userId, battery_pct, battery_charging).catch(() => {});
     refresh(groupId);
   }
 
@@ -95,7 +82,7 @@ export function useLocationSharing(
       setBackgroundSharing(false);
       return false;
     }
-    const TRACKING_CFG_KEY = 'soulmaps-tracking-cfg-v3';
+    const TRACKING_CFG_KEY = 'soulmaps-tracking-cfg-v4';
     const alreadyRunning = localStorage.getItem(TRACKING_GROUP_KEY) === groupId
       && localStorage.getItem(TRACKING_CFG_KEY) === '1'
       && await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK).catch(() => false);

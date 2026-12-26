@@ -28,7 +28,10 @@ const ROUTINE_TYPES: { title: string; icon: IconName }[] = [
 
 const TIME_PRESETS = ['07:00', '12:00', '18:00', '20:00'];
 
-const todayKey = () => new Date().toISOString().slice(0, 10);
+const todayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 const nowHHMM = () => {
   const d = new Date();
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -55,11 +58,19 @@ async function scheduleRoutineReminder(petName: string, routine: PetRoutine) {
 }
 const todayLabel = () => new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
 
+function sanitizePetPhotoUrl(url?: string | null): string | null {
+  if (!url || typeof url !== 'string' || url.length > 600_000) return null;
+  if (/^https:\/\/[^\s]+$/i.test(url)) return url;
+  if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(url)) return url;
+  return null;
+}
+
 async function pickPetPhoto(): Promise<string | null> {
   const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.35, base64: true });
   if (res.canceled || !res.assets[0]) return null;
   const asset = res.assets[0];
-  return asset.base64 ? `data:image/jpeg;base64,${asset.base64}` : asset.uri;
+  if (!asset.base64 || asset.base64.length > 550_000) return null;
+  return `data:image/jpeg;base64,${asset.base64}`;
 }
 
 export function PetsSection({ groupId, memberName, onSendPing }: { groupId: string; memberName: string; onSendPing: (message: string) => void }) {
@@ -96,6 +107,7 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
     if (!error && data) {
       setPets(data.map(row => ({
         ...row,
+        photo_url: sanitizePetPhotoUrl(row.photo_url),
         kind: (['Anjing', 'Kucing', 'Lainnya'].includes(row.kind) ? row.kind : 'Kucing') as Pet['kind'],
         routines: Array.isArray(row.routines) ? row.routines : [],
       })));

@@ -25,6 +25,8 @@ export async function chooseAndUploadAvatar(userId: string): Promise<string | nu
   if (uploadError) throw uploadError;
   const { error: saveError } = await supabase.from('profiles').upsert({ user_id: userId, avatar_path: path, updated_at: new Date().toISOString() });
   if (saveError) { await storage.remove([path]); throw saveError; }
-  if (previous?.avatar_path) await storage.remove([previous.avatar_path]);
+  if (previous?.avatar_path && previous.avatar_path.startsWith(`${userId}/`)) {
+    await storage.remove([previous.avatar_path]);
+  }
   return asset.uri;
 }

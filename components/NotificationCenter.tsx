@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import type { Member, Ping, Place, PlaceEvent } from './types';
 import { Avatar, EmptyState, formatWhen, palette } from './sheet/ui';
+import { friendlyPingText } from '../lib/activityText';
 import { AppIcon } from './AppIcon';
 
 type Item = { id: string; userId: string; at: string; message: string };
@@ -22,14 +23,11 @@ export function NotificationCenter({ members, avatars, places, events, pings, on
     ...events.map(event => ({ id: `event-${event.id}`, userId: event.user_id, at: event.occurred_at,
       message: `${event.kind === 'arrived' ? 'Tiba di' : 'Pergi dari'} ${places.find(place => place.id === event.place_id)?.name || 'tempat tersimpan'}` })),
     ...pings.map(ping => ({ id: `ping-${ping.id}`, userId: ping.user_id, at: ping.created_at,
-      message: ping.message.startsWith('CHECKIN_REQUEST:') ? (ping.message.slice(16).trim() || 'Kamu lagi dimana bub!')
-        : ping.message.startsWith('CHECKIN:') ? ping.message.slice(8).trim()
-        : ping.message.startsWith('BATTERY_LOW:') ? `Baterai tinggal ${ping.message.slice(12)}%`
-        : ping.message.startsWith('TRIP_START:') ? `Menuju ${places.find(place => place.id === ping.message.slice(11))?.name || 'tujuan'}`
+      message: ping.message.startsWith('TRIP_START:') ? `Menuju ${places.find(place => place.id === ping.message.slice(11))?.name || 'tujuan'}`
         : ping.message.startsWith('TRIP_ARRIVED:') ? `Tiba di ${places.find(place => place.id === ping.message.slice(13))?.name || 'tujuan'}`
         : ping.message.startsWith('TRIP_CANCEL:') ? 'Mengakhiri perjalanan'
         : ping.message.startsWith('NO_SHOW:') ? `Belum tiba di ${places.find(place => place.id === ping.message.slice(8))?.name || 'tempat tujuan'}`
-        : ping.message })),
+        : friendlyPingText(ping.message) })),
   ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
   return <View style={{ position: 'absolute', inset: 0, backgroundColor: palette.white, zIndex: 50 }}>

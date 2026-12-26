@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { SheetProps } from './types';
 import { Avatar, Card, EmptyState, formatWhen, palette } from './ui';
 import { PetsSection } from './PetsSection';
+import { GamesSection } from './GamesSection';
 import { isRamadhanTabVisible, RamadhanSection } from './RamadhanSection';
 import { AvatarSparks, DoodleActionButton, DoodleIcon, type DoodleName } from './DoodleIcons';
 import { BatteryChargeIcon, BouncingDots, FadeSlideIn } from '../MotionPrimitives';
@@ -64,13 +65,17 @@ export function CirclePanel(props: SheetProps) {
   const [pendingReminder, setPendingReminder] = useState<{ id: string; place_id: string; due_at: string } | null>(null);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [cooldownUntil, setCooldownUntil] = useState(() => Number(localStorage.getItem(PING_COOLDOWN_KEY) || 0));
-  const [section, setSection] = useState<'members' | 'kabar' | 'pets' | 'ramadhan'>('members');
+  const [section, setSection] = useState<'members' | 'kabar' | 'pets' | 'games' | 'ramadhan'>('members');
   const [activityOpen, setActivityOpen] = useState(false);
   const [shareSheetOpen, setShareSheetOpen] = useState(false);
   const [showAllFeed, setShowAllFeed] = useState(false);
   const [pinnedNote, setPinnedNote] = useState<string>(() => localStorage.getItem('soulmaps:pinned-note:' + props.group.id) || '');
   const [editingPin, setEditingPin] = useState(false);
   const [pinDraft, setPinDraft] = useState('');
+  useEffect(() => {
+    setPinnedNote(localStorage.getItem('soulmaps:pinned-note:' + props.group.id) || '');
+    setEditingPin(false);
+  }, [props.group.id]);
   const [tabBarWidth, setTabBarWidth] = useState(0);
   const tabSlide = useRef(new Animated.Value(0)).current;
   const insets = useSafeAreaInsets();
@@ -197,7 +202,7 @@ export function CirclePanel(props: SheetProps) {
     ping.message === `TRIP_ARRIVED:${ownTripPlaceId}` || ping.message === `TRIP_CANCEL:${ownTripPlaceId}`
   ));
   const activeTripPlace = !ownTripFinished ? props.places.find(place => place.id === ownTripPlaceId) : undefined;
-  const checkInRequest = props.pings.find(ping => ping.user_id !== props.userId && ping.message === 'CHECKIN_REQUEST: Tolong kabari kalau aman');
+  const checkInRequest = props.pings.find(ping => ping.user_id !== props.userId && ping.message.startsWith('CHECKIN_REQUEST:'));
   const checkInAnswered = checkInRequest && props.pings.some(ping => ping.id > checkInRequest.id && ping.user_id === props.userId && ping.message.startsWith('CHECKIN:'));
   const partnerTripStart = partner && props.pings.find(ping => ping.user_id === partner.user_id && ping.message.startsWith('TRIP_START:'));
   const partnerTripPlaceId = partnerTripStart?.message.slice('TRIP_START:'.length);
@@ -254,6 +259,7 @@ export function CirclePanel(props: SheetProps) {
             { key: 'members' as const, icon: 'people-outline' as IconName, label: 'Members' },
             { key: 'kabar' as const, icon: 'location-outline' as IconName, label: 'Check-in' },
             { key: 'pets' as const, icon: 'paw-outline' as IconName, label: 'Pets' },
+            { key: 'games' as const, icon: 'game-controller-outline' as IconName, label: 'Games' },
             ...(isRamadhanTabVisible(now) ? [{ key: 'ramadhan' as const, icon: 'moon-outline' as IconName, label: 'Ramadhan' }] : []),
           ];
           const count = tabItems.length;
@@ -647,7 +653,7 @@ export function CirclePanel(props: SheetProps) {
       <NewYearBanner
         partnerName={partner?.nickname}
         onThrowFirework={wish => {
-          sendPingLimited(wish ? `CHECKIN: Ucapan 2027 — ${wish}` : 'CHECKIN: Mengirim kembang api 2027!');
+          sendPingLimited(wish ? `Harapan 2027: ${wish}` : 'Mengirim kembang api Tahun Baru 2027!');
           if (partner) props.onMemberSelect(partner.user_id);
         }}
       />
@@ -827,8 +833,12 @@ export function CirclePanel(props: SheetProps) {
               </View>
               {typeof meta.point?.battery_pct === 'number' && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999, backgroundColor: meta.lowBattery ? palette.coralSoft : palette.mint }}>
-                  <AppIcon name={meta.point.battery_charging ? 'battery-charging' : meta.lowBattery ? 'battery-dead' : meta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={12} color={meta.lowBattery ? palette.coral : palette.teal} />
-                  <Text style={{ color: meta.lowBattery ? palette.coral : palette.teal, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{meta.point.battery_pct}%</Text>
+                  {meta.point.battery_charging
+                    ? <BatteryChargeIcon color={palette.teal} size={16} />
+                    : <AppIcon name={meta.lowBattery ? 'battery-dead' : meta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={12} color={meta.lowBattery ? palette.coral : palette.teal} />}
+                  <Text style={{ color: meta.lowBattery ? palette.coral : palette.teal, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
+                    {meta.point.battery_charging ? `Dicas · ${meta.point.battery_pct}%` : `${meta.point.battery_pct}%`}
+                  </Text>
                 </View>
               )}
             </Pressable>
@@ -838,6 +848,7 @@ export function CirclePanel(props: SheetProps) {
     </FadeSlideIn>}
 
     {section === 'pets' && <FadeSlideIn><PetsSection groupId={props.group.id} memberName={meMember?.nickname || 'Anggota'} onSendPing={props.onSendPing} /></FadeSlideIn>}
+    {section === 'games' && <GamesSection groupId={props.group.id} profileEmail={props.profileEmail} partnerName={partner?.nickname || 'Pasangan'} onSendPing={props.onSendPing} />}
     {section === 'ramadhan' && isRamadhanTabVisible(now) && (
       <FadeSlideIn>
         <RamadhanSection

@@ -69,8 +69,9 @@ export function PetModel3D({ height = 220, bg = 'transparent' }: { height?: numb
   return <View style={{ width: '100%', height, overflow: 'hidden', backgroundColor: bg }}>
     <WebView
       source={{ html }}
-      originWhitelist={['*']}
+      originWhitelist={['about:blank', 'data:*']}
       javaScriptEnabled
+      allowFileAccess={false}
       mediaPlaybackRequiresUserAction={false}
       allowsInlineMediaPlayback
       scrollEnabled={false}
