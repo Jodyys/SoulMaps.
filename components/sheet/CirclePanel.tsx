@@ -270,11 +270,11 @@ export function CirclePanel(props: SheetProps) {
       >
         {(() => {
           const tabItems = [
-            { key: 'members' as const, icon: 'people-outline' as IconName, label: 'Members' },
-            { key: 'kabar' as const, icon: 'location-outline' as IconName, label: 'Check-in' },
-            { key: 'pets' as const, icon: 'paw-outline' as IconName, label: 'Pets' },
-            { key: 'games' as const, icon: 'game-controller-outline' as IconName, label: 'Games' },
-            ...(isRamadhanTabVisible(now) ? [{ key: 'ramadhan' as const, icon: 'moon-outline' as IconName, label: 'Ramadhan' }] : []),
+            { key: 'members' as const, icon: 'people-outline' as IconName, activeIcon: 'people' as IconName, tint: '#E6F4F1', color: '#0E7A69', label: 'Members' },
+            { key: 'kabar' as const, icon: 'chatbubble-ellipses-outline' as IconName, activeIcon: 'chatbubble-ellipses' as IconName, tint: '#FCEEEB', color: '#D95A47', label: 'Check-in' },
+            { key: 'pets' as const, icon: 'paw-outline' as IconName, activeIcon: 'paw' as IconName, tint: '#FDF4E3', color: '#C98A2E', label: 'Pets' },
+            { key: 'games' as const, icon: 'game-controller-outline' as IconName, activeIcon: 'game-controller' as IconName, tint: '#EEF0FD', color: '#5B63D3', label: 'Games' },
+            ...(isRamadhanTabVisible(now) ? [{ key: 'ramadhan' as const, icon: 'moon-outline' as IconName, activeIcon: 'moon' as IconName, tint: '#E8F5F0', color: '#0E5A4F', label: 'Ramadhan' }] : []),
           ];
           const count = tabItems.length;
           return <>
@@ -289,12 +289,19 @@ export function CirclePanel(props: SheetProps) {
                   Animated.spring(tabSlide, { toValue: index, useNativeDriver: true, speed: 22, bounciness: 6 }).start();
                 }}
                 style={({ pressed }) => [{
-                  flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4,
-                  opacity: pressed ? 0.7 : 1,
+                  flex: 1, minHeight: 52, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4,
+                  paddingVertical: 6,
+                  opacity: pressed ? 0.72 : 1,
                 }]}
               >
-                <AppIcon name={item.icon} size={15} color={active ? palette.teal : palette.secondary} />
-                <Text numberOfLines={1} style={{ color: active ? palette.teal : palette.secondary, fontSize: 12, fontWeight: active ? '700' : '600' }}>{item.label}</Text>
+                <View style={{
+                  width: 30, height: 30, borderRadius: 11,
+                  backgroundColor: active ? item.color : item.tint,
+                  alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <AppIcon name={active ? item.activeIcon : item.icon} size={16} color={active ? '#FFFFFF' : item.color} />
+                </View>
+                <Text numberOfLines={1} style={{ color: active ? item.color : palette.secondary, fontSize: 10.5, fontWeight: active ? '800' : '600', letterSpacing: -0.1 }}>{item.label}</Text>
               </Pressable>;
             })}
             {tabBarWidth > 0 && (
@@ -487,22 +494,6 @@ export function CirclePanel(props: SheetProps) {
       </View>
 
       <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: palette.line }} />
-
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingVertical: 4, gap: 4 }}>
-        {QUICK_DOODLES.map(item => (
-          <DoodleActionButton
-            key={item.icon}
-            icon={item.icon}
-            label={item.label}
-            disabled={pingLocked}
-            idle={item.idle}
-            onPress={() => {
-              if (item.icon === 'love') Vibration.vibrate([0, 70, 90, 110]);
-              sendPingLimited(item.message);
-            }}
-          />
-        ))}
-      </View>
 
       {remainingSec > 0 && (
         <Text style={{ color: palette.muted, fontSize: 12, textAlign: 'center', marginTop: -8 }}>
@@ -728,7 +719,7 @@ export function CirclePanel(props: SheetProps) {
                   ? <BatteryChargeIcon color={palette.teal} size={18} />
                   : <AppIcon name={partnerMeta.lowBattery ? 'battery-dead' : partnerMeta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={13} color={partnerMeta.lowBattery ? palette.coral : palette.teal} />}
                 <Text style={{ color: partnerMeta.lowBattery ? palette.coral : palette.teal, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
-                  {partnerMeta.point.battery_charging ? `Dicas · ${partnerMeta.point.battery_pct}%` : `${partnerMeta.point.battery_pct}%`}
+                  {partnerMeta.point.battery_charging ? `Charger · ${partnerMeta.point.battery_pct}%` : `${partnerMeta.point.battery_pct}%`}
                 </Text>
               </View>
             )}
@@ -860,7 +851,7 @@ export function CirclePanel(props: SheetProps) {
                     ? <BatteryChargeIcon color={palette.teal} size={16} />
                     : <AppIcon name={meta.lowBattery ? 'battery-dead' : meta.point.battery_pct < 60 ? 'battery-half' : 'battery-full'} size={12} color={meta.lowBattery ? palette.coral : palette.teal} />}
                   <Text style={{ color: meta.lowBattery ? palette.coral : palette.teal, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] }}>
-                    {meta.point.battery_charging ? `Dicas · ${meta.point.battery_pct}%` : `${meta.point.battery_pct}%`}
+                    {meta.point.battery_charging ? `Charger · ${meta.point.battery_pct}%` : `${meta.point.battery_pct}%`}
                   </Text>
                 </View>
               )}

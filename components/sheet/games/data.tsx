@@ -99,29 +99,28 @@ export function GameScreenModal({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible animationType="slide" onRequestClose={onBack}>
-      <View style={{ flex: 1, backgroundColor: ALABASTER, paddingTop: Math.max(insets.top + 8, 20), paddingBottom: Math.max(insets.bottom + 12, 20) }}>
-        <View style={{ paddingHorizontal: 22, paddingBottom: 8 }}>
+      <View style={{ flex: 1, backgroundColor: '#F5F3EE', paddingTop: Math.max(insets.top + 8, 20), paddingBottom: Math.max(insets.bottom + 12, 20) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingBottom: 10, gap: 10 }}>
           <Pressable
             accessibilityRole="button"
             onPress={onBack}
             hitSlop={10}
-            style={({ pressed }) => [{ width: 38, height: 38, borderRadius: 19, backgroundColor: pressed ? HAIRLINE : '#FFFFFF', borderWidth: 1, borderColor: HAIRLINE, alignItems: 'center', justifyContent: 'center' }]}
+            style={({ pressed }) => [{
+              width: 40, height: 40, borderRadius: 20,
+              backgroundColor: pressed ? '#E4E0D8' : '#FFFFFF',
+              borderWidth: 1, borderColor: '#E5E1D8',
+              alignItems: 'center', justifyContent: 'center',
+            }]}
           >
             <AppIcon name="arrow-back" size={18} color={INK} />
           </Pressable>
-          {right ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 }}>
-              <Text style={{ color: INK, fontSize: 28, fontWeight: '700', fontFamily: SERIF, letterSpacing: -0.5 }}>{title}</Text>
-              {right}
-            </View>
-          ) : (
-            <View style={{ alignItems: 'center', marginTop: 4 }}>
-              <Text style={{ color: INK, fontSize: 28, fontWeight: '700', fontFamily: SERIF, letterSpacing: -0.5, textAlign: 'center' }}>{title}</Text>
-              {subtitle ? <Text style={{ color: MUTED, fontSize: 13.5, marginTop: 4, textAlign: 'center' }}>{subtitle}</Text> : null}
-            </View>
-          )}
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <Text numberOfLines={1} style={{ color: INK, fontSize: 18.5, fontWeight: '900', letterSpacing: -0.3 }}>{title}</Text>
+            {subtitle ? <Text numberOfLines={1} style={{ color: MUTED, fontSize: 12, fontWeight: '600', marginTop: 1 }}>{subtitle}</Text> : null}
+          </View>
+          {right ? <View>{right}</View> : <View style={{ width: 40 }} />}
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 22, paddingTop: 12, paddingBottom: 28, gap: 18 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 28, gap: 16 }}>
           {children}
         </ScrollView>
       </View>

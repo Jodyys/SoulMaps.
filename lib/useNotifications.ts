@@ -169,7 +169,7 @@ export async function notifyAboutNewPing(ping: { memberName: string; message: st
 }
 
 export async function notifyAboutLowBattery(memberName: string, batteryPct: number) {
-  const body = `Baterai tinggal ${batteryPct}%, yuk segera dicas!`;
+  const body = `Baterai tinggal ${batteryPct}%, yuk segera di-charger!`;
   if (localStorage.getItem(LOCAL_ALERTS_KEY) !== '1' || localStorage.getItem(PUSH_TOKEN_KEY) || isQuietHoursBlocked(body)) return;
   await prepareChannel();
   await Notifications.scheduleNotificationAsync({

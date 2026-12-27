@@ -8,6 +8,7 @@ import { GroupPicker } from './GroupPicker';
 import { GroupFormScreen } from './GroupFormScreen';
 import { colors, styles } from './styles';
 import { AppIcon, type IconName } from './AppIcon';
+import { DoodleIcon, type DoodleName } from './DoodleIcon';
 import { DockTab, IndeterminateBar, ToastPop } from './MotionPrimitives';
 import { stayLabel } from '../lib/stayDuration';
 import { isPositionFresh } from '../lib/tracking';
@@ -86,6 +87,7 @@ export function GroupDetail(props: Props) {
   });
   const autoDarkMap = localStorage.getItem('soulmaps:auto-dark-map') !== '0';
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
+  const [quickChatOpen, setQuickChatOpen] = useState(false);
   useEffect(() => { localStorage.setItem('soulmaps:map-style', mapStyle); }, [mapStyle]);
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
@@ -449,7 +451,63 @@ export function GroupDetail(props: Props) {
         })}
       </View>
     </Animated.View>}
+    {quickChatOpen && !expanded && <Animated.View style={{
+      position: 'absolute', left: 16, right: 16, bottom: expandedHeight + 178,
+      paddingHorizontal: 10, paddingTop: 10, paddingBottom: 12, borderRadius: 20,
+      backgroundColor: 'rgba(255,255,255,0.98)', borderWidth: 1, borderColor: '#DCEAE5',
+      elevation: 10, shadowColor: colors.ink, shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 6 },
+      transform: [{ translateY }],
+    }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, marginBottom: 9 }}>
+        <Text style={{ color: '#0E5A4F', fontSize: 12, fontWeight: '800' }}>{t('Quick message', 'Kirim Cepat')}</Text>
+        <Pressable accessibilityRole="button" onPress={() => setQuickChatOpen(false)} hitSlop={8}>
+          <AppIcon name="close" size={16} color={colors.muted} />
+        </Pressable>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {([
+          { icon: 'safe' as DoodleName, label: 'Aku aman', message: 'CHECKIN: Aku aman bub' },
+          { icon: 'love' as DoodleName, label: 'Sayang\nkamu', message: 'Sayang kamu!' },
+          { icon: 'careful' as DoodleName, label: 'Hati-hati', message: 'Hati-hati ya!' },
+          { icon: 'otw' as DoodleName, label: 'Aku otw', message: 'Aku otw!' },
+          { icon: 'call' as DoodleName, label: 'Telepon', message: 'Telepon aku ya!' },
+        ]).map(item => (
+          <Pressable
+            key={item.icon}
+            accessibilityRole="button"
+            onPress={() => {
+              setQuickChatOpen(false);
+              props.onSendPing(item.message);
+            }}
+            style={({ pressed }) => [{
+              flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5,
+              paddingVertical: 9, paddingHorizontal: 3, borderRadius: 14,
+              backgroundColor: pressed ? '#E3F3EE' : '#F6FAF8',
+              borderWidth: 1, borderColor: '#E1EEEA',
+            }]}
+          >
+            <DoodleIcon name={item.icon} size={26} />
+            <Text numberOfLines={2} style={{ color: colors.ink, fontSize: 10, fontWeight: '800', textAlign: 'center', lineHeight: 12 }}>{item.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </Animated.View>}
     {!expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('Quick message', 'Kirim cepat')}
+        onPress={() => { setStyleMenuOpen(false); setQuickChatOpen(current => !current); }}
+        style={({ pressed }) => [{
+          width: 44, height: 44, borderRadius: 14,
+          backgroundColor: quickChatOpen ? '#FEF2F0' : colors.white,
+          borderWidth: 1.5, borderColor: quickChatOpen ? '#E05A47' : '#FAD4CF',
+          alignItems: 'center', justifyContent: 'center',
+          elevation: 4, shadowColor: '#E05A47', shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 3 },
+          transform: [{ scale: pressed ? 0.94 : 1 }],
+        }]}
+      >
+        <AppIcon name="heart" size={20} color="#E05A47" />
+      </Pressable>
       <View style={{
         width: 44, borderRadius: 14, backgroundColor: colors.white,
         borderWidth: 1, borderColor: colors.line,

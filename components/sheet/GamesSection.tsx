@@ -1,22 +1,20 @@
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { useCoupleGames } from '../../lib/useCoupleGames';
 import { FadeSlideIn } from '../MotionPrimitives';
 import { palette } from './ui';
-import {
-  EMERALD,
-  HUB_MINT,
-  HUB_TEAL,
-  HubBingoArt,
-  HubGuessArt,
-  HubTodArt,
-  HubTttArt,
-  HubWheelArt,
-  PREVIEW_EMAILS,
-} from './games/data';
+import { EMERALD, HUB_MINT, HUB_TEAL, PREVIEW_EMAILS } from './games/data';
 import { SpinWheelGame } from './games/SpinWheelGame';
 import { ArenaGame } from './games/ArenaGame';
 import { BingoGame, GuessLocationGame, TruthOrDareGame } from './games/MoreGames';
+
+const GAME_ART = {
+  wheel: require('../../assets/games/wheel.png'),
+  arena: require('../../assets/games/arena.png'),
+  tod: require('../../assets/games/tod.png'),
+  photo: require('../../assets/games/photo.png'),
+  bingo: require('../../assets/games/bingo.png'),
+};
 
 type GameId = null | 'wheel' | 'ttt' | 'tod' | 'guess' | 'bingo';
 
@@ -50,7 +48,7 @@ export function GamesSection({
   if (!isPreviewOwner) {
     return (
       <FadeSlideIn style={{ paddingVertical: 22, alignItems: 'center', gap: 14 }}>
-        <HubWheelArt size={78} />
+        <Image source={GAME_ART.wheel} style={{ width: 92, height: 92 }} resizeMode="contain" />
         <View style={{ alignItems: 'center', gap: 6, maxWidth: 270 }}>
           <View style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, backgroundColor: HUB_MINT }}>
             <Text style={{ color: EMERALD, fontSize: 11.5, fontWeight: '800', letterSpacing: 0.6 }}>COMING SOON</Text>
@@ -67,8 +65,8 @@ export function GamesSection({
   const bingoDone = state.bingo.filter(b => b.done).length;
 
   return (
-    <FadeSlideIn style={{ gap: 14 }}>
-      <Text style={{ color: '#4B5956', fontSize: 14, fontWeight: '500', paddingHorizontal: 2 }}>
+    <FadeSlideIn style={{ gap: 12 }}>
+      <Text style={{ color: '#4B5956', fontSize: 13.5, fontWeight: '600', paddingHorizontal: 2 }}>
         Main bareng biar nggak bosan
       </Text>
 
@@ -76,16 +74,17 @@ export function GamesSection({
         accessibilityRole="button"
         onPress={() => setGame('wheel')}
         style={({ pressed }) => [{
-          flexDirection: 'row', alignItems: 'center', gap: 18, padding: 18, borderRadius: 20,
-          backgroundColor: HUB_MINT, opacity: pressed ? 0.92 : 1,
+          flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: 22,
+          backgroundColor: HUB_MINT, borderWidth: 1, borderColor: '#CFE8E0',
+          opacity: pressed ? 0.92 : 1,
         }]}
       >
-        <HubWheelArt size={84} />
+        <Image source={GAME_ART.wheel} style={{ width: 82, height: 82 }} resizeMode="contain" />
         <View style={{ flex: 1, alignItems: 'flex-start', gap: 4 }}>
-          <Text style={{ color: palette.ink, fontSize: 18.5, fontWeight: '800', letterSpacing: -0.3 }}>Putar Roda</Text>
-          <Text style={{ color: '#53625F', fontSize: 13.5, lineHeight: 18 }}>Bingung makan / ngedate apa?</Text>
+          <Text style={{ color: palette.ink, fontSize: 18, fontWeight: '900', letterSpacing: -0.3 }}>Putar Roda</Text>
+          <Text style={{ color: '#53625F', fontSize: 13, lineHeight: 18 }}>Bingung makan / ngedate apa?</Text>
           <View style={{ marginTop: 6, paddingHorizontal: 18, paddingVertical: 7, borderRadius: 999, backgroundColor: HUB_TEAL }}>
-            <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>Main</Text>
+            <Text style={{ color: '#FFFFFF', fontSize: 12.5, fontWeight: '800' }}>Main</Text>
           </View>
         </View>
       </Pressable>
@@ -94,53 +93,53 @@ export function GamesSection({
         <Pressable
           accessibilityRole="button"
           onPress={() => setGame('ttt')}
-          style={({ pressed }) => [{ width: '48%', padding: 16, borderRadius: 18, backgroundColor: pressed ? '#FAF9F6' : '#FFFFFF', borderWidth: 1, borderColor: '#E5ECE9', gap: 12 }]}
+          style={({ pressed }) => [{ width: '48%', padding: 14, borderRadius: 20, backgroundColor: pressed ? '#F6F9F8' : '#FFFFFF', borderWidth: 1, borderColor: '#E3ECE9', gap: 10 }]}
         >
-          <HubTttArt />
-          <View style={{ gap: 3 }}>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 15, fontWeight: '800', letterSpacing: -0.2 }}>Tic-Tac-Toe & Suit</Text>
-            <Text numberOfLines={1} style={{ color: '#687673', fontSize: 12.5 }}>Adu cepat + dare lucu</Text>
+          <Image source={GAME_ART.arena} style={{ width: 64, height: 64 }} resizeMode="contain" />
+          <View style={{ gap: 2 }}>
+            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14.5, fontWeight: '800', letterSpacing: -0.2 }}>Tic-Tac-Toe & Suit</Text>
+            <Text numberOfLines={1} style={{ color: '#687673', fontSize: 12 }}>Adu cepat + dare lucu</Text>
           </View>
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
           onPress={() => setGame('tod')}
-          style={({ pressed }) => [{ width: '48%', padding: 16, borderRadius: 18, backgroundColor: pressed ? '#FAF9F6' : '#FFFFFF', borderWidth: 1, borderColor: '#E5ECE9', gap: 12 }]}
+          style={({ pressed }) => [{ width: '48%', padding: 14, borderRadius: 20, backgroundColor: pressed ? '#F6F9F8' : '#FFFFFF', borderWidth: 1, borderColor: '#E3ECE9', gap: 10 }]}
         >
-          <HubTodArt />
-          <View style={{ gap: 3 }}>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 15, fontWeight: '800', letterSpacing: -0.2 }}>Truth or Dare</Text>
-            <Text numberOfLines={1} style={{ color: '#687673', fontSize: 12.5 }}>Kartu santai & romantis</Text>
+          <Image source={GAME_ART.tod} style={{ width: 64, height: 64 }} resizeMode="contain" />
+          <View style={{ gap: 2 }}>
+            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14.5, fontWeight: '800', letterSpacing: -0.2 }}>Truth or Dare</Text>
+            <Text numberOfLines={1} style={{ color: '#687673', fontSize: 12 }}>Kartu santai & romantis</Text>
           </View>
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
           onPress={() => setGame('guess')}
-          style={({ pressed }) => [{ width: '48%', padding: 16, borderRadius: 18, backgroundColor: pressed ? '#FAF9F6' : '#FFFFFF', borderWidth: 1, borderColor: '#E5ECE9', gap: 12 }]}
+          style={({ pressed }) => [{ width: '48%', padding: 14, borderRadius: 20, backgroundColor: pressed ? '#F6F9F8' : '#FFFFFF', borderWidth: 1, borderColor: '#E3ECE9', gap: 10 }]}
         >
-          <HubGuessArt />
-          <View style={{ gap: 3 }}>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 15, fontWeight: '800', letterSpacing: -0.2 }}>Tebak Lokasi</Text>
-            <Text numberOfLines={1} style={{ color: '#687673', fontSize: 12.5 }}>Kirim foto, tebak di mana</Text>
+          <Image source={GAME_ART.photo} style={{ width: 64, height: 64 }} resizeMode="contain" />
+          <View style={{ gap: 2 }}>
+            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14.5, fontWeight: '800', letterSpacing: -0.2 }}>Tebak Lokasi</Text>
+            <Text numberOfLines={1} style={{ color: '#687673', fontSize: 12 }}>Kirim foto, tebak di mana</Text>
           </View>
         </Pressable>
 
         <Pressable
           accessibilityRole="button"
           onPress={() => setGame('bingo')}
-          style={({ pressed }) => [{ width: '48%', padding: 16, borderRadius: 18, backgroundColor: pressed ? '#FAF9F6' : '#FFFFFF', borderWidth: 1, borderColor: '#E5ECE9', gap: 12 }]}
+          style={({ pressed }) => [{ width: '48%', padding: 14, borderRadius: 20, backgroundColor: pressed ? '#F6F9F8' : '#FFFFFF', borderWidth: 1, borderColor: '#E3ECE9', gap: 10 }]}
         >
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <HubBingoArt />
-            <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: HUB_MINT }}>
-              <Text style={{ color: HUB_TEAL, fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{bingoDone}/9</Text>
+            <Image source={GAME_ART.bingo} style={{ width: 64, height: 64 }} resizeMode="contain" />
+            <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, backgroundColor: HUB_MINT }}>
+              <Text style={{ color: HUB_TEAL, fontSize: 11.5, fontWeight: '800', fontVariant: ['tabular-nums'] }}>{bingoDone}/9</Text>
             </View>
           </View>
-          <View style={{ gap: 3 }}>
-            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 15, fontWeight: '800', letterSpacing: -0.2 }}>Couple Bingo</Text>
-            <Text numberOfLines={1} style={{ color: '#687673', fontSize: 12.5 }}>{bingoDone}/9 target bulan ini</Text>
+          <View style={{ gap: 2 }}>
+            <Text numberOfLines={1} style={{ color: palette.ink, fontSize: 14.5, fontWeight: '800', letterSpacing: -0.2 }}>Couple Bingo</Text>
+            <Text numberOfLines={1} style={{ color: '#687673', fontSize: 12 }}>{bingoDone}/9 target bulan ini</Text>
           </View>
         </Pressable>
       </View>
