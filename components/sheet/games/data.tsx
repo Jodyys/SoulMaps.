@@ -120,7 +120,7 @@ export function GameScreenModal({
           </View>
           {right ? <View>{right}</View> : <View style={{ width: 40 }} />}
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 28, gap: 16 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 18, paddingTop: 6, paddingBottom: 28, gap: 16 }}>
           {children}
         </ScrollView>
       </View>

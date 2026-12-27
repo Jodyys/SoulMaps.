@@ -414,9 +414,20 @@ export function GroupDetail(props: Props) {
     </View>
 
     {!expanded && <Animated.View style={{ position: 'absolute', left: 16, bottom: expandedHeight + 14, transform: [{ translateY }] }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t('SOS Emergency Alert', 'Peringatan Darurat SOS')} onPress={() => setSosOpen(true)} style={({ pressed }) => [{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, borderRadius: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: '#F0C7C1', elevation: 3, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, opacity: pressed ? 0.82 : 1, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
-        <AppIcon name="warning" size={16} color={colors.coral} />
-        <Text style={{ color: colors.coral, fontSize: 13, fontWeight: '700', letterSpacing: 0.2 }}>SOS</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('Quick message', 'Kirim cepat')}
+        onPress={() => { setStyleMenuOpen(false); setQuickChatOpen(current => !current); }}
+        style={({ pressed }) => [{
+          minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: 14,
+          backgroundColor: quickChatOpen ? '#FEF2F0' : colors.white,
+          borderWidth: 1.2, borderColor: quickChatOpen ? '#E05A47' : '#F3CFC9',
+          elevation: 3, shadowColor: '#191816', shadowOpacity: 0.09, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
+          opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.96 : 1 }],
+        }]}
+      >
+        <AppIcon name="heart" size={17} color="#E05A47" />
+        <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '700' }}>{t('Send', 'Kirim')}</Text>
       </Pressable>
     </Animated.View>}
     {styleMenuOpen && !expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 160, width: Math.min(width - 32, 272), padding: 14, borderRadius: 20, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, elevation: 10, shadowColor: colors.ink, shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, transform: [{ translateY }] }}>
@@ -452,13 +463,13 @@ export function GroupDetail(props: Props) {
       </View>
     </Animated.View>}
     {quickChatOpen && !expanded && <Animated.View style={{
-      position: 'absolute', left: 16, right: 16, bottom: expandedHeight + 178,
-      paddingHorizontal: 10, paddingTop: 10, paddingBottom: 12, borderRadius: 20,
-      backgroundColor: 'rgba(255,255,255,0.98)', borderWidth: 1, borderColor: '#DCEAE5',
+      position: 'absolute', left: 16, right: 16, bottom: expandedHeight + 66,
+      paddingHorizontal: 10, paddingTop: 10, paddingBottom: 11, borderRadius: 20,
+      backgroundColor: 'rgba(255,255,255,0.98)', borderWidth: 1, borderColor: '#E2E8E5',
       elevation: 10, shadowColor: colors.ink, shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 6 },
       transform: [{ translateY }],
     }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, marginBottom: 9 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, marginBottom: 8 }}>
         <Text style={{ color: '#0E5A4F', fontSize: 12, fontWeight: '800' }}>{t('Quick message', 'Kirim Cepat')}</Text>
         <Pressable accessibilityRole="button" onPress={() => setQuickChatOpen(false)} hitSlop={8}>
           <AppIcon name="close" size={16} color={colors.muted} />
@@ -495,18 +506,18 @@ export function GroupDetail(props: Props) {
     {!expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('Quick message', 'Kirim cepat')}
-        onPress={() => { setStyleMenuOpen(false); setQuickChatOpen(current => !current); }}
+        accessibilityLabel={t('SOS Emergency Alert', 'Peringatan Darurat SOS')}
+        onPress={() => setSosOpen(true)}
         style={({ pressed }) => [{
           width: 44, height: 44, borderRadius: 14,
-          backgroundColor: quickChatOpen ? '#FEF2F0' : colors.white,
-          borderWidth: 1.5, borderColor: quickChatOpen ? '#E05A47' : '#FAD4CF',
-          alignItems: 'center', justifyContent: 'center',
-          elevation: 4, shadowColor: '#E05A47', shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 3 },
-          transform: [{ scale: pressed ? 0.94 : 1 }],
+          backgroundColor: colors.white, borderWidth: 1, borderColor: '#F0C7C1',
+          alignItems: 'center', justifyContent: 'center', gap: 1,
+          elevation: 3, shadowColor: '#191816', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
+          opacity: pressed ? 0.82 : 1, transform: [{ scale: pressed ? 0.95 : 1 }],
         }]}
       >
-        <AppIcon name="heart" size={20} color="#E05A47" />
+        <AppIcon name="warning" size={15} color={colors.coral} />
+        <Text style={{ color: colors.coral, fontSize: 9.5, fontWeight: '900', letterSpacing: 0.3 }}>SOS</Text>
       </Pressable>
       <View style={{
         width: 44, borderRadius: 14, backgroundColor: colors.white,

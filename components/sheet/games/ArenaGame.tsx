@@ -47,40 +47,15 @@ function MarkSvg({ mark, winning }: { mark: 'O' | 'X'; winning?: boolean }) {
   );
 }
 
-/** Bold illustrated vector icons for Batu / Gunting / Kertas */
-function SuitArt({ choice, size = 44, light = false }: { choice: SuitChoice; size?: number; light?: boolean }) {
-  const fill = light ? '#FFFFFF' : choice === 'Batu' ? '#0E5A4F' : choice === 'Gunting' ? '#D9534F' : '#C98A2E';
-  const accent = light ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.35)';
-  if (choice === 'Batu') {
-    return (
-      <Svg width={size} height={size} viewBox="0 0 48 48" fill="none">
-        <Rect x={9} y={14} width={30} height={24} rx={11} fill={fill} />
-        <Path d="M15 14V23M22 14V23M29 14V23" stroke={accent} strokeWidth={2.6} strokeLinecap="round" />
-        <Rect x={11} y={24} width={16} height={7} rx={3.5} fill={accent} />
-      </Svg>
-    );
-  }
-  if (choice === 'Gunting') {
-    return (
-      <Svg width={size} height={size} viewBox="0 0 48 48" fill="none">
-        <Path d="M18 9C16.2 9 15 10.5 15.5 12.2L19.5 26H24.5L20.5 11.4C20.1 10 19.1 9 18 9Z" fill={fill} />
-        <Path d="M30 9C31.8 9 33 10.5 32.5 12.2L28.5 26H23.5L27.5 11.4C27.9 10 28.9 9 30 9Z" fill={fill} />
-        <Rect x={13} y={23} width={22} height={17} rx={8.5} fill={fill} />
-        <Circle cx={20} cy={31.5} r={2.5} fill={accent} />
-        <Circle cx={28} cy={31.5} r={2.5} fill={accent} />
-      </Svg>
-    );
-  }
-  return (
-    <Svg width={size} height={size} viewBox="0 0 48 48" fill="none">
-      <Rect x={11} y={18} width={26} height={22} rx={9} fill={fill} />
-      <Rect x={13} y={9} width={4.8} height={16} rx={2.4} fill={fill} />
-      <Rect x={19.2} y={7} width={4.8} height={18} rx={2.4} fill={fill} />
-      <Rect x={25.4} y={8} width={4.8} height={17} rx={2.4} fill={fill} />
-      <Rect x={31.4} y={11} width={4.6} height={14} rx={2.3} fill={fill} />
-      <Rect x={16} y={26} width={16} height={4} rx={2} fill={accent} />
-    </Svg>
-  );
+const SUIT_IMAGES: Record<SuitChoice, ReturnType<typeof require>> = {
+  Batu: require('../../../assets/games/suit-batu.png'),
+  Gunting: require('../../../assets/games/suit-gunting.png'),
+  Kertas: require('../../../assets/games/suit-kertas.png'),
+};
+
+/** 3D matte clay hand illustrations for Batu / Gunting / Kertas */
+function SuitArt({ choice, size = 52 }: { choice: SuitChoice; size?: number; light?: boolean }) {
+  return <Image source={SUIT_IMAGES[choice]} style={{ width: size, height: size }} resizeMode="contain" />;
 }
 
 function PlayerAvatar({ uri, name, ring, active }: { uri?: string; name: string; ring: string; active?: boolean }) {
@@ -253,7 +228,7 @@ export function ArenaGame({
           <View style={{ width: 40 }} />
         </View>
 
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 28, gap: 16 }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 18, paddingBottom: 28, gap: 16 }} showsVerticalScrollIndicator={false}>
           {/* Live Versus Scoreboard */}
           <View style={{
             flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
