@@ -464,9 +464,10 @@ export function GroupDetail(props: Props) {
     </Animated.View>}
     {quickChatOpen && !expanded && <Animated.View style={{
       position: 'absolute', left: 16, right: 16, bottom: expandedHeight + 66,
+      zIndex: 30,
       paddingHorizontal: 10, paddingTop: 10, paddingBottom: 11, borderRadius: 20,
       backgroundColor: 'rgba(255,255,255,0.98)', borderWidth: 1, borderColor: '#E2E8E5',
-      elevation: 10, shadowColor: colors.ink, shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 6 },
+      elevation: 16, shadowColor: colors.ink, shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 6 },
       transform: [{ translateY }],
     }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4, marginBottom: 8 }}>
@@ -503,7 +504,7 @@ export function GroupDetail(props: Props) {
         ))}
       </View>
     </Animated.View>}
-    {!expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
+    {!expanded && !quickChatOpen && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 14, gap: 10, alignItems: 'center', transform: [{ translateY }] }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('SOS Emergency Alert', 'Peringatan Darurat SOS')}
