@@ -94,6 +94,15 @@ export async function displayLife360Notification(params: { senderName: string; b
     }
   }
   const bodyText = friendlyPingText(params.body);
+  const isPlaceEvent = bodyText.startsWith('Pergi dari ') || bodyText.startsWith('Tiba di ');
+  const isSos = bodyText.startsWith('SOS');
+  if (!isSos) {
+    const dedupKey = `soulmaps:notif-dedup:${params.senderName}:${bodyText}`;
+    const lastShown = Number(localStorage.getItem(dedupKey) || '0');
+    const cooldownMs = isPlaceEvent ? 5 * 60_000 : 8_000;
+    if (Date.now() - lastShown < cooldownMs) return;
+    localStorage.setItem(dedupKey, String(Date.now()));
+  }
   const notifId = `soulmaps-msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   if (NativeModules.AvatarPadding?.displayConversationNotification) {
     try {
