@@ -8,7 +8,7 @@ import { GroupPicker } from './GroupPicker';
 import { GroupFormScreen } from './GroupFormScreen';
 import { colors, styles } from './styles';
 import { AppIcon, type IconName } from './AppIcon';
-import { DoodleIcon, type DoodleName } from './DoodleIcon';
+import { DoodleIcon, type DoodleName } from './sheet/DoodleIcons';
 import { DockTab, IndeterminateBar, ToastPop } from './MotionPrimitives';
 import { stayLabel } from '../lib/stayDuration';
 import { isPositionFresh } from '../lib/tracking';
