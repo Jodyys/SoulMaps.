@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Animated, Image, Linking, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, Linking, Modal, PanResponder, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, Vibration, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Group, Journey, Member, Ping, Place, PlaceAlertPreference, PlaceEvent, Position, RoutePoint } from './types';
 import { PremiumSheet, type SheetTab } from './sheet/PremiumSheet';
@@ -489,7 +489,9 @@ export function GroupDetail(props: Props) {
             accessibilityRole="button"
             onPress={() => {
               setQuickChatOpen(false);
+              Vibration.vibrate(item.icon === 'love' ? [0, 70, 90, 110] : 30);
               props.onSendPing(item.message);
+              showReaction(item.message);
             }}
             style={({ pressed }) => [{
               flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5,
