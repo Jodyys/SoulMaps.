@@ -77,12 +77,20 @@ export async function displayLife360Notification(params: { senderName: string; b
   let avatarIcon: string | undefined;
   if (params.avatarUrl) {
     try {
-      const avatarFile = new File(Paths.cache, `soulmaps-notification-avatar-${encodeURIComponent(params.senderName)}.jpg`);
-      if (avatarFile.exists) avatarFile.delete();
-      await File.downloadFileAsync(params.avatarUrl, avatarFile, { idempotent: true });
+      const safeName = encodeURIComponent(params.senderName);
+      const avatarFile = new File(Paths.cache, `soulmaps-notification-avatar-${safeName}.jpg`);
+      const urlCacheKey = `soulmaps:notif-avatar-url:${safeName}`;
+      const cachedUrl = typeof localStorage !== 'undefined' ? localStorage.getItem(urlCacheKey) : null;
+      const needsDownload = !avatarFile.exists || avatarFile.size <= 0 || cachedUrl !== params.avatarUrl;
+      if (needsDownload) {
+        await File.downloadFileAsync(params.avatarUrl, avatarFile, { idempotent: true }).catch(() => {});
+        if (avatarFile.exists && avatarFile.size > 0 && typeof localStorage !== 'undefined') {
+          localStorage.setItem(urlCacheKey, params.avatarUrl);
+        }
+      }
       if (avatarFile.exists && avatarFile.size > 0) {
         rawAvatarUri = avatarFile.uri;
-        const paddedFile = new File(Paths.cache, `soulmaps-notification-avatar-padded-${encodeURIComponent(params.senderName)}.png`);
+        const paddedFile = new File(Paths.cache, `soulmaps-notification-avatar-padded-${safeName}.png`);
         if (NativeModules.AvatarPadding?.padForNotification) {
           avatarIcon = await NativeModules.AvatarPadding.padForNotification(avatarFile.uri, paddedFile.uri);
         } else {
