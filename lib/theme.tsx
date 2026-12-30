@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
-export type ThemeId = 'teal' | 'purple' | 'bento';
+export type ThemeId = 'teal' | 'dark' | 'playful' | 'purple' | 'bento';
 
 export type ThemePalette = {
   id: ThemeId;
@@ -100,6 +100,54 @@ export const THEMES: Record<ThemeId, ThemePalette> = {
     offline: '#A8A29E',
     journeyLine: '#D6D3D1',
   },
+  dark: {
+    id: 'dark',
+    label: 'Dark Midnight',
+    cardRadius: 18,
+    ink: '#F3F6F8',
+    secondary: '#A5B2BC',
+    muted: '#7E8C97',
+    teal: '#14B8A6',
+    tealAccent: '#2DD4BF',
+    tealBright: '#5EEAD4',
+    deep: '#0D9488',
+    line: '#232D36',
+    lineStrong: '#303D49',
+    canvas: '#0E1318',
+    soft: '#182129',
+    white: '#141B22',
+    pureWhite: '#FFFFFF',
+    coral: '#F87171',
+    coralSoft: '#2E1A1C',
+    mint: '#112B29',
+    live: '#2DD4BF',
+    offline: '#52606B',
+    journeyLine: '#303D49',
+  },
+  playful: {
+    id: 'playful',
+    label: 'Playful Bump',
+    cardRadius: 24,
+    ink: '#1E1A18',
+    secondary: '#5D524C',
+    muted: '#877971',
+    teal: '#EA580C',
+    tealAccent: '#F97316',
+    tealBright: '#FB923C',
+    deep: '#C2410C',
+    line: '#F3E5D8',
+    lineStrong: '#E6CFC0',
+    canvas: '#FFF8F1',
+    soft: '#FCEEE2',
+    white: '#FFFFFF',
+    pureWhite: '#FFFFFF',
+    coral: '#E11D48',
+    coralSoft: '#FFE4E6',
+    mint: '#FFEDD5',
+    live: '#16A34A',
+    offline: '#B5A79E',
+    journeyLine: '#E6CFC0',
+  },
 };
 
 const THEME_KEY = 'soulmaps-theme';
@@ -119,7 +167,7 @@ const ThemeContext = createContext<ThemeContextValue>({
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [themeId, setThemeIdState] = useState<ThemeId>(() => {
     const saved = localStorage.getItem(THEME_KEY);
-    return saved === 'purple' || saved === 'bento' ? saved : 'teal';
+    return saved === 'dark' || saved === 'playful' || saved === 'purple' || saved === 'bento' ? saved : 'teal';
   });
 
   function setThemeId(next: ThemeId) {

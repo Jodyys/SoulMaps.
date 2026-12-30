@@ -193,7 +193,7 @@ export function AccountPanel(props: SheetProps & { onCloseSettings?: () => void 
       <Text style={{ color: palette.ink, fontSize: 21, fontWeight: '800', letterSpacing: -0.4 }}>{t('Appearance', 'Tampilan')}</Text>
     </View>
     <View style={{ backgroundColor: palette.white, borderRadius: 16, overflow: 'hidden' }}>
-      {(['teal', 'purple', 'bento'] as ThemeId[]).map((id, idx) => {
+      {(['teal', 'dark', 'playful', 'purple', 'bento'] as ThemeId[]).map((id, idx) => {
         const item = THEMES[id];
         const active = themeId === id;
         return <View key={id}>
