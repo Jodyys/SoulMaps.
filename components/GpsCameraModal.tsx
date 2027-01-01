@@ -327,7 +327,7 @@ export function GpsCameraModal({
     try {
       const base64 = compositedDataUrl.replace(/^data:image\/jpeg;base64,/, '');
       const bytes = base64ToUint8Array(base64);
-      const path = `${userId}/gps-${Date.now()}.jpg`;
+      const path = `${userId}/gps-latest.jpg`;
       const { error } = await supabase.storage.from('avatars').upload(path, bytes, {
         contentType: 'image/jpeg',
         upsert: true,
