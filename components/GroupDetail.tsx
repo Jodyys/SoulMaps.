@@ -19,6 +19,7 @@ import { useAppDialog } from './AppDialog';
 import { useLanguage } from '../lib/i18n';
 import { useTheme } from '../lib/theme';
 import { SosCountdown } from './SosCountdown';
+import { GpsCameraModal } from './GpsCameraModal';
 import { NotificationCenter } from './NotificationCenter';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import * as Clipboard from 'expo-clipboard';
@@ -88,6 +89,7 @@ export function GroupDetail(props: Props) {
   const autoDarkMap = localStorage.getItem('soulmaps:auto-dark-map') !== '0';
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
   const [quickChatOpen, setQuickChatOpen] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   useEffect(() => { localStorage.setItem('soulmaps:map-style', mapStyle); }, [mapStyle]);
   const [groupMenu, setGroupMenu] = useState(false);
   const [groupFormMode, setGroupFormMode] = useState<'create' | 'join' | null>(null);
@@ -413,21 +415,36 @@ export function GroupDetail(props: Props) {
       </Pressable>
     </View>
 
-    {!expanded && <Animated.View style={{ position: 'absolute', left: 16, bottom: expandedHeight + 14, transform: [{ translateY }] }}>
+    {!expanded && <Animated.View style={{ position: 'absolute', left: 16, bottom: expandedHeight + 14, flexDirection: 'row', gap: 10, transform: [{ translateY }] }}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('Quick message', 'Kirim cepat')}
         onPress={() => { setStyleMenuOpen(false); setQuickChatOpen(current => !current); }}
         style={({ pressed }) => [{
-          minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: 14,
+          width: 44, height: 44, borderRadius: 14,
           backgroundColor: quickChatOpen ? '#FEF2F0' : colors.white,
           borderWidth: 1.2, borderColor: quickChatOpen ? '#E05A47' : '#F3CFC9',
+          alignItems: 'center', justifyContent: 'center',
           elevation: 3, shadowColor: '#191816', shadowOpacity: 0.09, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
-          opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.96 : 1 }],
+          opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.94 : 1 }],
         }]}
       >
-        <AppIcon name="heart" size={17} color="#E05A47" />
-        <Text style={{ color: colors.ink, fontSize: 13, fontWeight: '700' }}>{t('Send', 'Kirim')}</Text>
+        <AppIcon name="heart" size={20} color="#E05A47" />
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="SoulMaps Camera"
+        onPress={() => { setQuickChatOpen(false); setStyleMenuOpen(false); setCameraOpen(true); }}
+        style={({ pressed }) => [{
+          width: 44, height: 44, borderRadius: 14,
+          backgroundColor: colors.white,
+          borderWidth: 1, borderColor: colors.line,
+          alignItems: 'center', justifyContent: 'center',
+          elevation: 3, shadowColor: '#191816', shadowOpacity: 0.09, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
+          opacity: pressed ? 0.85 : 1, transform: [{ scale: pressed ? 0.94 : 1 }],
+        }]}
+      >
+        <AppIcon name="camera-outline" size={20} color={colors.teal} />
       </Pressable>
     </Animated.View>}
     {styleMenuOpen && !expanded && <Animated.View style={{ position: 'absolute', right: 16, bottom: expandedHeight + 160, width: Math.min(width - 32, 272), padding: 14, borderRadius: 20, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, elevation: 10, shadowColor: colors.ink, shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, transform: [{ translateY }] }}>
@@ -605,6 +622,7 @@ export function GroupDetail(props: Props) {
     <GroupPicker visible={groupMenu} groups={props.groups} selectedId={props.group.id} busy={props.busy} members={props.members} avatars={props.avatars} onClose={() => setGroupMenu(false)} onSelect={group => { props.onSelectGroup(group); setGroupMenu(false); }} onCreate={() => openGroupForm('create')} onJoin={() => openGroupForm('join')} />
     {notificationsOpen && <NotificationCenter members={props.members} avatars={props.avatars} places={props.places} events={props.events} pings={props.pings} onClose={() => setNotificationsOpen(false)} />}
     <SosCountdown visible={sosOpen} onCancel={() => setSosOpen(false)} onSend={() => { setSosOpen(false); props.onSendPing('SOS: Butuh bantuan sekarang!'); }} />
+    <GpsCameraModal visible={cameraOpen} onClose={() => setCameraOpen(false)} />
     <GroupFormScreen mode={groupFormMode} nickname={props.nickname} groupName={props.groupName} inviteCode={props.inviteCode} busy={props.busy} onClose={() => setGroupFormMode(null)} onNicknameChange={props.onNicknameChange} onGroupNameChange={props.onGroupNameChange} onInviteCodeChange={props.onInviteCodeChange} onSubmit={props.onChangeGroup} />
 
     <Modal visible={inviteOpen} transparent animationType="slide" onRequestClose={() => setInviteOpen(false)}>
