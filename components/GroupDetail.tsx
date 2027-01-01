@@ -622,7 +622,7 @@ export function GroupDetail(props: Props) {
     <GroupPicker visible={groupMenu} groups={props.groups} selectedId={props.group.id} busy={props.busy} members={props.members} avatars={props.avatars} onClose={() => setGroupMenu(false)} onSelect={group => { props.onSelectGroup(group); setGroupMenu(false); }} onCreate={() => openGroupForm('create')} onJoin={() => openGroupForm('join')} />
     {notificationsOpen && <NotificationCenter members={props.members} avatars={props.avatars} places={props.places} events={props.events} pings={props.pings} onClose={() => setNotificationsOpen(false)} />}
     <SosCountdown visible={sosOpen} onCancel={() => setSosOpen(false)} onSend={() => { setSosOpen(false); props.onSendPing('SOS: Butuh bantuan sekarang!'); }} />
-    <GpsCameraModal visible={cameraOpen} onClose={() => setCameraOpen(false)} />
+    <GpsCameraModal visible={cameraOpen} userId={props.userId} onClose={() => setCameraOpen(false)} />
     <GroupFormScreen mode={groupFormMode} nickname={props.nickname} groupName={props.groupName} inviteCode={props.inviteCode} busy={props.busy} onClose={() => setGroupFormMode(null)} onNicknameChange={props.onNicknameChange} onGroupNameChange={props.onGroupNameChange} onInviteCodeChange={props.onInviteCodeChange} onSubmit={props.onChangeGroup} />
 
     <Modal visible={inviteOpen} transparent animationType="slide" onRequestClose={() => setInviteOpen(false)}>

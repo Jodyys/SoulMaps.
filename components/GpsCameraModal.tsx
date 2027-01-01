@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Modal, Pressable, Share, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Modal, Pressable, Share, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { File, Paths } from 'expo-file-system';
 import { WebView } from 'react-native-webview';
+import { supabase } from '../lib/supabase';
 import { AppIcon } from './AppIcon';
 
 type GeoInfo = {
@@ -193,25 +193,40 @@ photo.src = P.photoDataUrl;
 </script></body></html>`;
 }
 
+function base64ToUint8Array(base64: string) {
+  const binary = atob(base64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
 export function GpsCameraModal({
   visible,
+  userId,
   onClose,
 }: {
   visible: boolean;
+  userId: string;
   onClose: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [rawBase64, setRawBase64] = useState<string | null>(null);
   const [geo, setGeo] = useState<GeoInfo | null>(null);
   const [note, setNote] = useState('');
   const [debouncedNote, setDebouncedNote] = useState('');
   const [compositedDataUrl, setCompositedDataUrl] = useState<string | null>(null);
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const launchedRef = useRef(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedNote(note.trim()), 350);
+    const t = setTimeout(() => {
+      setDebouncedNote(note.trim());
+      setSignedUrl(null);
+    }, 350);
     return () => clearTimeout(t);
   }, [note]);
 
@@ -220,6 +235,7 @@ export function GpsCameraModal({
       launchedRef.current = false;
       setRawBase64(null);
       setCompositedDataUrl(null);
+      setSignedUrl(null);
       setNote('');
       setDebouncedNote('');
       setStatusMsg(null);
@@ -233,6 +249,7 @@ export function GpsCameraModal({
   async function capturePhoto() {
     setLoading(true);
     setStatusMsg(null);
+    setSignedUrl(null);
     try {
       const camPerm = await ImagePicker.requestCameraPermissionsAsync();
       if (camPerm.status !== 'granted') {
@@ -302,56 +319,56 @@ export function GpsCameraModal({
     });
   }, [rawBase64, geo, debouncedNote]);
 
-  async function saveToCacheFile(): Promise<string | null> {
-    if (!compositedDataUrl) return null;
-    const base64 = compositedDataUrl.replace(/^data:image\/jpeg;base64,/, '');
-    const file = new File(Paths.cache, `soulmaps-gps-${Date.now()}.jpg`);
-    file.write(base64, { encoding: 'base64' });
-    return file.uri;
+  async function ensureSignedUrl(): Promise<string | null> {
+    if (signedUrl) return signedUrl;
+    if (!compositedDataUrl || !userId) return null;
+    setUploading(true);
+    setStatusMsg('Menyiapkan foto...');
+    try {
+      const base64 = compositedDataUrl.replace(/^data:image\/jpeg;base64,/, '');
+      const bytes = base64ToUint8Array(base64);
+      const path = `${userId}/gps-${Date.now()}.jpg`;
+      const { error } = await supabase.storage.from('avatars').upload(path, bytes, {
+        contentType: 'image/jpeg',
+        upsert: true,
+      });
+      if (error) throw error;
+      const { data, error: signErr } = await supabase.storage.from('avatars').createSignedUrl(path, 86400);
+      if (signErr || !data?.signedUrl) throw signErr || new Error('Gagal membuat link foto');
+      setSignedUrl(data.signedUrl);
+      setStatusMsg(null);
+      return data.signedUrl;
+    } catch {
+      setStatusMsg('Gagal menyiapkan foto. Cek koneksi internet.');
+      return null;
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function handleShare() {
-    try {
-      const uri = await saveToCacheFile();
-      if (!uri) return;
-      // Use expo-sharing if bundled in native APK; otherwise fallback to React Native Share
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
-        const Sharing = require('expo-sharing');
-        if (Sharing?.isAvailableAsync && await Sharing.isAvailableAsync()) {
-          await Sharing.shareAsync(uri, { mimeType: 'image/jpeg', dialogTitle: 'Bagikan Foto SoulMaps' });
-          return;
-        }
-      } catch {}
-      await Share.share({
-        message: `${geo?.headline ?? ''}\n${geo?.address ?? ''}\n${geo?.timestamp ?? ''}${debouncedNote ? `\nNote: ${debouncedNote}` : ''}`,
-        url: uri,
-      });
-    } catch {
-      setStatusMsg('Gagal membagikan foto.');
+    const url = await ensureSignedUrl();
+    if (!url) return;
+    const caption = [
+      `📍 ${geo?.headline ?? 'SoulMaps Camera'}`,
+      geo?.timestamp ?? '',
+      debouncedNote ? `Catatan: ${debouncedNote}` : '',
+      url,
+    ].filter(Boolean).join('\n');
+    const waUrl = `whatsapp://send?text=${encodeURIComponent(caption)}`;
+    const canWa = await Linking.canOpenURL(waUrl).catch(() => false);
+    if (canWa) {
+      await Linking.openURL(waUrl);
+    } else {
+      await Share.share({ message: caption });
     }
   }
 
   async function handleSaveGallery() {
-    try {
-      const uri = await saveToCacheFile();
-      if (!uri) return;
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-var-requires
-        const MediaLibrary = require('expo-media-library');
-        if (MediaLibrary?.requestPermissionsAsync) {
-          const perm = await MediaLibrary.requestPermissionsAsync();
-          if (perm.status === 'granted') {
-            await MediaLibrary.saveToLibraryAsync(uri);
-            setStatusMsg('Foto tersimpan ke Galeri!');
-            return;
-          }
-        }
-      } catch {}
-      setStatusMsg('Foto disimpan di cache. Untuk simpan langsung ke Galeri/WA gambar, perlu build APK baru.');
-    } catch {
-      setStatusMsg('Gagal menyimpan foto.');
-    }
+    const url = await ensureSignedUrl();
+    if (!url) return;
+    setStatusMsg('Foto dibuka di browser — tekan tahan gambar → Download untuk simpan ke Galeri.');
+    await Linking.openURL(url).catch(() => {});
   }
 
   return (
