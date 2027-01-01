@@ -1,13 +1,17 @@
 import * as L from 'leaflet';
-import brandMark from '../../assets/soulmaps-mark.png';
-import circleIcon from '../../assets/icon-tiles/primary-0-0.png';
-import routeIcon from '../../assets/icon-tiles/primary-0-1.png';
-import placeIcon from '../../assets/icon-tiles/primary-0-2.png';
-import activityIcon from '../../assets/icon-tiles/actions-3-1.png';
-import batteryIcon from '../../assets/icon-tiles/primary-2-1.png';
-import arrivedIcon from '../../assets/icon-tiles/actions-0-0.png';
-import safeIcon from '../../assets/icon-tiles/primary-3-2.png';
+import brandMark from '../../assets/soulmaps-icon.png';
 import './showcase.css';
+
+const svgIcon = (path) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`)}`;
+
+const circleIcon = svgIcon('<circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M15 19a4.5 4.5 0 0 1 6 0"/>');
+const routeIcon = svgIcon('<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H13a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h4.5"/>');
+const placeIcon = svgIcon('<path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/>');
+const activityIcon = svgIcon('<path d="M3 12h4l3-7 4 14 3-7h4"/>');
+const batteryIcon = svgIcon('<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><path d="M6 11h7v2H6z" fill="#1e293b"/>');
+const arrivedIcon = svgIcon('<circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/>');
+const safeIcon = svgIcon('<path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3z"/><path d="m9 12 2 2 4-4"/>');
 
 document.querySelectorAll('[data-brand-mark]').forEach(image => { image.src = brandMark; });
 Object.entries({ circle: circleIcon, route: routeIcon, place: placeIcon, activity: activityIcon, battery: batteryIcon, arrived: arrivedIcon, safe: safeIcon }).forEach(([name, url]) => {
