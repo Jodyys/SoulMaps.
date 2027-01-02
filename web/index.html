@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F6F4EF" />
-    <meta name="description" content="SoulMaps — peta privat untuk pasangan dan orang terdekat. Lokasi real-time, notifikasi tempat, GPS Camera, pets, dan mini-games berdua." />
-    <title>SoulMaps — Dekat tanpa harus tanya lagi di mana</title>
+    <meta name="theme-color" content="#F7F6F2" />
+    <meta name="description" content="SoulMaps — peta privat untuk lingkaran terdekat." />
+    <title>SoulMaps</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body>
     <header class="nav-bar">
@@ -18,16 +18,15 @@
           <span>SoulMaps</span>
         </a>
         <nav class="nav-links" aria-label="Navigasi">
-          <a href="#peta">Peta</a>
-          <a href="#fitur">Fitur</a>
-          <a href="#privasi">Privasi</a>
+          <a href="#peta">Peta Interaktif</a>
+          <a href="#tentang">Tentang</a>
         </nav>
-        <a class="nav-action" href="#peta" data-magnetic>Coba Peta</a>
+        <a class="nav-action" href="#peta" data-magnetic>Buka Peta</a>
       </div>
     </header>
 
     <main id="top">
-      <!-- Swiss Editorial Hero matching approved mockup -->
+      <!-- Screen 1: Clean Editorial Product Cover -->
       <section class="hero container">
         <div class="hero-left">
           <h1 class="js-hero">
@@ -35,41 +34,35 @@
             orang terdekat.
           </h1>
           <p class="hero-lead js-hero">
-            Pantau lokasi dan kabar lingkaran terdekat secara real-time dengan aman dan privat. Tanpa pelacakan berlebih, hanya untuk orang yang kamu percaya.
+            Satu peta privat untuk lingkaran terdekat — lokasi real-time, rute perjalanan, dan kabar otomatis saat tiba atau pergi.
           </p>
           <div class="hero-cta-row js-hero">
-            <a href="#peta" class="btn-solid" data-magnetic>Coba Peta Demo →</a>
-            <a href="#fitur" class="btn-text">Lihat fitur</a>
+            <a href="#peta" class="btn-solid" data-magnetic>Jelajahi Peta →</a>
           </div>
-          <p class="hero-meta js-hero">Personal location sharing · Android &amp; Web Preview</p>
+          <p class="hero-meta js-hero">Data demo Jakarta · Tanpa iklan · Private by design</p>
         </div>
 
         <div class="hero-right js-phone-wrap">
-          <img src="/phone-demo.jpg" alt="Pratinjau antarmuka aplikasi SoulMaps dengan peta demo Menteng Jakarta" class="phone-mockup-img js-phone-tilt" />
+          <img src="/phone-demo.jpg" alt="Pratinjau antarmuka SoulMaps" class="phone-mockup-img js-phone-tilt" />
         </div>
       </section>
 
-      <!-- Full-Bleed Clean Interactive Map Stage -->
-      <section class="map-section container" id="peta">
-        <div class="map-header js-reveal">
-          <div>
-            <h2>Satu peta untuk lingkaranmu.</h2>
-            <p>Coba ganti tampilan atau klik pin di peta contoh Jakarta ini.</p>
-          </div>
-          <div class="seg-control" role="tablist" aria-label="Mode peta">
+      <!-- Screen 2: Full-Bleed Interactive Map Experience -->
+      <section class="map-section container" id="peta" aria-label="Peta interaktif SoulMaps">
+        <div class="map-stage js-map-stage">
+          <div id="showcaseMap" aria-label="Peta contoh Jakarta"></div>
+
+          <!-- Floating Mode Switcher -->
+          <div class="seg-control map-float-tabs" role="tablist" aria-label="Mode peta">
             <button class="seg-btn active" type="button" data-view="circle" role="tab" aria-selected="true">Lingkaran</button>
             <button class="seg-btn" type="button" data-view="routes" role="tab" aria-selected="false">Rute</button>
             <button class="seg-btn" type="button" data-view="places" role="tab" aria-selected="false">Tempat</button>
             <button class="seg-btn" type="button" data-view="activity" role="tab" aria-selected="false">Aktivitas</button>
           </div>
-        </div>
-
-        <div class="map-stage js-map-stage">
-          <div id="showcaseMap" aria-label="Peta interaktif SoulMaps"></div>
 
           <button id="mapReset" class="map-recenter" type="button" aria-label="Pusatkan semua anggota">◎</button>
 
-          <!-- Floating App-Style Sheet Overlay -->
+          <!-- Floating App-Style Detail Overlay -->
           <div class="map-overlay-card">
             <div class="overlay-head">
               <strong id="panelTitle">Anggota</strong>
@@ -80,54 +73,19 @@
         </div>
       </section>
 
-      <!-- Editorial Feature Rows (Core Features Only) -->
-      <section class="story-section container" id="fitur">
-        <article class="story-row js-reveal">
-          <div class="story-text">
-            <h3>Kabar otomatis saat tiba atau pergi.</h3>
-            <p>Simpan tempat penting seperti rumah, kampus, atau kantor. Lingkaranmu otomatis menerima notifikasi saat anggota tiba atau meninggalkan area tersebut.</p>
-          </div>
-          <div class="story-visual visual-notif">
-            <div class="mock-notif">
-              <span class="mn-av">A</span>
-              <div>
-                <strong>Alya</strong>
-                <span>Tiba di Rumah · baru saja</span>
-              </div>
-            </div>
-            <div class="mock-notif muted">
-              <span class="mn-av alt">N</span>
-              <div>
-                <strong>Nara</strong>
-                <span>Mulai perjalanan menuju Taman Menteng</span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="story-row reverse js-reveal">
-          <div class="story-text">
-            <h3>Rute perjalanan yang jelas dan ringan.</h3>
-            <p>Pantau pergerakan secara real-time dengan animasi pin yang halus serta riwayat rute harian, tetap hemat baterai sepanjang hari.</p>
-          </div>
-          <div class="story-visual visual-cam">
-            <div class="cam-card">
-              <div class="cam-badge">Demo Jakarta</div>
-              <div class="cam-meta">
-                <strong>Taman Menteng, Jakarta Pusat</strong>
-                <span>Jarak tempuh · 1,8 km</span>
-                <span>Diperbarui · real-time</span>
-              </div>
-            </div>
-          </div>
-        </article>
-      </section>
-
-      <!-- Quiet Privacy Footer Callout -->
-      <section class="privacy-band container js-reveal" id="privasi">
-        <div class="privacy-inner">
-          <h2>Privat secara bawaan.</h2>
-          <p>Setiap titik lokasi, riwayat perjalanan, dan aktivitas hanya bisa dilihat anggota lingkaran yang kamu undang — dilindungi Row Level Security (RLS), tanpa iklan, dan tanpa menjual data lokasi.</p>
+      <!-- Minimal Architectural Colophon -->
+      <section class="colophon container js-reveal" id="tentang">
+        <div class="colophon-item">
+          <strong>Lokasi real-time</strong>
+          <span>Pergerakan pin mulus dengan status baterai &amp; durasi menetap.</span>
+        </div>
+        <div class="colophon-item">
+          <strong>Notifikasi tempat</strong>
+          <span>Kabar otomatis saat anggota lingkaran tiba atau pergi.</span>
+        </div>
+        <div class="colophon-item">
+          <strong>Privat dengan RLS</strong>
+          <span>Data hanya dapat diakses anggota lingkaran yang diundang.</span>
         </div>
       </section>
     </main>
