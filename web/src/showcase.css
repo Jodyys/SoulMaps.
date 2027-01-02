@@ -18,11 +18,22 @@ body { background: var(--bg); color: var(--ink); overflow-x: hidden; line-height
 
 .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2.5px; z-index: 60;
+  background: linear-gradient(90deg, var(--teal), var(--mint));
+  transform-origin: 0% 50%; transform: scaleX(0); pointer-events: none;
+}
+
 /* Top Navbar */
 .topbar {
   position: sticky; top: 0; z-index: 50;
   background: rgba(244, 248, 247, 0.85); backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(16, 32, 31, 0.05);
+  transition: box-shadow 0.25s ease, background 0.25s ease;
+}
+.topbar.scrolled {
+  background: rgba(244, 248, 247, 0.94);
+  box-shadow: 0 8px 28px rgba(16, 32, 31, 0.07);
 }
 .topbar-inner { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
