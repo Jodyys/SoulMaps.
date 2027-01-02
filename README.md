@@ -1,4 +1,4 @@
-# Soulmaps — Location Companion App & Zero-RAM Static Edge Showcase
+# Soulmaps - Location Companion App & Static Web Showcase
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Jodyys_SoulMaps.&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Jodyys_SoulMaps.)
 [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Jodyys_SoulMaps.&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=Jodyys_SoulMaps.)
@@ -8,19 +8,19 @@
 
 ## Overview
 
-**Soulmaps** is a cross-platform location & companion mobile application built with **React Native (Expo)** and **Supabase**, paired with an interactive **Vite** web showcase served directly from **Caddy** at **0 MB container RAM overhead**.
+Soulmaps is a cross-platform location and companion mobile app built with React Native (Expo) and Supabase, paired with an interactive Vite web showcase served directly from Caddy without an extra app container.
 
-Web showcase deployments run through an automated **Jenkins DevSecOps pipeline** with **Semgrep SAST** and **SonarCloud Quality Gate (`0/0/0` · `A/A/A/A` · `0.0% Duplications`)**, while Android release APKs and OTA updates are automated via **GitHub Actions**.
+Web showcase deployments run through a Jenkins pipeline with Semgrep SAST and SonarCloud Quality Gate (0/0/0, A/A/A/A, 0.0% duplications), while Android release APKs and OTA updates are automated via GitHub Actions.
 
 ---
 
 ## Features
 
 - Cross-platform mobile location sharing, route history, driving reports, and companion routines (React Native / Expo)
-- Automated Android release APK & OTA update workflows via GitHub Actions (with automatic artifact pruning)
-- Zero-RAM static edge delivery: Vite showcase (`web/dist`) mounted read-only into Caddy with Auto-HTTPS
-- Jenkins DevSecOps pipeline with Semgrep SAST, SonarCloud Quality Gate (`0/0/0` · `A/A/A/A`), and automatic `node_modules` cleanup
-- Telegram deployment notifications & live HTTPS health verification
+- Automated Android release APK and OTA update workflows via GitHub Actions (with automatic artifact pruning)
+- Lightweight static delivery: Vite showcase (`web/dist`) mounted read-only into Caddy with Auto-HTTPS
+- Jenkins pipeline with Semgrep SAST, SonarCloud Quality Gate (0/0/0, A/A/A/A), and automatic `node_modules` cleanup
+- Telegram deployment notifications and live HTTPS health verification
 
 ---
 
@@ -28,7 +28,7 @@ Web showcase deployments run through an automated **Jenkins DevSecOps pipeline**
 
 - **Mobile App:** React Native, Expo, TypeScript, Supabase, Leaflet
 - **Web Showcase:** Vite, JavaScript, CSS
-- **CI/CD & DevSecOps:** Jenkins, Semgrep, SonarCloud, HashiCorp Vault (`SONAR_TOKEN`), GitHub Actions (APK & OTA)
+- **CI/CD & Security:** Jenkins, Semgrep, SonarCloud, HashiCorp Vault, GitHub Actions (APK & OTA)
 - **Infrastructure:** Caddy (Auto-HTTPS Static Edge), Docker, Linux VPS
 
 ---
@@ -37,8 +37,8 @@ Web showcase deployments run through an automated **Jenkins DevSecOps pipeline**
 
 | Stage | Description |
 |-------|-------------|
-| 1. Checkout | Retrieve source code from GitHub via webhook trigger |
-| 2. Sync Repo & Security Audit | Check for tracked secrets, run `npm audit`, **Semgrep SAST** (strict ERROR gate), and **SonarCloud Quality Gate** (`SONAR_TOKEN` pulled from Vault) |
+| 1. Checkout | Pull source code from GitHub via webhook |
+| 2. Sync Repo & Security Audit | Check for tracked secrets, run `npm audit`, Semgrep SAST (strict ERROR gate), and SonarCloud Quality Gate |
 | 3. Build Static Showcase | Build `web/dist` inside `node:22-alpine` and auto-clean `web/node_modules` |
 | 4. Live Health Check | Verify `https://soulmaps.jodyys.web.id` returns HTTP 200 and send Telegram notification |
 
@@ -56,12 +56,12 @@ Jenkins DevSecOps Pipeline (Web Showcase)
       │
       ├── Secret Check & npm audit
       ├── Semgrep SAST (OWASP Top 10 + Secrets)
-      ├── SonarCloud Quality Gate (0/0/0 · A/A/A/A)
+      ├── SonarCloud Quality Gate (0/0/0, A/A/A/A)
       ├── Vite Static Build (web/dist) + Auto-Clean node_modules
       └── Live HTTPS Health Check
                │
                ▼
-      Caddy Static Edge (0 MB Container RAM, Auto-HTTPS)
+      Caddy Static Delivery (Auto-HTTPS, No Extra App Container)
                │
                ▼
       https://soulmaps.jodyys.web.id + Telegram Monitoring
@@ -71,4 +71,4 @@ Jenkins DevSecOps Pipeline (Web Showcase)
 
 ## Author
 
-**Devin Jodiyudanto** — [jodyys.web.id](https://jodyys.web.id)
+**Devin Jodiyudanto** - [jodyys.web.id](https://jodyys.web.id)
