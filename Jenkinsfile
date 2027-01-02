@@ -40,6 +40,21 @@ pipeline {
                 exit 1
               fi
               docker run --rm -v /opt/apps/soulmaps:/app -w /app/web node:22-alpine npm audit --omit=dev --audit-level=high
+              # Semgrep SAST (OWASP Top 10 + Secrets, strict ERROR gate)
+              docker run --rm -v /opt/apps/soulmaps:/src -w /src semgrep/semgrep:latest \
+                semgrep scan --config p/owasp-top-ten --config p/secrets --severity ERROR --error \
+                --exclude node_modules --exclude dist --exclude android --exclude ios --quiet
+              # SonarCloud Quality Gate (auto-activates when /opt/scripts/.sonar-token is present)
+              if [ -f /opt/scripts/.sonar-token ]; then
+                SONAR_TOKEN="$(tr -d "[:space:]" < /opt/scripts/.sonar-token)"
+                docker run --rm -v /opt/apps/soulmaps:/usr/src \
+                  -e SONAR_TOKEN="${SONAR_TOKEN}" \
+                  sonarsource/sonar-scanner-cli:latest \
+                  -Dsonar.host.url=https://sonarcloud.io \
+                  -Dsonar.qualitygate.wait=true
+              else
+                echo "INFO: /opt/scripts/.sonar-token belum ada — skip SonarCloud (Semgrep SAST PASS)."
+              fi
             '
           '''
         }
