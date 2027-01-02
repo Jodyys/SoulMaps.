@@ -5,9 +5,6 @@ import Lenis from 'lenis';
 import { animate, spring } from 'motion';
 import brandMark from '../../assets/soulmaps-icon.png';
 import mascotTogether from '../../assets/soulmaps-mascot-together.png';
-import gameWheel from '../../assets/games/wheel.png';
-import gameArena from '../../assets/games/arena.png';
-import gameBingo from '../../assets/games/bingo.png';
 import './showcase.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -37,9 +34,6 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
 // 2. Real SoulMaps assets
 document.querySelectorAll('[data-brand-mark]').forEach((img) => { img.src = brandMark; });
 document.querySelectorAll('[data-mascot-together]').forEach((img) => { img.src = mascotTogether; });
-document.querySelectorAll('[data-game-wheel]').forEach((img) => { img.src = gameWheel; });
-document.querySelectorAll('[data-game-arena]').forEach((img) => { img.src = gameArena; });
-document.querySelectorAll('[data-game-bingo]').forEach((img) => { img.src = gameBingo; });
 
 const favicon = document.createElement('link');
 favicon.rel = 'icon';
