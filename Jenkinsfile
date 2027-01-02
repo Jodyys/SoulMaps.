@@ -44,16 +44,16 @@ pipeline {
               docker run --rm -v /opt/apps/soulmaps:/src -w /src semgrep/semgrep:latest \
                 semgrep scan --config p/owasp-top-ten --config p/secrets --severity ERROR --error \
                 --exclude node_modules --exclude dist --exclude android --exclude ios --quiet
-              # SonarCloud Quality Gate (auto-activates when /opt/scripts/.sonar-token is present)
-              if [ -f /opt/scripts/.sonar-token ]; then
-                SONAR_TOKEN="$(tr -d "[:space:]" < /opt/scripts/.sonar-token)"
+              # SonarCloud Quality Gate (pulls SONAR_TOKEN from HashiCorp Vault AppRole)
+              SONAR_TOKEN="$(/opt/scripts/vault-get-sonar-token.sh 2>/dev/null || (test -f /opt/scripts/.sonar-token && tr -d "[:space:]" < /opt/scripts/.sonar-token) || true)"
+              if [ -n "${SONAR_TOKEN}" ]; then
                 docker run --rm -v /opt/apps/soulmaps:/usr/src \
                   -e SONAR_TOKEN="${SONAR_TOKEN}" \
                   sonarsource/sonar-scanner-cli:latest \
                   -Dsonar.host.url=https://sonarcloud.io \
                   -Dsonar.qualitygate.wait=true
               else
-                echo "INFO: /opt/scripts/.sonar-token belum ada — skip SonarCloud (Semgrep SAST PASS)."
+                echo "INFO: SONAR_TOKEN belum tersedia di Vault — skip SonarCloud (Semgrep SAST PASS)."
               fi
             '
           '''
