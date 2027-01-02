@@ -53,7 +53,7 @@ pipeline {
             set -e
             ssh -o StrictHostKeyChecking=accept-new ${VPS_USER}@${VPS_HOST} '
               set -e
-              docker run --rm -v /opt/apps/soulmaps:/app -w /app/web node:22-alpine sh -c "npm ci && npm run build"
+              docker run --rm -v /opt/apps/soulmaps:/app -w /app/web node:22-alpine sh -c "npm ci && npm run build && rm -rf node_modules"
               test -f /opt/apps/soulmaps/web/dist/index.html
             '
           '''
