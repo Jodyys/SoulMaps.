@@ -400,7 +400,7 @@ export const LeafletMap = forwardRef<LeafletMapRef, Props>(function LeafletMap(p
     if (points.length < 2) { setRoadSegments([]); return; }
     let active = true;
     setRoadSegments([]);
-    matchRoadRoute(points).then(segments => { if (active) setRoadSegments(segments); });
+    void matchRoadRoute(points).then(segments => { if (active) setRoadSegments(segments); });
     return () => { active = false; };
   }, [props.matchRoads, routeKey]);
 

@@ -112,7 +112,7 @@ export function CirclePanel(props: SheetProps) {
     setMemberRoadDistances({});
     if (!own) return;
     const others = props.positions.filter(point => point.user_id !== props.userId);
-    Promise.all(others.map(async point => [point.user_id, await roadDistanceKm([
+    void Promise.all(others.map(async point => [point.user_id, await roadDistanceKm([
       { latitude: own.latitude, longitude: own.longitude, recorded_at: own.updated_at },
       { latitude: point.latitude, longitude: point.longitude, recorded_at: point.updated_at },
     ])] as const)).then(results => {
@@ -232,7 +232,7 @@ export function CirclePanel(props: SheetProps) {
   useEffect(() => {
     if (!partnerPoint) { setPartnerWeather(null); return; }
     let alive = true;
-    fetchWeather(partnerPoint.latitude, partnerPoint.longitude).then(info => { if (alive) setPartnerWeather(info); });
+    void fetchWeather(partnerPoint.latitude, partnerPoint.longitude).then(info => { if (alive) setPartnerWeather(info); });
     return () => { alive = false; };
   }, [partnerPoint?.latitude, partnerPoint?.longitude]);
 
@@ -246,7 +246,7 @@ export function CirclePanel(props: SheetProps) {
     setTripDistanceKm(null);
     const point = partner && props.positions.find(position => position.user_id === partner.user_id);
     if (!point || !partnerTripPlace) return;
-    roadDistanceKm([
+    void roadDistanceKm([
       { latitude: point.latitude, longitude: point.longitude, recorded_at: point.updated_at },
       { latitude: partnerTripPlace.latitude, longitude: partnerTripPlace.longitude, recorded_at: point.updated_at },
     ]).then(km => { if (alive) setTripDistanceKm(km); });
@@ -615,7 +615,7 @@ export function CirclePanel(props: SheetProps) {
 
               <Pressable
                 accessibilityRole="button"
-                onPress={() => { if (pendingReminder) { cancelReminder(); setShareSheetOpen(false); } else { setTripPickerOpen(false); setReminderPickerOpen(!reminderPickerOpen); } }}
+                onPress={() => { if (pendingReminder) { void cancelReminder(); setShareSheetOpen(false); } else { setTripPickerOpen(false); setReminderPickerOpen(!reminderPickerOpen); } }}
                 style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, opacity: pressed ? 0.7 : 1 }]}
               >
                 <DoodleIcon name="reminder" size={28} />

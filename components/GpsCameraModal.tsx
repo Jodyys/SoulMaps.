@@ -243,7 +243,7 @@ export function GpsCameraModal({
     }
     if (launchedRef.current) return;
     launchedRef.current = true;
-    capturePhoto();
+    void capturePhoto();
   }, [visible]);
 
   async function capturePhoto() {

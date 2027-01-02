@@ -27,7 +27,7 @@ export function roadDistanceKm(points: RoutePoint[]): Promise<number | null> {
     finally { clearTimeout(timer); }
   })();
   distanceCache.set(key, request);
-  request.then(value => { if (value === null && distanceCache.get(key) === request) distanceCache.delete(key); });
+  void request.then(value => { if (value === null && distanceCache.get(key) === request) distanceCache.delete(key); });
   if (distanceCache.size > 80) distanceCache.delete(distanceCache.keys().next().value!);
   return request;
 }

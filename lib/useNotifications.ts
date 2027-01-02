@@ -208,10 +208,10 @@ export function useNotifications(userId: string | undefined, showError: (message
     if (Platform.OS === 'android' && localStorage.getItem(NOTIFICATION_FORMAT_KEY) !== '1') {
       localStorage.setItem(NOTIFICATION_FORMAT_KEY, '1');
       // Remove already-delivered picture notifications from the old format.
-      Promise.allSettled([notifee.cancelAllNotifications(), Notifications.dismissAllNotificationsAsync()]);
+      void Promise.allSettled([notifee.cancelAllNotifications(), Notifications.dismissAllNotificationsAsync()]);
     }
     let alive = true;
-    (async () => {
+    void (async () => {
       if (localStorage.getItem(LOCAL_ALERTS_OFF_KEY) !== '1') {
         try {
           await requestPermission();

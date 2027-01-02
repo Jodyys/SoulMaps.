@@ -49,7 +49,7 @@ export function DrivingReport(props: SheetProps) {
       }
       if (!cancelled) { setPoints(rows); setLoading(false); }
     };
-    load();
+    void load();
     return () => { cancelled = true; };
   }, [props.group.id, bounds.start.getTime(), bounds.end.getTime()]);
 
@@ -59,7 +59,7 @@ export function DrivingReport(props: SheetProps) {
     let cancelled = false;
     setRoadDistances({});
     const trips = summaries.flatMap(summary => summary.tripPoints.map((trip, index) => ({ key: `${summary.userId}-${index}`, trip })));
-    Promise.all(trips.map(async item => [item.key, await roadDistanceKm(item.trip)] as const)).then(results => {
+    void Promise.all(trips.map(async item => [item.key, await roadDistanceKm(item.trip)] as const)).then(results => {
       if (!cancelled) setRoadDistances(Object.fromEntries(results));
     });
     return () => { cancelled = true; };

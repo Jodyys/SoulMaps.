@@ -117,16 +117,16 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
   useEffect(() => {
     setDetailId(null);
     setEditing(false);
-    refreshPets();
+    void refreshPets();
     const channel = supabase
       .channel(`pets-${groupId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'pets', filter: `group_id=eq.${groupId}` }, () => { refreshPets(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'pets', filter: `group_id=eq.${groupId}` }, () => { void refreshPets(); })
       .subscribe();
     const appSub = AppState.addEventListener('change', state => {
-      if (state === 'active') refreshPets();
+      if (state === 'active') void refreshPets();
     });
     const poll = setInterval(() => {
-      if (AppState.currentState === 'active') refreshPets();
+      if (AppState.currentState === 'active') void refreshPets();
     }, 10_000);
     return () => {
       supabase.removeChannel(channel);
@@ -136,7 +136,7 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
   }, [groupId]);
 
   useEffect(() => {
-    if (detailId) refreshPets();
+    if (detailId) void refreshPets();
   }, [detailId]);
 
   function openWizard() {
@@ -217,7 +217,7 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
     setRoutineStep(0);
     setRoutineTitle('');
     setRoutineNote('');
-    scheduleRoutineReminder(pet.name, created);
+    void scheduleRoutineReminder(pet.name, created);
     await supabase.from('pets').update({ routines: nextRoutines, updated_at: new Date().toISOString() }).eq('id', pet.id);
   }
 
@@ -473,7 +473,7 @@ export function PetsSection({ groupId, memberName, onSendPing }: { groupId: stri
                           key={r.id}
                           accessibilityRole="button"
                           android_ripple={{ color: 'rgba(14, 124, 107, 0.12)' }}
-                          onPress={() => { if (!done) setConfettiCount(c => c + 1); toggleRoutine(activePet, r.id); }}
+                          onPress={() => { if (!done) setConfettiCount(c => c + 1); void toggleRoutine(activePet, r.id); }}
                           style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, backgroundColor: done ? palette.mint : palette.soft }}
                         >
                           <AppIcon name={done ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={done ? palette.teal : palette.muted} />

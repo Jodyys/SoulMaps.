@@ -191,8 +191,8 @@ async function startSharing() {
     state.sharingPending = false;
     state.sharing = true;
     draw();
-    refresh();
-  }, error => { fail(error); stopSharing(); }, { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 });
+    void refresh();
+  }, error => { fail(error); void stopSharing(); }, { enableHighAccuracy: true, maximumAge: 10_000, timeout: 20_000 });
   notice('Menunggu izin dan posisi lokasi dari browser.');
 }
 
@@ -322,5 +322,5 @@ if (db) {
     if (event === 'SIGNED_OUT') { state.session = null; state.groups = []; state.selected = null; state.data = empty(); state.avatars = {}; draw(); showPage('login'); }
     else if (event === 'TOKEN_REFRESHED') state.session = session;
   });
-  setInterval(() => { refresh(); features.refreshSafety(); }, 15_000);
+  setInterval(() => { void refresh(); features.refreshSafety(); }, 15_000);
 }

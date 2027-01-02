@@ -25,7 +25,7 @@ export function createFeatureController({ state, db, map, draw, notice, fail, st
 
   const actions = {
     setFeature,
-    setDriveOffset: offset => { state.driveOffset = offset; loadDriving(); },
+    setDriveOffset: offset => { state.driveOffset = offset; void loadDriving(); },
     sendSafety,
     resolveSafety,
     loadHistoryDay,
@@ -54,9 +54,9 @@ export function createFeatureController({ state, db, map, draw, notice, fail, st
     render();
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (name === 'circles') requestAnimationFrame(() => { map.invalidateSize(); map.center(); });
-    if (name === 'driving') loadDriving();
-    if (name === 'safety') refreshSafety();
-    if (name === 'history') loadHistoryDay();
+    if (name === 'driving') void loadDriving();
+    if (name === 'safety') void refreshSafety();
+    if (name === 'history') void loadHistoryDay();
   }
 
   async function loadDriving() {

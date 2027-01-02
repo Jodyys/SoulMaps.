@@ -80,7 +80,7 @@ export function RoutesPanel(props: SheetProps) {
     setRoadDistances({});
     if (!activeDay) return;
     const trips = activeDay.trips.filter(trip => trip.distanceKm >= 0.1);
-    Promise.all(trips.map(async trip => [trip.id, await roadDistanceKm(trip.points)] as const)).then(results => {
+    void Promise.all(trips.map(async trip => [trip.id, await roadDistanceKm(trip.points)] as const)).then(results => {
       if (cancelled) return;
       setRoadDistances(Object.fromEntries(results));
     });
@@ -91,7 +91,7 @@ export function RoutesPanel(props: SheetProps) {
     if (!activeDay || mode !== 'timeline') return;
     let cancelled = false;
     const toLookup = activeDay.trips.flatMap(trip => [trip.points[0], trip.points[trip.points.length - 1]]).filter(Boolean);
-    Promise.all(toLookup.map(async point => {
+    void Promise.all(toLookup.map(async point => {
       const key = coordKey(point.latitude, point.longitude);
       if (addresses[key]) return null;
       const addr = await reverseAddress(point.latitude, point.longitude);

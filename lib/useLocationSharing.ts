@@ -37,7 +37,7 @@ export function useLocationSharing(
     if (error && Object.keys(extra).length) ({ error } = await supabase.from('locations').upsert(payload));
     if (error) throw error;
     reportBatteryTransition(groupId, userId, battery_pct, battery_charging).catch(() => {});
-    refresh(groupId);
+    void refresh(groupId);
   }
 
   async function startForegroundWatcher(groupId: string, userId: string, silent: boolean) {
@@ -159,7 +159,7 @@ export function useLocationSharing(
         Location.getForegroundPermissionsAsync().catch(() => ({ status: 'denied' as const })),
         Location.hasServicesEnabledAsync().catch(() => false),
       ]);
-      if (permission.status === 'granted' && servicesOn) toggleSharing(true, { silent: true });
+      if (permission.status === 'granted' && servicesOn) void toggleSharing(true, { silent: true });
     });
     return () => sub.remove();
   }, [selected?.id, session?.user.id, sharing, trackingBusy]);
@@ -172,7 +172,7 @@ export function useLocationSharing(
     if (!selected || !session) return () => { alive = false; };
     const groupId = selected.id;
     const userId = session.user.id;
-    (async () => {
+    void (async () => {
       const active = localStorage.getItem(TRACKING_GROUP_KEY) === groupId
         && await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK).catch(() => false);
       if (!alive) return;
@@ -189,7 +189,7 @@ export function useLocationSharing(
         setTimeout(() => {
           if (!alive) return;
           localStorage.removeItem(PAUSE_UNTIL_PREFIX + groupId);
-          toggleSharing(true, { silent: true });
+          void toggleSharing(true, { silent: true });
         }, pauseUntil - Date.now());
         return;
       }
