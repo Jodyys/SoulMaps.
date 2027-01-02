@@ -103,9 +103,9 @@ const places = [
 const route = [[-6.2044, 106.8216], [-6.2021, 106.8250], [-6.1996, 106.8262], [-6.1961, 106.8292]];
 
 const map = L.map('showcaseMap', { zoomControl: false, scrollWheelZoom: false }).setView([-6.2001, 106.825], 14);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
-  attribution: '&copy; OpenStreetMap &copy; CARTO',
+  attribution: '&copy; OpenStreetMap contributors',
 }).addTo(map);
 
 const markerLayer = L.layerGroup().addTo(map);
