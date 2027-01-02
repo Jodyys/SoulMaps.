@@ -3,236 +3,194 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#071110" />
-    <meta name="description" content="SoulMaps — ruang privat untuk tetap terhubung dengan orang terdekat lewat peta real-time, perjalanan, pets, dan mini-games." />
-    <title>SoulMaps — Selalu Dekat, Tanpa Ribet</title>
+    <meta name="theme-color" content="#F6F4EF" />
+    <meta name="description" content="SoulMaps — peta privat untuk pasangan dan orang terdekat. Lokasi real-time, notifikasi tempat, GPS Camera, pets, dan mini-games berdua." />
+    <title>SoulMaps — Dekat tanpa harus tanya lagi di mana</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div class="noise-overlay" aria-hidden="true"></div>
-    <div class="ambient-glow" aria-hidden="true"></div>
-
-    <div class="site-shell">
-      <!-- Floating Glass Header -->
-      <header class="topbar">
-        <a class="brand" href="#top" aria-label="SoulMaps, kembali ke atas">
-          <img class="brand-mark" data-brand-mark alt="" />
+    <header class="nav-bar">
+      <div class="container nav-inner">
+        <a class="brand" href="#top">
+          <img class="brand-icon" data-brand-mark alt="" />
           <span>SoulMaps</span>
         </a>
-        <nav class="top-nav" aria-label="Navigasi halaman">
-          <a href="#preview">Live Preview</a>
-          <a href="#features">Fitur</a>
-          <a href="#craft">Privasi</a>
+        <nav class="nav-links" aria-label="Navigasi">
+          <a href="#peta">Peta</a>
+          <a href="#fitur">Fitur</a>
+          <a href="#privasi">Privasi</a>
         </nav>
-        <a href="#preview" class="nav-cta" data-magnetic>
-          <span class="live-dot"></span>
-          <span>Coba Demo</span>
-        </a>
-      </header>
+        <a class="nav-action" href="#peta" data-magnetic>Coba Peta</a>
+      </div>
+    </header>
 
-      <main id="top">
-        <!-- Editorial Kinetic Hero -->
-        <section class="hero">
-          <div class="hero-copy">
-            <div class="hero-pill js-hero-reveal">
-              <span class="live-dot"></span>
-              <span>PERSONAL COUPLE &amp; CIRCLE MAP</span>
-            </div>
-            <h1 class="hero-title js-hero-reveal">
-              Selalu tahu kabar<br />
-              <em>orang terdekat.</em>
-            </h1>
-            <p class="hero-sub js-hero-reveal">
-              Satu peta privat yang hangat untuk pasangan &amp; lingkaran terdekat — lokasi real-time 60fps, notifikasi tiba/pergi, GPS Camera, pets, hingga mini-games berdua.
-            </p>
-            <div class="hero-actions js-hero-reveal">
-              <a href="#preview" class="btn-primary" data-magnetic>
-                <span>Jelajahi Peta Interaktif</span>
-                <span aria-hidden="true">↓</span>
-              </a>
-              <a href="#features" class="btn-ghost" data-magnetic>Lihat Fitur Utama</a>
-            </div>
+    <main id="top">
+      <!-- Asymmetric Split Editorial Hero -->
+      <section class="hero container">
+        <div class="hero-left">
+          <h1 class="js-hero">
+            Dekat, tanpa harus<br />
+            tanya <em>"lagi di mana?"</em>
+          </h1>
+          <p class="hero-lead js-hero">
+            Ruang peta privat untuk berdua. Lihat lokasi real-time yang meluncur mulus, kabar otomatis saat tiba di rumah, sampai main mini-games bareng dalam satu aplikasi.
+          </p>
+          <div class="hero-cta-row js-hero">
+            <a href="#peta" class="btn-solid" data-magnetic>Buka Peta Demo</a>
+            <a href="#fitur" class="btn-text">Lihat cara kerjanya →</a>
           </div>
-
-          <!-- 3D Isometric Hero Stage with Parallax & Floating Telemetry -->
-          <div class="hero-stage js-hero-stage">
-            <div class="stage-frame">
-              <img src="/hero-3d.jpg" alt="Ilustrasi 3D peta isometrik SoulMaps dengan jalur bercahaya dan dua pin lokasi" class="hero-art-img js-parallax-img" />
-              <div class="stage-vignette"></div>
-
-              <div class="float-chip chip-a js-float-chip">
-                <span class="chip-avatar">B</span>
-                <div>
-                  <strong>Bibub · Tiba di Rumah</strong>
-                  <small>Baru saja · Baterai 84%</small>
-                </div>
-              </div>
-
-              <div class="float-chip chip-b js-float-chip">
-                <span class="chip-pulse"></span>
-                <div>
-                  <strong>Live Route · 14 km/h</strong>
-                  <small>Smooth 60fps gliding</small>
-                </div>
-              </div>
-            </div>
+          <div class="hero-mascot-note js-hero">
+            <img data-mascot-together alt="Maskot SoulMaps" />
+            <span>Dibangun privat untuk lingkaran terdekat — tanpa iklan, tanpa pelacakan publik.</span>
           </div>
-        </section>
+        </div>
 
-        <!-- Interactive Live Dashboard Preview (ScrollTrigger Scale-In) -->
-        <section class="dashboard-section" id="preview" aria-label="Demo dashboard SoulMaps">
-          <div class="section-heading js-scroll-reveal">
-            <div>
-              <p class="eyebrow">LIVE INTERACTIVE PREVIEW</p>
-              <h2>Lingkaranmu, dalam <em>satu pandangan.</em></h2>
-            </div>
-            <span class="preview-note">Data demo · Peta interaktif Jakarta</span>
-          </div>
-
-          <div class="dashboard js-dashboard-card">
-            <aside class="app-sidebar" aria-label="Menu dashboard">
-              <div class="app-brand">
-                <img class="app-brand-mark" data-brand-mark alt="" />
-                <div><strong>SoulMaps</strong><small>Circle workspace</small></div>
-              </div>
-              <div class="sidebar-label">TAMPILAN</div>
-              <nav class="app-nav" aria-label="Tampilan dashboard">
-                <button class="nav-item active" type="button" data-view="circle" aria-current="page">
-                  <span class="nav-symbol icon-mask icon-circle" aria-hidden="true"></span> Lingkaran
-                </button>
-                <button class="nav-item" type="button" data-view="routes">
-                  <span class="nav-symbol icon-mask icon-route" aria-hidden="true"></span> Rute
-                </button>
-                <button class="nav-item" type="button" data-view="places">
-                  <span class="nav-symbol icon-mask icon-place" aria-hidden="true"></span> Tempat
-                </button>
-                <button class="nav-item" type="button" data-view="activity">
-                  <span class="nav-symbol icon-mask icon-activity" aria-hidden="true"></span> Aktivitas
-                </button>
-              </nav>
-              <div class="sidebar-bottom">
-                <div class="privacy-symbol">◈</div>
-                <div><strong>Private by design</strong><span>Hanya lingkaran pilihanmu.</span></div>
-              </div>
-            </aside>
-
-            <div class="app-main">
-              <div class="app-toolbar">
-                <div>
-                  <span class="breadcrumb">SoulMaps <span>/</span> <em id="crumbTitle">Lingkaran</em></span>
-                  <h3 id="viewTitle">Lingkaran</h3>
+        <!-- Tactile Interactive Phone Frame -->
+        <div class="hero-right js-phone-wrap">
+          <div class="phone-frame js-phone-tilt">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="ps-map">
+                <div class="ps-topbar">
+                  <span class="ps-dot-btn">⚙</span>
+                  <div class="ps-circle">
+                    <strong>Bubub</strong>
+                    <small>2 anggota · Aktif</small>
+                  </div>
+                  <span class="ps-dot-btn">🔔</span>
                 </div>
-                <div class="toolbar-right">
-                  <span class="sample-pill"><span class="live-dot"></span> LIVE DEMO</span>
-                  <span class="avatar-small">A</span>
+                <div class="ps-pin">
+                  <div class="ps-pulse"></div>
+                  <span class="ps-av">B</span>
+                  <span class="ps-tag">Di Rumah · 12m</span>
                 </div>
               </div>
 
-              <div class="content-grid">
-                <div class="map-column">
-                  <div class="map-heading">
-                    <div>
-                      <p class="small-label">PETA LINGKARAN</p>
-                      <h4 id="mapTitle">Semua orang, satu peta.</h4>
+              <div class="ps-sheet">
+                <div class="ps-handle"></div>
+                <div class="ps-card">
+                  <div class="ps-card-top">
+                    <span class="ps-av-sm">B</span>
+                    <div class="ps-card-info">
+                      <strong>Bibub</strong>
+                      <small>Rumah · 84% baterai</small>
                     </div>
-                    <span class="live-pill"><span></span> 2 anggota</span>
+                    <span class="ps-badge">Aktif</span>
                   </div>
-                  <div class="map-wrap">
-                    <div id="showcaseMap" aria-label="Peta demo di Jakarta"></div>
-                    <div class="map-hint">Klik pin atau kartu untuk fokus</div>
-                    <button id="mapReset" class="map-reset" type="button" aria-label="Lihat semua anggota">◎</button>
-                  </div>
-                  <div class="map-footer">
-                    <span><i class="footer-dot"></i> Lokasi contoh di Jakarta</span>
-                    <span>Diperbarui · baru saja</span>
+                  <div class="ps-quick-row">
+                    <button type="button" class="ps-chip" data-phone-ping="Sayang kamu! ❤️">❤️ Sayang</button>
+                    <button type="button" class="ps-chip" data-phone-ping="Aku aman bub 🛡️">🛡️ Aman</button>
+                    <button type="button" class="ps-chip" data-phone-ping="Aku otw! 🛵">🛵 OTW</button>
                   </div>
                 </div>
-
-                <div class="detail-column">
-                  <div class="circle-card">
-                    <div class="card-top">
-                      <span class="small-label">CIRCLE</span>
-                      <img class="circle-brand" data-brand-mark alt="" />
-                    </div>
-                    <div class="circle-summary">
-                      <div class="avatar-stack">
-                        <span class="avatar avatar-a">A</span>
-                        <span class="avatar avatar-b">N</span>
-                      </div>
-                      <div>
-                        <h4>Orang terdekat</h4>
-                        <p>2 anggota terhubung</p>
-                      </div>
-                    </div>
-                    <div class="circle-status"><span class="status-dot"></span> Lokasi dibagikan dalam lingkaran</div>
-                  </div>
-
-                  <div class="panel-heading">
-                    <h4 id="panelTitle">Anggota</h4>
-                    <span id="panelCount">2 orang</span>
-                  </div>
-                  <div id="dynamicPanel" class="dynamic-panel"></div>
-                </div>
+                <div id="phoneToast" class="ps-toast" aria-live="polite"></div>
               </div>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- Bento Features Grid (GSAP Stagger + Spotlight Hover) -->
-        <section class="bento-section" id="features" aria-label="Fitur utama SoulMaps">
-          <div class="section-heading js-scroll-reveal">
-            <div>
-              <p class="eyebrow">CRAFTED FOR TWO</p>
-              <h2>Lebih dari sekadar <em>pelacak lokasi.</em></h2>
+      <!-- Full-Bleed Clean Interactive Map Stage -->
+      <section class="map-section container" id="peta">
+        <div class="map-header js-reveal">
+          <div>
+            <h2>Satu peta untuk berdua.</h2>
+            <p>Coba ganti tampilan atau klik pin di peta Jakarta ini.</p>
+          </div>
+          <div class="seg-control" role="tablist" aria-label="Mode peta">
+            <button class="seg-btn active" type="button" data-view="circle" role="tab" aria-selected="true">Lingkaran</button>
+            <button class="seg-btn" type="button" data-view="routes" role="tab" aria-selected="false">Rute</button>
+            <button class="seg-btn" type="button" data-view="places" role="tab" aria-selected="false">Tempat</button>
+            <button class="seg-btn" type="button" data-view="activity" role="tab" aria-selected="false">Aktivitas</button>
+          </div>
+        </div>
+
+        <div class="map-stage js-map-stage">
+          <div id="showcaseMap" aria-label="Peta interaktif SoulMaps"></div>
+
+          <button id="mapReset" class="map-recenter" type="button" aria-label="Pusatkan semua anggota">◎</button>
+
+          <!-- Floating App-Style Sheet Overlay -->
+          <div class="map-overlay-card">
+            <div class="overlay-head">
+              <strong id="panelTitle">Anggota</strong>
+              <span id="panelCount">2 orang</span>
+            </div>
+            <div id="dynamicPanel" class="overlay-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Feature Rows (No Bento 01-04 Slop) -->
+      <section class="story-section container" id="fitur">
+        <article class="story-row js-reveal">
+          <div class="story-text">
+            <h3>Kabar otomatis tanpa chat berulang.</h3>
+            <p>Notifikasi tiba dan pergi langsung muncul saat pasangan sampai di rumah, kantor, atau kampus — lengkap dengan filter anti-spam saat sinyal GPS dalam ruangan mantul.</p>
+          </div>
+          <div class="story-visual visual-notif">
+            <div class="mock-notif">
+              <span class="mn-av">B</span>
+              <div>
+                <strong>Bibub</strong>
+                <span>Tiba di Rumah · baru saja</span>
+              </div>
+            </div>
+            <div class="mock-notif muted">
+              <span class="mn-av alt">J</span>
+              <div>
+                <strong>Bubub</strong>
+                <span>Baterai tinggal 15%, yuk segera di-charger!</span>
+              </div>
             </div>
           </div>
+        </article>
 
-          <div class="bento-grid">
-            <article class="bento-card bento-wide js-bento-card">
-              <span class="bento-num">01</span>
-              <h3>Live Map 60fps &amp; Place Alerts</h3>
-              <p>Pin profil meluncur mulus saat pasangan bergerak di jalan, lengkap dengan status baterai, kecepatan, serta notifikasi otomatis saat tiba atau pergi dari tempat penting.</p>
-              <div class="bento-tags"><span>Smooth Gliding</span><span>Geofence</span><span>Smart Cooldown</span></div>
-            </article>
-
-            <article class="bento-card js-bento-card">
-              <span class="bento-num">02</span>
-              <h3>SoulMaps GPS Camera</h3>
-              <p>Ambil foto dengan watermark mini-map satelit, alamat otomatis, koordinat, jam WIB, dan catatan singkat.</p>
-            </article>
-
-            <article class="bento-card js-bento-card">
-              <span class="bento-num">03</span>
-              <h3>Quick Message &amp; SOS</h3>
-              <p>Kirim kabar cepat ("Sayang kamu!", "Aku aman", "Aku otw") dengan satu tap langsung dari layar peta.</p>
-            </article>
-
-            <article class="bento-card bento-wide js-bento-card">
-              <span class="bento-num">04</span>
-              <h3>Couple Pets &amp; Mini-Games</h3>
-              <p>Rawat peliharaan bareng secara real-time, main Tic-Tac-Toe, Suit 3D, Putar Roda, Truth or Dare, hingga Couple Bingo — semuanya tersinkronisasi instan.</p>
-              <div class="bento-tags"><span>Realtime Sync</span><span>3D Clay Art</span><span>Streak Bareng</span></div>
-            </article>
+        <article class="story-row reverse js-reveal">
+          <div class="story-text">
+            <h3>Pets &amp; Mini-Games yang tersinkronisasi.</h3>
+            <p>Rawat peliharaan bareng setiap hari, lalu main Putar Roda, Tic-Tac-Toe, Suit 3D, Truth or Dare, dan Couple Bingo saat lagi kangen atau bingung mau makan apa.</p>
           </div>
-        </section>
-
-        <!-- Editorial Privacy Statement -->
-        <section class="craft-section js-scroll-reveal" id="craft">
-          <div class="craft-box">
-            <p class="eyebrow">PRIVACY FIRST ARCHITECTURE</p>
-            <h2>Dibangun khusus untuk <em>lingkaran yang kamu percaya.</em></h2>
-            <p>Setiap data lokasi, riwayat perjalanan, dan aktivitas dilindungi Row Level Security (RLS) per lingkaran — tanpa iklan, tanpa pelacakan pihak ketiga.</p>
+          <div class="story-visual visual-games">
+            <img data-game-wheel alt="Putar Roda" />
+            <img data-game-arena alt="Tic-Tac-Toe dan Suit" />
+            <img data-game-bingo alt="Couple Bingo" />
           </div>
-        </section>
-      </main>
+        </article>
 
-      <footer class="site-footer">
-        <span><strong>SoulMaps</strong> · Personal location sharing &amp; couple companion</span>
-        <span>Designed &amp; crafted by Jodyys</span>
-      </footer>
-    </div>
+        <article class="story-row js-reveal">
+          <div class="story-text">
+            <h3>SoulMaps GPS Camera &amp; Quick Message.</h3>
+            <p>Jepret foto langsung dengan watermark mini-map satelit, alamat otomatis, dan jam WIB. Atau kirim "Sayang kamu!" dalam satu sentuhan langsung dari layar peta.</p>
+          </div>
+          <div class="story-visual visual-cam">
+            <div class="cam-card">
+              <div class="cam-badge">SoulMaps Camera</div>
+              <div class="cam-meta">
+                <strong>Tambun, Jawa Barat, Indonesia</strong>
+                <span>Lat -6.212987° Long 107.045552°</span>
+                <span>Jumat, 01/01/2027 12:10 WIB</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Quiet Privacy Footer Callout -->
+      <section class="privacy-band container js-reveal" id="privasi">
+        <div class="privacy-inner">
+          <h2>Privat secara bawaan.</h2>
+          <p>Setiap titik lokasi, riwayat perjalanan, dan aktivitas hanya bisa dilihat anggota lingkaran yang kamu undang — dilindungi Row Level Security (RLS), tanpa iklan, dan tanpa menjual data lokasi.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer container">
+      <span><strong>SoulMaps</strong> · Personal location sharing</span>
+      <span>Built by Jodyys</span>
+    </footer>
 
     <script type="module" src="/src/showcase.js"></script>
   </body>
