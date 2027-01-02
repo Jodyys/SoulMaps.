@@ -4,62 +4,65 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#F4F8F7" />
-    <meta name="description" content="SoulMaps — Made for two. Built to stay close. Private real-time location sharing." />
-    <title>SoulMaps — Made for two. Built to stay close.</title>
+    <meta name="description" content="SoulMaps — aplikasi peta privat untuk pasangan dan keluarga dekat. Lokasi real-time, notifikasi tempat, dan status baterai." />
+    <title>SoulMaps — Peta Privat untuk Orang Terdekat</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <a class="skip-link" href="#top">Langsung ke konten</a>
+
     <header class="topbar">
       <div class="container topbar-inner">
-        <a class="brand" href="#top">
-          <img class="brand-logo" data-brand-mark alt="SoulMaps" />
+        <a class="brand" href="#top" translate="no">
+          <img class="brand-logo" data-brand-mark width="30" height="30" alt="" />
           <span>SoulMaps</span>
         </a>
         <nav class="nav-links" aria-label="Navigasi utama">
-          <a href="#features">Features</a>
-          <a href="#privacy">Privacy</a>
+          <a href="#features">Fitur</a>
+          <a href="#privacy">Privasi</a>
           <a href="https://github.com/Jodyys/SoulMaps." target="_blank" rel="noreferrer">GitHub</a>
         </nav>
-        <a class="btn-primary btn-sm" href="#features">Explore</a>
+        <a class="btn-primary btn-sm" href="#features">Lihat Fitur</a>
       </div>
     </header>
 
     <main id="top">
-      <!-- Authored Hero -->
       <section class="hero container">
         <div class="hero-copy">
-          <h1>Made for two.<br />Built to <span>stay close.</span></h1>
+          <h1>Tahu kabar pasangan<br />tanpa harus <span>chat terus.</span></h1>
           <p class="hero-lead">
-            Share your location, check in, and feel closer — no matter the distance.
+            Peta privat buat dua orang atau keluarga dekat. Lihat posisi real-time, terima notif saat sampai rumah, dan cek sisa baterai dari satu layar.
           </p>
           <div class="hero-actions">
-            <a href="#features" class="btn-primary">Explore Features</a>
-            <a href="#privacy" class="btn-secondary">How Privacy Works</a>
+            <a href="#features" class="btn-primary">Lihat Fitur</a>
+            <a href="#privacy" class="btn-secondary">Cara Kerja Privasi</a>
           </div>
           <div class="hero-mascot-strip">
-            <img data-mascot-main alt="SoulMaps Mascot" />
-            <p>Private circle map built for the people who matter most.</p>
+            <img data-mascot-main width="52" height="52" alt="Maskot kucing SoulMaps" />
+            <p>Hanya untuk lingkaran yang kamu undang. Tanpa iklan dan tanpa pelacakan publik.</p>
           </div>
         </div>
 
         <div class="hero-device">
           <img
             src="/phone-demo.png"
-            alt="SoulMaps mobile app preview showing Menteng Jakarta demo map"
+            width="275"
+            height="576"
+            fetchpriority="high"
+            alt="Pratinjau tampilan peta SoulMaps dengan data demo di Menteng Jakarta"
             class="device-img js-device-stage"
           />
         </div>
       </section>
 
-      <!-- Architectural Dark Pine Band: Features + Privacy -->
       <section class="dark-band" id="features">
         <div class="container dark-grid">
           <div class="dark-col">
-            <h2>See the people<br />who matter.</h2>
+            <h2>Yang langsung kepakai<br />setiap hari.</h2>
             <p class="dark-lead">
-              Track in real-time, get notified when they arrive, and never worry again.
+              Dibuat ringan supaya tetap jalan di latar belakang tanpa bikin baterai cepat habis.
             </p>
             <ul class="feature-list">
               <li>
@@ -67,8 +70,8 @@
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
                 </span>
                 <div>
-                  <strong>Real-time Location</strong>
-                  <span>Smooth 60fps pin movement with live battery and stay duration.</span>
+                  <strong>Lokasi real-time</strong>
+                  <span>Pin bergerak mulus di peta, lengkap dengan durasi menetap di lokasi.</span>
                 </div>
               </li>
               <li>
@@ -76,8 +79,8 @@
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                 </span>
                 <div>
-                  <strong>Smart Arrival Alerts</strong>
-                  <span>Instant place notifications when your circle arrives or leaves.</span>
+                  <strong>Notifikasi tiba &amp; pergi</strong>
+                  <span>Kabar otomatis begitu pasangan masuk atau keluar area rumah, kampus, atau kantor.</span>
                 </div>
               </li>
               <li>
@@ -85,30 +88,30 @@
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 1h4"/><path d="M9 12h6v5H9z" fill="currentColor"/></svg>
                 </span>
                 <div>
-                  <strong>Battery &amp; GPS Status</strong>
-                  <span>Always know when a phone is running low or charging.</span>
+                  <strong>Status baterai &amp; GPS</strong>
+                  <span>Kelihatan langsung kalau HP pasangan hampir habis baterai atau lagi di-charger.</span>
                 </div>
               </li>
             </ul>
           </div>
 
           <div class="dark-col privacy-panel" id="privacy">
-            <h2>Your location.<br />Your <span>control.</span></h2>
+            <h2>Lokasi kamu,<br />kendali <span>kamu sendiri.</span></h2>
             <p class="dark-lead">
-              Choose who can see your location, pause anytime, and enjoy complete privacy.
+              Berbagi lokasi bisa dijeda kapan saja. Data tidak pernah dibuka ke luar lingkaran.
             </p>
             <ul class="check-list">
               <li>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                <span>Row-level security per private circle</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Row-Level Security per lingkaran di database</span>
               </li>
               <li>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                <span>You control sharing &amp; timed pause</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Mode jeda sementara 1 jam atau 3 jam</span>
               </li>
               <li>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                <span>Zero ads, zero third-party tracking</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Tanpa iklan dan tanpa pelacak pihak ketiga</span>
               </li>
             </ul>
           </div>
@@ -118,15 +121,15 @@
 
     <footer class="footer container">
       <div class="footer-left">
-        <a class="brand" href="#top">
-          <img class="brand-logo" data-brand-mark alt="SoulMaps" />
+        <a class="brand" href="#top" translate="no">
+          <img class="brand-logo" data-brand-mark width="30" height="30" alt="" />
           <span>SoulMaps</span>
         </a>
-        <span class="footer-note">Closer, even when apart.</span>
+        <span class="footer-note">Peta privat untuk orang terdekat.</span>
       </div>
       <div class="footer-right">
         <a href="https://github.com/Jodyys/SoulMaps." target="_blank" rel="noreferrer">GitHub</a>
-        <span>Built by Jodyys</span>
+        <span>Dibuat oleh Jodyys</span>
       </div>
     </footer>
 

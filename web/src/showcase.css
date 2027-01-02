@@ -21,8 +21,26 @@ html {
   color: var(--ink);
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: rgba(14, 122, 105, 0.14);
 }
 body { background: var(--bg); color: var(--ink); overflow-x: hidden; line-height: 1.55; }
+
+a, button { touch-action: manipulation; }
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+h1, h2 { text-wrap: balance; }
+[id] { scroll-margin-top: 84px; }
+
+.skip-link {
+  position: absolute; left: 16px; top: -48px; z-index: 100;
+  padding: 10px 16px; border-radius: 999px;
+  background: var(--ink); color: #ffffff;
+  font-size: 13px; font-weight: 700; text-decoration: none;
+}
+.skip-link:focus { top: 14px; }
 
 .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
