@@ -1,11 +1,11 @@
 @import 'leaflet/dist/leaflet.css';
 
 :root {
-  --bg: #f6f4ef;
+  --bg: #f7f6f2;
   --surface: #ffffff;
   --surface-warm: #efece4;
   --line: #e4e0d8;
-  --ink: #141a18;
+  --ink: #111514;
   --ink-dim: #55615d;
   --ink-muted: #7f8a86;
   --teal: #0e5a4f;
@@ -58,12 +58,12 @@ body { background: var(--bg); color: var(--ink); overflow-x: hidden; line-height
   box-shadow: 0 10px 24px rgba(20, 26, 24, 0.14);
 }
 .btn-text { text-decoration: none; color: var(--teal); font-size: 14.5px; font-weight: 700; }
-.hero-mascot-note {
-  margin-top: 14px; display: flex; align-items: center; gap: 14px;
-  padding-top: 20px; border-top: 1px solid var(--line); max-width: 440px;
+.hero-meta { font-size: 13px; color: var(--ink-muted); font-weight: 500; margin-top: 2px; }
+.phone-mockup-img {
+  width: 100%; max-width: 340px; height: auto; display: block;
+  mix-blend-mode: multiply;
+  will-change: transform;
 }
-.hero-mascot-note img { width: 52px; height: 52px; object-fit: contain; flex-shrink: 0; }
-.hero-mascot-note span { font-size: 13px; color: var(--ink-muted); line-height: 1.5; }
 
 /* Tactile Phone Frame */
 .hero-right { display: flex; justify-content: center; }
